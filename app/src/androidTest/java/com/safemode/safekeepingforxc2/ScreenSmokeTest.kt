@@ -9,6 +9,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -70,6 +71,12 @@ class ScreenSmokeTest {
         val bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
         val small = Bitmap.createScaledBitmap(bitmap, bitmap.width * 2 / 5, bitmap.height * 2 / 5, true)
         File(folder, "$name.png").outputStream().use { small.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** A map's picture is read after its points are drawn. */
+    private fun waitForMapPicture() {
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Map of", substring = true), 10_000)
+        compose.waitUntilDoesNotExist(hasStateDescription("Loading the picture"), 10_000)
     }
 
     /** Waits out the first load of a list. Every screen but Home has something under its header by then. */
@@ -210,6 +217,76 @@ class ScreenSmokeTest {
         compose.onNode(hasText("Argentum: Agronomy points", substring = true)).performClick()
         compose.waitUntilAtLeastOneExists(hasText("Open in Collection Points"), 10_000)
         picture("collection_point_sheet")
+    }
+
+    @Test
+    fun aMapShowsItsPointsAndLinksBothWays() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        val list = compose.onAllNodes(hasScrollToNodeAction()).onFirst()
+        list.performScrollToNode(hasText("Upper Level Right"))
+        compose.onNodeWithText("Upper Level Right").performClick()
+        val map = hasContentDescription("Map of Upper Level Right", substring = true)
+        compose.waitUntilAtLeastOneExists(map, 10_000)
+        waitForMapPicture()
+        picture("map_whole")
+        repeat(4) { compose.onNodeWithContentDescription("Zoom in").performClick() }
+        picture("map_zoomed")
+        compose.onNodeWithContentDescription("Show the whole map").performClick()
+
+        // Hiding everything and bringing one kind back leaves only that kind.
+        compose.onNodeWithText("Hide all").performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("showing 0 points", substring = true))
+        compose.onNode(hasText("Botany (", substring = true)).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("showing 42 points", substring = true))
+        picture("map_botany")
+        compose.onNodeWithText("Hide all").performScrollTo().performClick()
+        compose.onNodeWithText("Show all").performClick()
+        Espresso.pressBack()
+
+        // A search picks out what it found. The only match is picked straight away.
+        compose.onNode(hasSetTextAction()).performTextInput("clear sky beak")
+        compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
+        picture("maps_search")
+        compose.onNodeWithText("Upper Level Right").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Secret Areas"), 10_000)
+        waitForMapPicture()
+        picture("map_point")
+        compose.onNodeWithText("See it in Secret Areas").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Secret Areas"), 10_000)
+        picture("map_point_entry")
+    }
+
+    @Test
+    fun anItemIsPickedOutOnTheMap() {
+        open("collectibles", "items_shops")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("ruby mangosteen")
+        val details = hasContentDescription("Show details of Ruby Mangosteen")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onNode(details).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Uraya: Stomach (9)"))
+        picture("item_maps")
+        compose.onNodeWithText("Uraya: Stomach (9)").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Ruby Mangosteen (9)"), 10_000)
+        waitForMapPicture()
+        picture("map_item")
+        compose.onNodeWithText("Ruby Mangosteen (9)").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Hide all"))
+        // Back returns to the item, not to the list of maps.
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasText("ruby mangosteen"), 10_000)
+
+        open("salvage", "exploration")
+        val point = hasContentDescription("Show details of Goldmouth Flight Deck")
+        compose.waitUntilAtLeastOneExists(point, 10_000)
+        compose.onNode(point).performClick()
+        val spot = hasText("Argentum: Flight Deck")
+        compose.waitUntilAtLeastOneExists(spot)
+        compose.onNode(spot).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Salvage Guide"), 10_000)
+        waitForMapPicture()
+        picture("map_salvage")
     }
 
     @Test

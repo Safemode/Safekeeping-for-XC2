@@ -1,0 +1,143 @@
+package com.safemode.safekeepingforxc2
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.safemode.safekeepingforxc2.data.reference.Categories
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
+import com.safemode.safekeepingforxc2.data.reference.MapKind
+import com.safemode.safekeepingforxc2.data.reference.linkSpans
+import com.safemode.safekeepingforxc2.data.reference.pointsAbout
+import com.safemode.safekeepingforxc2.ui.screens.maps.MapViewport
+import com.safemode.safekeepingforxc2.ui.screens.maps.bounds
+import com.safemode.safekeepingforxc2.ui.screens.maps.pick
+import com.safemode.safekeepingforxc2.ui.screens.maps.search
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class MapsTest {
+    private val reference = bundledReference()
+    private val data = runBlocking { reference.maps() }
+    private val points = data.maps.flatMap { it.points }
+
+    @Test
+    fun `maps are well formed`() {
+        assertEquals(76, data.maps.size)
+        assertEquals(data.maps.size, data.maps.map { it.id }.toSet().size)
+        assertEquals("two maps read the same", data.maps.size, data.maps.map { it.region to it.name }.toSet().size)
+        data.maps.forEach { map ->
+            assertTrue("${map.id} has no points", map.points.isNotEmpty())
+            val (left, top, right, bottom) = map.art
+            assertTrue("${map.id} has a bad picture area", 0f <= left && left < right && right <= 1000f && 0f <= top && top < bottom && bottom <= 1000f)
+            assertTrue(map.points.all { it.x in 0f..1000f && it.y in 0f..1000f })
+        }
+        val regions = data.maps.map { it.region }
+        assertEquals("a region is split", regions.distinct().size, regions.zipWithNext().count { (a, b) -> a != b } + 1)
+        assertEquals(emptySet<String>(), points.map { it.kindId }.toSet() - MapKind.entries.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `every map has its picture and no picture is left over`() {
+        val files = File("src/main/assets/maps").listFiles().orEmpty().map { it.name }.toSet()
+        assertEquals(data.maps.map { "${it.id}.webp" }.toSet(), files)
+    }
+
+    @Test
+    fun `maps hold what the lists count`() = runBlocking {
+        val counts = points.groupingBy { it.kind }.eachCount()
+        // One Forestry point in Tantal has no known place.
+        assertEquals(1033, points.count { it.kind.isCollection })
+        assertEquals(reference.items("uniques").size, counts[MapKind.UNIQUE])
+        assertEquals(reference.items("salvage").size, counts[MapKind.SALVAGE])
+        assertEquals(reference.items("heart_to_hearts").size, counts[MapKind.HEART])
+        assertEquals(reference.items("secret_areas").size, counts[MapKind.SECRET])
+    }
+
+    @Test
+    fun `every point and name leads to an entry`() = runBlocking {
+        val ids = Categories.all.associate { category -> category.id to reference.items(category.id).map { it.id }.toSet() }
+        val broken = (points.mapNotNull { it.entry } + data.links).filter { it.itemId !in ids[it.categoryId].orEmpty() }
+        assertEquals(emptyList<EntryLink>(), broken)
+        val shown = points.flatMap { it.lines }.distinct().flatMap { it.linkSpans(data.links) }.map { it.link }.toSet()
+        assertEquals(emptySet<EntryLink>(), data.links.toSet() - shown)
+    }
+
+    /** An entry's map buttons say how many points they will pick out. */
+    @Test
+    fun `entries and maps agree`() = runBlocking {
+        val maps = data.maps.associateBy { it.id }
+        var spots = 0
+        Categories.all.forEach { category ->
+            reference.items(category.id).forEach { item ->
+                item.maps.forEach { spot ->
+                    val map = maps.getValue(spot.mapId)
+                    assertEquals("${item.title} on ${map.id}", spot.points, data.pointsAbout(map, category.id, item.id).size)
+                    spots++
+                }
+            }
+        }
+        assertTrue(spots > 1000)
+        val unplaced = listOf("locations", "secret_areas", "uniques", "salvage", "heart_to_hearts", "collection_points")
+            .flatMap { reference.items(it) }.filter { it.maps.isEmpty() }
+        assertEquals(emptyList<String>(), unplaced.map { it.title })
+    }
+
+    @Test
+    fun `a search finds maps, places and what points give`() {
+        assertEquals(data.maps.size, data.maps.search("").size)
+        assertEquals(listOf("ma05a_f02"), data.maps.search("clear sky beak").map { it.map.id })
+        assertTrue(data.maps.search("meaty carrot").all { it.matches > 0 && it.map.region == "Gormott Province" })
+        assertTrue(data.maps.search("torigoth").any { it.map.name == "Torigoth, Upper Level" })
+        assertTrue(data.maps.search("no such thing").isEmpty())
+    }
+
+    @Test
+    fun `a focus survives its route`() {
+        val focus = MapFocus("ma05a_f02", "salvage", "sal_7")
+        assertEquals(focus, MapFocus.parse(focus.id))
+        assertNull(MapFocus.parse(null))
+        assertNull(MapFocus.parse("ma05a_f02"))
+    }
+
+    @Test
+    fun `the view fits the map, zooms where you pinch and stays on it`() {
+        val map = data.maps.first { it.id == "ma05a_f02" }
+        val size = Size(1000f, 1600f)
+        val view = MapViewport(map.bounds())
+        map.points.forEach { point ->
+            val at = view.toScreen(point.x, point.y, size)
+            assertTrue(at.x in 0f..size.width && at.y in 0f..size.height)
+        }
+
+        val point = map.points.first { it.name == "Lyta Oasis" }
+        val finger = view.toScreen(point.x, point.y, size)
+        view.transform(size, finger, Offset.Zero, 3f)
+        assertEquals(0f, (view.toScreen(point.x, point.y, size) - finger).getDistance(), 0.5f)
+        view.transform(size, finger, Offset(40f, -25f), 1f)
+        assertEquals(0f, (view.toScreen(point.x, point.y, size) - finger - Offset(40f, -25f)).getDistance(), 0.5f)
+
+        view.transform(size, finger, Offset(1e6f, 1e6f), 100f)
+        assertEquals(MapViewport.MAX_ZOOM, view.zoom, 0f)
+        assertTrue(view.center.x >= map.bounds().left && view.center.y >= map.bounds().top)
+        view.reset()
+        assertEquals(1f, view.zoom, 0f)
+    }
+
+    @Test
+    fun `tapping again goes through the points in one spot`() {
+        val map = data.maps.first { it.id == "ma05a_f02" }
+        val size = Size(1000f, 1600f)
+        val view = MapViewport(map.bounds())
+        val tap = map.points.first { it.name == "Spraywater Caverns" }.let { view.toScreen(it.x, it.y, size) }
+        val first = view.pick(tap, map.points, null, size, reach = 40f)
+        val second = view.pick(tap, map.points, first, size, reach = 40f)
+        assertEquals("Spraywater Caverns", first?.name)
+        assertNotEquals(first, second)
+        assertNull(view.pick(Offset(-500f, -500f), map.points, null, size, reach = 40f))
+    }
+}

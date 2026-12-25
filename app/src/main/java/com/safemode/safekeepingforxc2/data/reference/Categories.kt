@@ -101,7 +101,7 @@ object Categories {
         sorts = setOf(NAME),
         note = "What each type of collection point gives, by region. The percentage is the chance for " +
             "each item that drops, and a range means it differs between points. Items a type gives " +
-            "most often come first. The game data doesn't say where each point is."
+            "most often come first. The map buttons show where the points are."
     )
     val uniqueMonsters = ChecklistCategory(
         id = "uniques",

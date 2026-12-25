@@ -1,0 +1,210 @@
+package com.safemode.safekeepingforxc2.ui.screens.maps
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.GameMap
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
+import com.safemode.safekeepingforxc2.data.reference.MapPoint
+import com.safemode.safekeepingforxc2.data.reference.foldForSearch
+import com.safemode.safekeepingforxc2.data.reference.pointsAbout
+import com.safemode.safekeepingforxc2.data.reference.pointsMatching
+import com.safemode.safekeepingforxc2.ui.components.HelpTip
+import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
+import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
+import com.safemode.safekeepingforxc2.ui.components.SearchField
+import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+
+private val LIST_TIPS = listOf(
+    HelpTip(Icons.Outlined.TouchApp, "Pick a map to open it."),
+    HelpTip(
+        Icons.Outlined.Info,
+        "Search for a map, a place or an item. A map opened from a search picks out what was found: " +
+            "\"meaty carrot\" shows every collection point that can give one."
+    )
+)
+
+private val MAP_TIPS = listOf(
+    HelpTip(
+        Icons.Outlined.TouchApp,
+        "Drag to move and pinch to zoom. Tap a point to see what it is. Where several share a spot, " +
+            "tap again for the next one."
+    ),
+    HelpTip(
+        Icons.Outlined.Info,
+        "The buttons above the map show and hide each kind of point. Collection points are shovels, " +
+            "colored by type. More names appear as you zoom in."
+    ),
+    HelpTip(
+        Icons.Outlined.Info,
+        "The button at the top right opens the same map on FrontierNav, where the positions come " +
+            "from. It also has enemies, shops and doors."
+    )
+)
+
+/** What is picked out on a map: the points, and what to call them. */
+internal data class MapHighlight(val label: String, val points: Set<MapPoint>)
+
+@Composable
+fun MapsScreen(
+    modifier: Modifier = Modifier,
+    /** A [MapFocus], when a link asked for an entry's place on a map. */
+    focusId: String? = null,
+    onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
+    onHelpChange: (List<HelpTip>?) -> Unit = {},
+    /** Shows the entry about a point, or something it gives. */
+    onOpenLink: (EntryLink) -> Unit = {},
+    viewModel: MapsViewModel = viewModel(factory = MapsViewModel.Factory)
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val query by viewModel.query.collectAsStateWithLifecycle()
+    val hidden by viewModel.hidden.collectAsStateWithLifecycle()
+    val focus = remember(focusId) { MapFocus.parse(focusId) }
+
+    var openMapId by rememberSaveable(focusId) { mutableStateOf(focus?.mapId) }
+    val map = openMapId?.let { id -> state.data.maps.firstOrNull { it.id == id } }
+    // A search or a link picks its points out until the player clears it.
+    var searched by rememberSaveable(focusId) { mutableStateOf<String?>(null) }
+    var focusCleared by rememberSaveable(focusId) { mutableStateOf(false) }
+    // The place in the map's list, as points have no id of their own.
+    var selectedIndex by rememberSaveable(openMapId) { mutableStateOf<Int?>(null) }
+    val listState = rememberLazyListState()
+
+    val highlight = remember(map, focus, focusCleared, searched) {
+        when {
+            map == null -> null
+            focus != null && !focusCleared && map.id == focus.mapId ->
+                highlight(state.data.pointsAbout(map, focus.categoryId, focus.itemId)) { points ->
+                    points.firstOrNull { it.itemId == focus.itemId }?.title
+                        ?: state.data.links.firstOrNull { it.categoryId == focus.categoryId && it.itemId == focus.itemId }?.name
+                        ?: "Selected"
+                }
+
+            else -> searched?.let { text -> highlight(map.pointsMatching(text.foldForSearch())) { text.trim() } }
+        }
+    }
+
+    ScreenHelpEffect(tips = if (map != null) MAP_TIPS else LIST_TIPS, onHelpChange = onHelpChange)
+
+    // Back closes the point, then a map opened from this list, then clears the search. A map opened by a
+    // link is left to the normal back, which returns to wherever the link was.
+    val closesMap = openMapId != null && openMapId != focus?.mapId
+    SearchDismissEffect(
+        active = (map != null && selectedIndex != null) || closesMap || (openMapId == null && query.isNotBlank()),
+        onDismiss = {
+            when {
+                selectedIndex != null -> selectedIndex = null
+                openMapId != null -> openMapId = null
+                else -> viewModel.setQuery("")
+            }
+        },
+        onDismissChange = onBackHandlerChange
+    )
+
+    when {
+        state.isLoading -> Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+
+        map != null -> MapPane(
+            map = map,
+            links = state.data.links,
+            hidden = hidden,
+            onToggle = viewModel::toggle,
+            onSetHidden = viewModel::setHidden,
+            highlight = highlight,
+            onClearHighlight = {
+                focusCleared = true
+                searched = null
+            },
+            selected = selectedIndex?.let(map.points::getOrNull),
+            onSelect = { point -> selectedIndex = point?.let(map.points::indexOf)?.takeIf { it >= 0 } },
+            onShowAll = { openMapId = null },
+            onOpenLink = onOpenLink,
+            modifier = modifier
+        )
+
+        else -> Column(modifier = modifier.fillMaxSize()) {
+            SearchField(
+                query = query,
+                onQueryChange = viewModel::setQuery,
+                placeholder = "Search maps, places or items",
+                modifier = Modifier.padding(top = 12.dp)
+            )
+            HorizontalDivider()
+            if (state.rows.isEmpty()) {
+                Text(
+                    text = "Nothing on any map matches \"${query.trim()}\".",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                state.rows.groupBy { it.map.region }.forEach { (region, rows) ->
+                    item(key = "region_$region") { SectionHeader(region) }
+                    items(rows, key = { it.map.id }) { row ->
+                        MapListRow(
+                            row = row,
+                            onClick = {
+                                searched = query.takeIf { row.matches > 0 }
+                                openMapId = row.map.id
+                            }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun highlight(points: Set<MapPoint>, label: (Set<MapPoint>) -> String): MapHighlight? =
+    if (points.isEmpty()) null else MapHighlight(label(points), points)
+
+@Composable
+private fun MapListRow(row: MapRow, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClickLabel = "Open the map of ${row.map.name}", onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(text = row.map.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text = if (row.matches > 0) "${row.matches} found" else row.map.pointCount,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (row.matches > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+private val GameMap.pointCount: String get() = if (points.size == 1) "1 point" else "${points.size} points"

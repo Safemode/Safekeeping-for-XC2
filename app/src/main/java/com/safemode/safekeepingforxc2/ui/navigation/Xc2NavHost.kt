@@ -13,6 +13,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.screens.charts.AffinityChartsScreen
 import com.safemode.safekeepingforxc2.ui.screens.charts.DriverChartsScreen
@@ -22,6 +23,7 @@ import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheet
 import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheetViewModel
 import com.safemode.safekeepingforxc2.ui.screens.favorites.FavoritesScreen
 import com.safemode.safekeepingforxc2.ui.screens.home.HomeScreen
+import com.safemode.safekeepingforxc2.ui.screens.maps.MapsScreen
 import com.safemode.safekeepingforxc2.ui.screens.salvage.SalvageScreen
 import com.safemode.safekeepingforxc2.ui.screens.settings.SettingsScreen
 import com.safemode.safekeepingforxc2.ui.screens.timeline.ChapterTimelineScreen
@@ -93,6 +95,8 @@ fun Xc2NavHost(
         navController.navigateToEntry(Xc2Destination.AffinityCharts.route, bladeId)
     }
 
+    val openMap: (MapFocus) -> Unit = { focus -> navController.navigateToEntry(Xc2Destination.Maps.route, focus.id) }
+
     // One sheet for every screen, over whichever of them opened it.
     val sheet: EntrySheetViewModel = viewModel(factory = EntrySheetViewModel.Factory)
     val sheetTrail by sheet.trail.collectAsStateWithLifecycle()
@@ -108,6 +112,10 @@ fun Xc2NavHost(
         onOpenChart = { bladeId ->
             sheet.close()
             openChart(bladeId)
+        },
+        onOpenMap = { focus ->
+            sheet.close()
+            openMap(focus)
         }
     )
 
@@ -155,7 +163,17 @@ fun Xc2NavHost(
             SalvageScreen(
                 focusPointId = entry.focusId,
                 onSearchDismissChange = backHandlerFor(Xc2Destination.Salvage),
-                onHelpChange = helpFor(Xc2Destination.Salvage)
+                onHelpChange = helpFor(Xc2Destination.Salvage),
+                onOpenMap = openMap
+            )
+        }
+
+        composable(focusPattern(Xc2Destination.Maps.route), focusArguments) { entry ->
+            MapsScreen(
+                focusId = entry.focusId,
+                onBackHandlerChange = backHandlerFor(Xc2Destination.Maps),
+                onHelpChange = helpFor(Xc2Destination.Maps),
+                onOpenLink = sheet::open
             )
         }
 
@@ -172,7 +190,8 @@ fun Xc2NavHost(
                     onSearchDismissChange = backHandlerFor(destination),
                     onHelpChange = helpFor(destination),
                     onOpenChart = openChart,
-                    onOpenLink = sheet::open
+                    onOpenLink = sheet::open,
+                    onOpenMap = openMap
                 )
             }
         }

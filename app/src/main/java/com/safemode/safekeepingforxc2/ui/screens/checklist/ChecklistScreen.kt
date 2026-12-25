@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
@@ -98,6 +99,8 @@ fun ChecklistScreen(
     onOpenChart: (bladeId: String) -> Unit = {},
     /** Shows something an entry needs. */
     onOpenLink: (EntryLink) -> Unit = {},
+    /** Shows an entry's place on a map. */
+    onOpenMap: (MapFocus) -> Unit = {},
     viewModel: ChecklistViewModel = viewModel(
         // Keyed by category, otherwise navigating between two checklists would reuse the first
         // one's ViewModel and show the wrong list.
@@ -313,7 +316,8 @@ fun ChecklistScreen(
                                             stepsLabel = category.stepsLabel,
                                             stepsOrdered = category.stepsOrdered,
                                             onOpenChart = { onOpenChart(entry.id) },
-                                            onOpenLink = onOpenLink
+                                            onOpenLink = onOpenLink,
+                                            onOpenMap = { onOpenMap(MapFocus(it.mapId, category.id, entry.id)) }
                                         )
                                     }
                                 } else {

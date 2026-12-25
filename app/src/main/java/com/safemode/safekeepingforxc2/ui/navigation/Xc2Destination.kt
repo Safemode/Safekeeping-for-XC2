@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material.icons.filled.NewReleases
@@ -52,6 +53,8 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
 import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_LABEL
+import com.safemode.safekeepingforxc2.data.reference.MAPS_ID
+import com.safemode.safekeepingforxc2.data.reference.MAPS_LABEL
 
 /**
  * Everything the drawer needs to know about a screen.
@@ -89,6 +92,9 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
         Xc2Destination(Categories.salvagePoints.id, Categories.salvagePoints.label, Icons.Filled.Anchor) {
         override val trackProgress get() = true
     }
+
+    /** Where things are. What they are stays with the lists, which it links to and from. */
+    data object Maps : Xc2Destination(MAPS_ID, MAPS_LABEL, Icons.Filled.Map)
 
     data object BladeCombos : Xc2Destination("blade_combos", "Blade Combo Finder", Icons.Filled.FlashOn)
 
@@ -154,6 +160,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
         label = "Exploration",
         icon = Icons.Filled.Explore,
         destinations = listOf(
+            Xc2Destination.Maps,
             Xc2Destination.Salvage,
             Xc2Destination.Checklist(Categories.collectionPoints, Icons.Filled.Grass),
             Xc2Destination.Checklist(Categories.uniqueMonsters, Icons.Filled.Terrain),

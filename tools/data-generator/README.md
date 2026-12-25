@@ -1,6 +1,6 @@
 # Data generator
 
-Builds the JSON files in `app/src/main/assets/data`. Needs Python 3 and curl, nothing else.
+Builds the JSON files in `app/src/main/assets/data`. Needs Python 3 with Pillow, and curl.
 
 ```
 python tools/data-generator/build.py
@@ -12,6 +12,10 @@ Sources:
   [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc) (chapters, cross-checks)
 - [Xeno Series Wiki](https://www.xenoserieswiki.org/) for what the tables leave out, such as the Traveling Bards. These
   facts are written into the scripts and `hand/`, not downloaded.
+- [FrontierNav](https://frontiernav.net/wiki/xenoblade-chronicles-2) for where things are on the maps, which the tables
+  don't have. Only positions are used, not its texts.
+- The PNG files in `maps/` at the top of the project for the pictures behind the points. `<map>_full.png` is named after
+  the map's address on FrontierNav and covers its whole square, which is what lines the points up.
 
 Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All three are git-ignored.
 
@@ -27,6 +31,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
 | `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
+| `maps.py` | Maps: points, pictures (WebP in `assets/maps`), and the maps each entry is on |
 | `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
 
 `hand/` holds everything written by hand: story notes and steps, tips, the combat guide, and wording

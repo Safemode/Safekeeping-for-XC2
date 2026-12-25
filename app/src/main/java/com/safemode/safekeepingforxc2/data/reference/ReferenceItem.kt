@@ -38,7 +38,9 @@ data class ReferenceItem(
     /** A rare Blade whose affinity chart can be opened from here. */
     val chart: Boolean = false,
     /** What the entry needs that has an entry of its own. */
-    val links: List<EntryLink> = emptyList()
+    val links: List<EntryLink> = emptyList(),
+    /** The maps it can be found on. */
+    val maps: List<MapSpot> = emptyList()
 ) {
     /** Everything a search looks at, folded once so typing doesn't redo it for every entry. */
     val searchText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -74,7 +76,7 @@ data class ReferenceItem(
         return steps.firstOrNull { step -> step.foldForSearch().let { s -> missing.any { it in s } } }
     }
 
-    val hasDetails: Boolean get() = facts.isNotEmpty() || steps.isNotEmpty() || chart || links.isNotEmpty()
+    val hasDetails: Boolean get() = facts.isNotEmpty() || steps.isNotEmpty() || chart || links.isNotEmpty() || maps.isNotEmpty()
 
     /** Links whose names the expanded panel doesn't show, so it has to offer them on their own. */
     val linksOutsidePanel: List<EntryLink> by lazy(LazyThreadSafetyMode.PUBLICATION) {
