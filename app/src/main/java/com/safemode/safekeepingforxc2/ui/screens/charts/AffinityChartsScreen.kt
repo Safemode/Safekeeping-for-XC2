@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.ElementChips
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
@@ -60,7 +61,8 @@ private val LIST_TIPS = listOf(
 private val CHART_TIPS = listOf(
     HelpTip(
         Icons.Outlined.TouchApp,
-        "Tap a node to see what it does and what unlocks it. Tap it again, or the X, to close it."
+        "Tap a node to see what it does and what unlocks it. Tap it again, or the X, to close it. " +
+            "Tap an underlined name to see where to find it."
     ),
     HelpTip(
         Icons.Outlined.Info,
@@ -76,6 +78,8 @@ fun AffinityChartsScreen(
     focusBladeId: String? = null,
     onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
+    /** Shows something a node's requirement names. */
+    onOpenLink: (EntryLink) -> Unit = {},
     viewModel: AffinityChartsViewModel = viewModel(factory = AffinityChartsViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -119,6 +123,7 @@ fun AffinityChartsScreen(
             onCountChange = viewModel::setCount,
             onUnlockAll = viewModel::unlockAll,
             onReset = viewModel::resetChart,
+            onOpenLink = onOpenLink,
             modifier = modifier
         )
 

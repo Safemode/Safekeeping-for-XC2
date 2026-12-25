@@ -35,6 +35,9 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Combat & System Guide, Field Skills, Bestiary and Poppi Parts
 - Events Theater - all 372 scenes, to tick off as you unlock them
 
+Anything a quest, recipe, exchange or chart node needs is underlined. Tap it to see where to find it without
+losing your place.
+
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
 Favorites. Backup and Restore in Settings saves all progress to one file.
 

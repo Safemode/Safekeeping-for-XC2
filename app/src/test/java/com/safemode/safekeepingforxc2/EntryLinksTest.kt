@@ -1,0 +1,119 @@
+package com.safemode.safekeepingforxc2
+
+import com.safemode.safekeepingforxc2.data.reference.Categories
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.linkSpans
+import com.safemode.safekeepingforxc2.data.repository.ContentFilter
+import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheetViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** The names in an entry that open the entry they belong to. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class EntryLinksTest {
+    private val reference = bundledReference()
+
+    @Before
+    fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun link(name: String) = EntryLink(name, "collectibles", name)
+    private fun String.found(vararg names: String) = linkSpans(names.map(::link)).map { substring(it.start, it.end) }
+
+    @Test
+    fun `names are found as whole words, longest first`() {
+        assertEquals(listOf("Fancy Bolt"), "Collect 2x Fancy Bolt".found("Fancy Bolt"))
+        assertEquals(emptyList<String>(), "Collect 2x Fancy Bolts".found("Fancy Bolt"))
+        assertEquals(listOf("Rare Core Crystal"), "A Rare Core Crystal".found("Core Crystal", "Rare Core Crystal"))
+        assertEquals(listOf("Pinfin", "Cobalt Eel", "Pinfin"), "Pinfin, Cobalt Eel, Pinfin".found("Cobalt Eel", "Pinfin"))
+        assertEquals(listOf("We Need To Talk!"), "\"We Need To Talk!\" done".found("We Need To Talk!"))
+    }
+
+    @Test
+    fun `every link leads to an entry`() = runBlocking {
+        val ids = Categories.all.associate { category -> category.id to reference.items(category.id).map { it.id }.toSet() }
+        val fromEntries = Categories.all.flatMap { category -> reference.items(category.id).flatMap { it.links } }
+        val fromCharts = reference.bladeCharts().flatMap { it.columns }.flatMap { it.nodes }.flatMap { it.links }
+        assertTrue(fromEntries.isNotEmpty() && fromCharts.isNotEmpty())
+        val broken = (fromEntries + fromCharts).filter { it.itemId !in ids[it.categoryId].orEmpty() }
+        assertEquals(emptyList<EntryLink>(), broken)
+    }
+
+    @Test
+    fun `every link names something its entry shows`() = runBlocking {
+        Categories.all.forEach { category ->
+            reference.items(category.id).forEach { item ->
+                val text = (listOf(item.location, item.detail) + item.facts.map { it[1] } + item.steps)
+                val shown = text.flatMap { it.linkSpans(item.links) }.map { it.link }.toSet()
+                assertEquals("${category.id} ${item.title}", emptySet<EntryLink>(), item.links.toSet() - shown)
+                assertTrue("${item.title} links to itself", item.links.none { it.categoryId == category.id && it.itemId == item.id })
+            }
+        }
+        reference.bladeCharts().flatMap { it.columns }.flatMap { it.nodes }.forEach { node ->
+            assertEquals(node.links.toSet(), node.requirement.orEmpty().linkSpans(node.links).map { it.link }.toSet())
+        }
+    }
+
+    /** A quest that asks for a collectible, treasure or pouch item the app lists has to link to it. */
+    @Test
+    fun `items a quest collects are linked`() = runBlocking {
+        val items = listOf("collectibles", "treasures", "pouch_items", "accessories", "core_chips")
+            .flatMap { reference.items(it) }.map { it.title }.toSet()
+        val missing = listOf("quests_side", "quests_blade", "quests_dlc").flatMap { reference.items(it) }.flatMap { quest ->
+            quest.steps.mapNotNull { Regex("^Collect (?:\\d+x )?(.+?)(?: \\(from .+| in [A-Z].*| for [A-Z].*)?$").find(it)?.groupValues?.get(1) }
+                .filter { it in items && quest.links.none { link -> link.name == it } }
+        }
+        assertEquals(emptyList<String>(), missing)
+    }
+
+    @Test
+    fun `an item that a quest asks for says where it is found`() = runBlocking {
+        val sources = setOf("Collection points", "Salvage", "Dropped by", "Merc Mission")
+        val wanted = Categories.all.flatMap { reference.items(it.id) }.flatMap { it.links }
+            .filter { it.categoryId == "collectibles" }.map { it.itemId }.toSet()
+        val unexplained = reference.items("collectibles").filter { it.id in wanted && it.facts.none { fact -> fact[0] in sources } }
+        assertEquals(emptyList<String>(), unexplained.map { it.title })
+    }
+
+    @Test
+    fun `the sheet retraces what was opened from it`() = runBlocking {
+        val filter = MutableStateFlow(ContentFilter())
+        val sheet = EntrySheetViewModel(reference, filter)
+        suspend fun openAndWait(link: EntryLink, depth: Int) {
+            sheet.open(link)
+            withTimeout(10_000) { sheet.trail.first { it.size == depth } }
+        }
+
+        val quest = reference.items("quests_dlc").first { it.title == "A Smith's Pastime" }
+        openAndWait(quest.links.first { it.name == "Volff Fang" }, depth = 1)
+        val fang = sheet.trail.value.last()
+        assertEquals("collectibles", fang.category.id)
+        sheet.open(quest.links.first { it.name == "Volff Fang" })
+        assertEquals("a second tap opens nothing more", 1, sheet.trail.value.size)
+
+        openAndWait(fang.item.links.first { it.name == "Rip Volff" }, depth = 2)
+        sheet.back()
+        assertEquals("Volff Fang", sheet.trail.value.last().item.title)
+        sheet.close()
+        assertTrue(sheet.trail.value.isEmpty())
+
+        // Turned off in Settings, the entry still opens but has no place in its list.
+        filter.value = ContentFilter(expansionPass = false)
+        openAndWait(EntryLink(quest.title, "quests_dlc", quest.id), depth = 1)
+        assertFalse(sheet.trail.value.last().isInList)
+    }
+}

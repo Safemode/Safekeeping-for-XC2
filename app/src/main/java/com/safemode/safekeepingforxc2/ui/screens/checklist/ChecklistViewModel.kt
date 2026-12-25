@@ -39,6 +39,8 @@ data class ChecklistUiState(
     val foundCount: Int = 0,
     val totalCount: Int = 0,
     val sort: ChecklistSort = ChecklistSort.DEFAULT,
+    /** Whether any entry names something that can be opened from it. */
+    val hasLinks: Boolean = false,
     val isLoading: Boolean = true
 ) {
     val isSearching: Boolean get() = query.isNotBlank()
@@ -110,6 +112,7 @@ class ChecklistViewModel(
             foundCount = items.count { it.isChecked },
             totalCount = items.size,
             sort = display.sort,
+            hasLinks = items.any { it.reference.links.isNotEmpty() },
             isLoading = false
         )
     }.flowOn(Dispatchers.Default).stateIn(

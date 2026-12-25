@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
@@ -56,6 +58,11 @@ import kotlinx.coroutines.launch
 
 /** Long enough to catch the eye after the scroll settles, short enough not to look like state. */
 const val HIGHLIGHT_DURATION_MS = 2_500L
+
+private val LINK_TIP = HelpTip(
+    Icons.Outlined.TouchApp,
+    "Open an entry and tap an underlined name to see where to find it."
+)
 
 /** One rendered row: either a section header or an entry. */
 private sealed interface ChecklistRow {
@@ -89,6 +96,8 @@ fun ChecklistScreen(
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     /** Opens a rare Blade's affinity chart. */
     onOpenChart: (bladeId: String) -> Unit = {},
+    /** Shows something an entry needs. */
+    onOpenLink: (EntryLink) -> Unit = {},
     viewModel: ChecklistViewModel = viewModel(
         // Keyed by category, otherwise navigating between two checklists would reuse the first
         // one's ViewModel and show the wrong list.
@@ -117,7 +126,12 @@ fun ChecklistScreen(
     val leadingItemCount = 2
 
     ScreenHelpEffect(
-        tips = remember(category) { category.note?.let { listOf(HelpTip(Icons.Outlined.Info, it)) }.orEmpty() },
+        tips = remember(category, state.hasLinks) {
+            listOfNotNull(
+                category.note?.let { HelpTip(Icons.Outlined.Info, it) },
+                LINK_TIP.takeIf { state.hasLinks }
+            )
+        },
         onHelpChange = onHelpChange
     )
     val scrollRoom = rememberLeadingItemsScrollRoom(listState, leadingItemCount)
@@ -140,9 +154,6 @@ fun ChecklistScreen(
         if (previous != null && previous != state.sort) listState.scrollToItem(0)
     }
 
-    // The item a link opened the list on stays in view even when found items are hidden.
-    LaunchedEffect(focusItemId) { focusItemId?.let(viewModel::reveal) }
-
     var highlightedId by remember { mutableStateOf<String?>(null) }
     val focusIndex = remember(rows, focusItemId) {
         rows.indexOfFirst { it is ChecklistRow.Entry && it.item.id == focusItemId }
@@ -150,6 +161,13 @@ fun ChecklistScreen(
     val focusReady = !state.isLoading && focusIndex >= 0
     // Saved, so a rotation or a trip to a Blade's chart and back doesn't scroll away again.
     var focusApplied by rememberSaveable(focusItemId) { mutableStateOf(false) }
+    // The item a link opened the list on stays in view even when found items are hidden. A link from
+    // this same list may arrive during a search, which would leave the item out.
+    LaunchedEffect(focusItemId) {
+        val target = focusItemId ?: return@LaunchedEffect
+        viewModel.reveal(target)
+        if (!focusApplied) viewModel.setQuery("")
+    }
     LaunchedEffect(focusItemId, focusReady) {
         if (!focusReady || focusApplied) return@LaunchedEffect
         val target = focusItemId ?: return@LaunchedEffect
@@ -294,7 +312,8 @@ fun ChecklistScreen(
                                             item = entry.reference,
                                             stepsLabel = category.stepsLabel,
                                             stepsOrdered = category.stepsOrdered,
-                                            onOpenChart = { onOpenChart(entry.id) }
+                                            onOpenChart = { onOpenChart(entry.id) },
+                                            onOpenLink = onOpenLink
                                         )
                                     }
                                 } else {

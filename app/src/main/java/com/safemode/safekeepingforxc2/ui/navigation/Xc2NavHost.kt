@@ -2,7 +2,10 @@ package com.safemode.safekeepingforxc2.ui.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
@@ -15,6 +18,8 @@ import com.safemode.safekeepingforxc2.ui.screens.charts.AffinityChartsScreen
 import com.safemode.safekeepingforxc2.ui.screens.charts.DriverChartsScreen
 import com.safemode.safekeepingforxc2.ui.screens.checklist.ChecklistScreen
 import com.safemode.safekeepingforxc2.ui.screens.combos.BladeCombosScreen
+import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheet
+import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheetViewModel
 import com.safemode.safekeepingforxc2.ui.screens.favorites.FavoritesScreen
 import com.safemode.safekeepingforxc2.ui.screens.home.HomeScreen
 import com.safemode.safekeepingforxc2.ui.screens.salvage.SalvageScreen
@@ -88,6 +93,24 @@ fun Xc2NavHost(
         navController.navigateToEntry(Xc2Destination.AffinityCharts.route, bladeId)
     }
 
+    // One sheet for every screen, over whichever of them opened it.
+    val sheet: EntrySheetViewModel = viewModel(factory = EntrySheetViewModel.Factory)
+    val sheetTrail by sheet.trail.collectAsStateWithLifecycle()
+    EntrySheet(
+        trail = sheetTrail,
+        onOpenLink = sheet::open,
+        onBack = sheet::back,
+        onClose = sheet::close,
+        onOpenInList = { entry ->
+            sheet.close()
+            navController.navigateToEntry(entry.category.id, entry.item.id)
+        },
+        onOpenChart = { bladeId ->
+            sheet.close()
+            openChart(bladeId)
+        }
+    )
+
     NavHost(
         navController = navController,
         startDestination = Xc2Destination.Home.route,
@@ -119,7 +142,8 @@ fun Xc2NavHost(
             AffinityChartsScreen(
                 focusBladeId = entry.focusId,
                 onBackHandlerChange = backHandlerFor(Xc2Destination.AffinityCharts),
-                onHelpChange = helpFor(Xc2Destination.AffinityCharts)
+                onHelpChange = helpFor(Xc2Destination.AffinityCharts),
+                onOpenLink = sheet::open
             )
         }
 
@@ -147,7 +171,8 @@ fun Xc2NavHost(
                     focusItemId = entry.focusId,
                     onSearchDismissChange = backHandlerFor(destination),
                     onHelpChange = helpFor(destination),
-                    onOpenChart = openChart
+                    onOpenChart = openChart,
+                    onOpenLink = sheet::open
                 )
             }
         }
