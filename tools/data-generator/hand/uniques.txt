@@ -1,0 +1,77 @@
+Moonlighting Elwyn|Northwest of Torigoth Arch, by a big rock surrounded by Bunnits.
+Sad Bernard|West of the Waytree, on top of a small rock formation.
+Remorseful Vaclav|Upper right cell of the block. May need story progress first.
+Sniping Brent|Dry weather only. Calls in help.
+Supercharged Alfonso|Not there on your first pass through the area.
+Implacable Dylan|Drop to the level below the travel point and enter the cave with green liquid.
+Martial Kamron|On the cliffs to the east.
+Acute Melvyn|Turn around as soon as you arrive at the travel point.
+Walker Trap|Northwest of Farlaine Central Pools. Has a Twin Rings Blade and spikes when enraged.
+Nitpicking Beru|In a locked cell. The Senior Officer's Key is in the hangar.
+Anguished Solomon|Rain only. Swim south from the landmark, toward the Torigoth side.
+Demon-Shell Jacob|Appears when you near the eastern cliff edge.
+Tattooed Hugo|Jump onto the gondola. Needs the Smuide Plant Key from "We Meet Again".
+Decapitator Marvin|Inside the small northern building.
+Judicial Kollin|Go to the bottom floor, then south.
+Myrmidon Eugene|Its counter can knock you off the ledge. Watch for Lv. 80 flyers nearby.
+Confiscator Jimmy|Has its own Blade and applies a long healing block.
+Jadeite Polly|Aurora weather only.
+Slasher Buffon|Take the gondola and jump off to the right at the Turbine Tower, then look southeast of the Mine No. 2 entrance. Not during sandstorms.
+Deep-Green Oscar|Night only. Turn around after warping to the landmark.
+Azure Reginald|Southeast corner of the map. Heals quickly and sits out of normal lure range.
+Blue-Eyed Korbin|Straight ahead, on the pillar to your right. Has a Blade.
+Enlightened Morris|South of the landmark at the frozen lake. Needs Fire Mastery 4, Wind Mastery 4, Water Mastery 5 and Fortitude 3.
+Spring-Shower Elliott|Southwest part of the island.
+Muscley Damian|In a grotto on the northern edge of the map.
+Heroic Edwin|On the way to the Airborne Throne. Go to Gates of Ulcaria and head northwest if you lack that landmark.
+Incandescent Marcus|On the way to the Airborne Throne. Go to Gates of Ulcaria and head northwest if you lack that landmark.
+Venal Montgomery|North of the landmark.
+Climactic Honnold|On the isle between the harbor and Fonsett Village, near its southwest salvage point.
+Excavator Darius|In an alcove upriver, past a small bridge.
+Autumn-Shower Melvin|Night only. Beat Spring-Shower Elliott, pick up the "Letter to Melvin" below that spot, then return to the tombstone.
+Spellbinder Billy|Northeast of the warp point. Flies, and rests on a rock by the frozen lake.
+Perplexed Stoyan|Defeat the three monsters on the isle first.
+Vile Howard|Stands in damaging terrain, so fight it from a bridge.
+Rapturous Scandia|Slide down, jump at the end toward the right-hand path and climb.
+Hard-Bitten Xavier|Follow the path down the sides.
+Peerless Beaufort|Patrols around a shell.
+Glamorous Alfred|Calls in help.
+Holy Lancer Efrain|Right on the location marker.
+Dedicated Conroy|Northwest of the landmark at the map edge, between three Tirkin totems. Wait a few seconds.
+Evileye Mambor|Needs Wind Mastery 3, Earth Mastery 3 and Leaping 3. Levels up to 64 and heals during the fight.
+Runaway Train Bool|Up the western hill. Lure it away from its pack.
+Soul-Eater Stanley|Turn around after warping and drop off to the left.
+Malicious Dimitri|Through the doorway left of the travel point.
+Crimson Derrick|A little west of the landmark.
+Parasite Aplacus|Heavy spike damage from half HP.
+Atrocious Hermes|On the plateau directly west of Toxbloom Spring.
+Haywire Radclyffe|Take the southeast elevator and turn back. It is near a white chest that holds a Poppiswap manual.
+Impassable Edgar|At the location marker on the map edge.
+Haywire Kustal|Head south toward the nuclear waste dump, go right, then turn back.
+Vagrant Baldr|Flies overhead. Climb the hill in the northwest corner.
+Ravenwing Skull|Appears when you step onto the small island with flower patches.
+Mk. VI Familion|North of the Waste Store, then left and up the ladder around the corner.
+Mk. VI Margot|Inside the Data Processing Room. Calls in help.
+Vampire Bride Marion|The door opens during the quest "The Titan Scholar".
+Praetorian Argus|In the sky by the first salvage point. It usually comes to you.
+Haywire Phoebus|Go back south toward the 7th Perimeter Defense Post. It comes out of a wall.
+Praetorian Medea|Straight ahead from the travel point.
+Insectivore Malcom|Southeast, down into the big lake, then swim northwest.
+Soothsayer Gerald|Falling leaves weather only (midnight to 7 AM), on a ledge reached by the ice bridge.
+Territorial Rotbart|Patrols near the Waytree and comes at you from the north. Easy to run into at Lv. 10, so keep your distance.
+Armored Brennan|Near the western edge, a little north of the marker.
+Immovable Gonzalez|Up the steep path northwest of the timber site, on the right.
+Grievous Clive|Huge spike damage when enraged, and it can block healing.
+Leonine Sadie|Southeast of the landmark.
+Relentless Arduran|Feed the baby Ardun at Kloom Farm until it grows. Killing it early removes it for good.
+Antecedent Xiaxia|Appears when you approach the hangar doors on the floor.
+Beast-Hunter William|On the throne at the top of the playhouse, behind you as you enter.
+Gladiator Orion|Needs Earth Mastery 2 and Leaping 3 to reach.
+Reeking Douglas|Calls in help.
+Cloud Sea King Ken|Ether mist weather only, after the story.
+Mk. VII Arek|Fights beside two Lv. 97-99 Sovereigns.
+Artifice Ophion|Drops a data terminal the first time. Use it in the control room above the nuclear waste dump, World Tree.
+Chickenheart Dagmara|Its normal attacks topple, and it spikes from half HP.
+Tyrannotitan Kurodil|Needs Dark Mastery 9 with Focus 5, then Fire Mastery 12 with Focus 8.
+Unflinching Saxton|Fights with a Greataxe.
+Mk. VI Gerolf|By elevator #3.

@@ -1,0 +1,32 @@
+# Data generator
+
+Builds the JSON files in `app/src/main/assets/data`. Needs Python 3 and curl, nothing else.
+
+```
+python tools/data-generator/build.py
+```
+
+Sources:
+- Game tables from https://xenobladedata.github.io/ (names, numbers, conditions, rewards)
+- [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs) and
+  [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc) (chapters, cross-checks)
+
+Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All three are git-ignored.
+
+| File | Makes |
+| --- | --- |
+| `fetch.py`, `lib.py`, `core.py` | Table download, lookups and shared helpers |
+| `quests.py`, `charts.py`, `effects.py` | Wording for objectives, chart nodes and skill effects |
+| `bd1.py` | Story, quests, heart-to-hearts, Merc Missions |
+| `bd2.py` | Blades, affinity charts, Driver Arts and skill charts |
+| `bd3.py` | Unique monsters, secret areas, shops, deeds, items |
+| `bd4.py`, `bd5.py` | Salvage, bestiary, Challenge Battles, Blade Combos, locations |
+| `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
+| `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
+
+`hand/` holds everything written by hand: story notes and steps, tips, the combat guide, and wording
+for objectives and effects the tables don't describe in English. Fix a tip there, not in the JSON.
+
+After a rebuild, run the unit tests. An id that disappears fails `FrozenIdsTest`, because it is a
+database key and dropping it would orphan someone's progress. New ids are added with
+`./gradlew test -PupdateFrozenIds`.

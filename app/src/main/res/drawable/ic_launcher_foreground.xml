@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An affinity ring of six nodes around a crystal. Everything sits inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54.00,31.00 L73.92,42.50 L73.92,65.50 L54.00,77.00 L34.08,65.50 L34.08,42.50 Z"
+        android:strokeWidth="2"
+        android:strokeColor="#8FE3D4" />
+    <path
+        android:fillColor="#F4FFFC"
+        android:pathData="M49.50,31.00a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z M69.42,42.50a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z M69.42,65.50a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z M49.50,77.00a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z M29.58,65.50a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z M29.58,42.50a4.5,4.5 0,1 1,9.0 0a4.5,4.5 0,1 1,-9.0 0z" />
+    <path
+        android:fillColor="#6AD3C1"
+        android:pathData="M54,38 L46,45 L46,61 L54,70 Z" />
+    <path
+        android:fillColor="#3FB3A2"
+        android:pathData="M54,38 L62,45 L62,61 L54,70 Z" />
+    <path
+        android:fillColor="#D6FBF3"
+        android:pathData="M54,38 L49.5,46 L49.5,60 L54,70 L58.5,60 L58.5,46 Z" />
+</vector>

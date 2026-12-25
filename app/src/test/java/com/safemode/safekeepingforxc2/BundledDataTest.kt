@@ -1,0 +1,154 @@
+package com.safemode.safekeepingforxc2
+
+import com.safemode.safekeepingforxc2.data.reference.CHART_RINGS
+import com.safemode.safekeepingforxc2.data.reference.Categories
+import com.safemode.safekeepingforxc2.data.reference.Element
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
+import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.BeforeClass
+import org.junit.Test
+import java.io.File
+
+/** The JSON files are generated, so these check what a broken export would get wrong. */
+class BundledDataTest {
+
+    @Test
+    fun `every list loads, has entries and has no repeated ids`() = runBlocking {
+        Categories.all.forEach { category ->
+            val items = reference.items(category.id)
+            assertTrue("${category.id} is empty", items.isNotEmpty())
+            val repeated = items.groupBy { it.id }.filterValues { it.size > 1 }.keys
+            assertEquals("${category.id} repeats ids", emptySet<String>(), repeated)
+        }
+    }
+
+    @Test
+    fun `lists have the number of entries the game has`() = runBlocking {
+        val expected = mapOf(
+            "uniques" to 85, "heart_to_hearts" to 73, "deeds" to 52, "secret_areas" to 17,
+            "treasures" to 62, "salvage" to 41, "rare_blades" to 53, "quests_side" to 96,
+            "quests_blade" to 32, "quests_dlc" to 24, "challenge_battles" to 27
+        )
+        assertEquals(expected, expected.mapValues { reference.items(it.key).size })
+    }
+
+    @Test
+    fun `every entry has a title and well formed facts`() = runBlocking {
+        Categories.all.forEach { category ->
+            reference.items(category.id).forEach { item ->
+                assertTrue("${item.id} has no title", item.title.isNotBlank())
+                assertTrue("${item.id} has a bad fact", item.facts.all { it.size == 2 && it.none(String::isBlank) })
+                assertTrue("${item.id} has a blank step", item.steps.none(String::isBlank))
+            }
+        }
+    }
+
+    @Test
+    fun `every chapter is one the app knows`() = runBlocking {
+        val unknown = Categories.all.flatMap { reference.items(it.id) }
+            .filter { it.chapter != null && StoryChapter.of(it.chapter) == null }
+        assertEquals(emptyList<String>(), unknown.map { it.id })
+    }
+
+    /** Every section of a list has to be one unbroken run, or its header would be drawn twice. */
+    @Test
+    fun `sections are contiguous`() = runBlocking {
+        Categories.all.forEach { category ->
+            val runs = reference.items(category.id).map { it.section }.fold(emptyList<String?>()) { runs, section ->
+                if (runs.lastOrNull() == section && runs.isNotEmpty()) runs else runs + section
+            }
+            assertEquals("${category.id} has a split section", runs.distinct(), runs)
+        }
+    }
+
+    /** The app's own writing uses plain hyphens, and leftover Japanese would mean a failed lookup. */
+    @Test
+    fun `text is plain English`() {
+        val files = File("src/main/assets/data").listFiles().orEmpty()
+        assertTrue(files.isNotEmpty())
+        val unwanted = Regex("[\\u2013\\u2014\\u3040-\\u30ff\\u4e00-\\u9fff]|\\bNone\\b,|undefined|nan%")
+        files.forEach { file ->
+            val hit = unwanted.find(file.readText())
+            assertEquals("${file.name} has \"${hit?.value}\"", null, hit)
+        }
+    }
+
+    @Test
+    fun `every blade has a chart and every chart a blade`() = runBlocking {
+        val blades = reference.blades().map { it.id }.toSet()
+        assertEquals(blades, reference.bladeCharts().map { it.id }.toSet())
+        assertEquals(blades, reference.items(Categories.rareBlades.id).filter { it.chart }.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `charts are well formed`() = runBlocking {
+        reference.bladeCharts().forEach { chart ->
+            assertEquals("${chart.id} repeats a node", chart.nodeIds.size, chart.nodeIds.toSet().size)
+            assertTrue(chart.columns.size in 8..10)
+            chart.columns.forEach { column ->
+                assertTrue("${chart.id} ${column.key}", column.nodes.isNotEmpty())
+                assertTrue(column.nodes.all { it.ring in 1..CHART_RINGS && it.effect.isNotBlank() })
+                assertEquals(column.nodes.map { it.ring }.sorted(), column.nodes.map { it.ring })
+                assertTrue(column.nodes.all { it.count == null || it.count > 1 })
+            }
+        }
+    }
+
+    @Test
+    fun `driver charts have two pages of fifteen skills`() = runBlocking {
+        val charts = reference.driverCharts()
+        assertEquals(6, charts.size)
+        charts.forEach { chart ->
+            assertEquals(30, chart.skills.size)
+            assertEquals(15, chart.skills.count { it.round == 1 })
+            assertEquals(30, chart.skills.map { Triple(it.round, it.col, it.row) }.toSet().size)
+        }
+    }
+
+    @Test
+    fun `salvage odds are percentages and every treasure can be salvaged`() = runBlocking {
+        val points = reference.salvagePoints()
+        points.flatMap { it.variants }.forEach { variant ->
+            assertTrue(variant.cylinders.isNotEmpty())
+            variant.cylinders.forEach { table ->
+                assertTrue(table.chest in 0.0..100.0 && table.monsters in 0.0..100.0)
+                assertTrue((table.treasure + table.items).all { it.percent > 0 && it.percent <= 100 })
+            }
+        }
+        val salvaged = points.flatMap { it.variants }.flatMap { it.cylinders }.flatMap { it.treasure }
+            .map { it.name }.toSet()
+        assertEquals(emptyList<String>(), reference.items("treasures").map { it.title }.filter { it !in salvaged })
+    }
+
+    @Test
+    fun `variants of a salvage point are named when there is a choice`() = runBlocking {
+        reference.salvagePoints().filter { it.variants.size > 1 }.forEach { point ->
+            assertTrue(point.id, point.variants.all { it.label.isNotBlank() })
+        }
+    }
+
+    @Test
+    fun `every blade combo route has three elements and a seal`() = runBlocking {
+        val routes = reference.comboRoutes()
+        assertTrue(routes.isNotEmpty())
+        routes.forEach { route ->
+            assertEquals(route.name, listOf(1, 2, 3), route.steps.map { it.stage })
+            assertTrue(route.elements.all { Element.of(it) != null })
+            assertTrue(route.seal != null)
+        }
+        assertEquals(8, routes.map { it.steps.first().element }.toSet().size)
+    }
+
+    companion object {
+        private lateinit var reference: ReferenceRepository
+
+        @BeforeClass
+        @JvmStatic
+        fun load() {
+            reference = bundledReference()
+        }
+    }
+}

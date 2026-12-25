@@ -1,0 +1,45 @@
+7235.1|Reach Merc Group rank 2
+7236.1|Reach Merc Group rank 3
+7237.1|Reach Merc Group rank 4
+7238.1|Reach Merc Group rank 5
+7258.1|Raise every area to development level 3
+7354.1|Raise Mor Ardain to development level 5
+8255.1|Talk to the old woman at Future Crafts, Fonsett Village
+8297.1|Mine ore at the quarry in Uraya
+8298.1|Mine ore with Agate in every area
+8291.1|Hear Agate out at an inn in Uraya
+8289.1|Have ore appraised at a jeweler
+8290.1|Have more kinds of ore appraised at a jeweler
+7587.1|Fill the Goldmouth Warehouse food stash with cooked food
+7586.1|Fill the Goldmouth Warehouse food stash with desserts
+7588.1|Fill the Goldmouth Warehouse food stash with plant-based food
+7584.1|Fill the Goldmouth Warehouse food stash with unusual drinks
+7760.1|Do a few small good deeds for townsfolk
+7758.1|Use Chivalry in Merc Missions 5 times
+7868.1|Raise all of Ursula's lesson stats to Lv. 2 through Merc Missions, then hold a concert
+7869.1|Raise all of Ursula's lesson stats to Lv. 4 through Merc Missions, then hold a concert
+8040.1|Get Tome of Morytha #1 and run the Merc Mission that deciphers it
+8037.1|Get Tome of Morytha #2 and run the Merc Mission that deciphers it
+8039.1|Get Tome of Morytha #3 and run the Merc Mission that deciphers it
+8038.1|Get Tome of Morytha #4 and run the Merc Mission that deciphers it
+8076.1|Take 2 Lord of Thunder lessons from townsfolk
+8077.1|Take 4 Lord of Thunder lessons from townsfolk
+8078.1|Take 6 Lord of Thunder lessons from townsfolk
+8079.1|Take all 7 Lord of Thunder lessons from townsfolk
+7620.1|Get 2 gifts from townsfolk with Beguiling Charms
+7621.1|Get 4 gifts from townsfolk with Beguiling Charms
+7622.1|Get 7 gifts from townsfolk with Beguiling Charms
+8332.1|Go to Elmos Square, Tantal
+9961.1|Hear out Elaria near Waypoint Market, Uraya (needs Nia)
+9962.1|Hear out Kitson near Messet Point, Leftheria (needs Rex)
+9963.1|Hear out Phyllistrata near Theospiti Temple Ruins, Tantal (needs Zeke)
+9964.1|Hear out the 8th Decade Sergeant near Hardhaigh Palace, Mor Ardain (needs Mòrag)
+9998.1|Talk to Lenka in Galad Residential Zone, Gormott (needs Nia and Pyra)
+9999.1|Talk to Rami in Admar Storage Zone, Mor Ardain (needs Mòrag and Pyra)
+10000.1|Talk to Nascion in the Fonsett Village homes, Leftheria (needs Mythra)
+10001.1|Talk to Elvira in Theosoir's homes, Tantal (needs Zeke and Pyra)
+10037.1|Scout Masrah Spring, Gormott with Elma (needs Tora, Nia, Mòrag, Zeke)
+10038.1|Scout the Ruins of Fountain Park, Uraya with Elma (needs Pyra, Zeke, Pandoria)
+10039.1|Scout the Ancient Wall, Temperantia with Elma (needs Mòrag and Brighid)
+10040.1|Scout the Vault of Heroes, Spirit Crucible Elpys with Elma (needs Nia and Mythra)
+10041.1|Scout 7th Perimeter Skyport, World Tree with Elma (needs Mythra, Shulk, KOS-MOS)

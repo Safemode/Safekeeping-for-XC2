@@ -1,0 +1,44 @@
+# chapter|title|step;; step  (own wording; names checked against the quest tables by check_steps.py)
+1|Sell your haul|Talk to Melolo at the Central Exchange;; Look around Argentum until the next objective appears
+1|Meet Chairman Bana|Walk through Argentum Bazaar;; Take the stairs up to the Chairman's Room;; Go back to Gramps at Goldmouth Return Port
+1|Rest at Lemour Inn|Talk to Utoto at Lemour Inn to rest;; Head to Goldmouth Exit Dock;; Talk to Spraine to set sail
+1|Meet the clients|Talk to each client on the Maelstrom;; Talk to Monell on the deck lookout;; Go below to the meeting point;; Enter the Ancient Ship
+2|Find Gramps and the others|Search the woods for Gramps;; Keep going until you reach Nia and Dromarch
+2|Reach Torigoth|Leave the woods;; Cross the plain to Torigoth;; Take Obra Street to get around Abble's Fountain
+2|Hide at Tora's House|Go to Tora's House;; Use Tora's kitchen to cook with Pyra;; Finish "The Race to Find Nia";; Return to Tora's House
+2|Build Poppi|Talk to Kassa at Margia's Odds & Ends;; Finish "Artificial Blade Parts 1";; Finish "Artificial Blade Parts 2";; Return to Tora's House
+2|Infiltrate the Titan Battleship|Get a view of the ship from Garagorm's Arch;; Follow the Grandarbor's roots to the cargo entrance;; Find Dromarch;; Beat the Ardainian Soldier and Ardainian Sergeant guarding Nia;; Head for the way out
+3|Reach Umon's Shipyard|Go through Greatspine Boundary;; Talk to Umon;; Finish "Umon's Ship";; Talk to Umon again to depart
+3|Garfont Village|Leave Jebbas Cavern;; Look around Garfont, then talk to Guldon;; Stock up, then talk to Vandham at Garfont Rear Gate
+3|Akhos|Go back to the training ground in Garfont;; Beat Akhos;; Talk to Vandham at Garfont Town Gate when you are ready to leave
+3|Fonsa Myma|Explore the city and beat the Violent Driver;; Go to the troupe leader's room in Mymoma Playhouse;; Talk to Dellin at Folmarie Inn to stay the night
+3|Malos and Akhos|Climb the Great Stairway from Sevind Palace Plaza;; Enter Olethro Ruins;; Win both battles
+4|Regroup in Argentum|Talk to Chamomo at Fonsa Myma Port to sail to Argentum;; Meet everyone at Lemour Inn;; Talk to Murmur at Goldmouth Flight Deck
+4|Stop, Thief!|Go to Torigoth;; Chase the boy with Roc's Core Crystal;; Finish "Stop, Thief!"
+4|Monsters at Umon's Shipyard|Check on Umon's Shipyard;; Beat 4 Latollo Puffot;; Head for Boulderbore Gate at Twin Trunks Hill;; Clear the ether miasma blocking the road
+4|Travel to Alba Cavanich|Talk to Murmur at Goldmouth Flight Deck to leave for Mor Ardain;; Reach Alba Cavanich;; Talk to Yulie at Jakolo's Inn to rest;; Go up to the Ayvill Shopping District rooftops;; Follow Lila to Admar Storage Zone
+4|Lila's Location|Finish "Lila's Location";; Talk to Cancuth at Hardhaigh Gate;; Set out for the Old Factory
+4|Old Factory|Beat the Jailer Tirkin outside;; Find a way in;; Beat the Jailer Tirkin inside;; Beat Lila
+4|Patroka and Mikhail|Follow Bana to Bulge Harbor;; Win both battles
+5|Travel with Fan la Norne|Go to the terrace on the ship;; Talk to Fan la Norne
+5|Visit Fonsett|Cross the Leftherian Archipelago to Fonsett;; Look around the village;; Talk to Corinne at home
+5|Zeke, round three|Go to Ysheva Harbor, on the island next to Fonsett;; Beat Zeke
+5|Audience with Amalthus|Explore Goetuis;; Talk to Armalia at the Sanctum to rest;; Go to the Audience Chamber;; Talk to Armalia again to rest;; Return to the Audience Chamber;; Follow Mòrag to Roderich's room
+5|Sail to Temperantia|Go to Goetuis Port;; Talk to Timur to depart
+5|Aeshma's Core|Cross Temperantia to the rampaging Titan;; Destroy the Power Lines;; Beat Aeshma's Core
+6|State funeral|Talk to Senelo in the Sanctum;; Go to Seoris Plaza
+6|Bana the Schemer|Go to the Praetor's Study;; Talk to Armalia to rest;; Head for Goetuis Port by way of Poldis Circle;; Finish "Bana the Schemer"
+6|Giga Rosa|Go to the Kitchen on the Titan battleship in Goetuis Port;; Beat 4 Tirkin;; Go to the Hangar;; Beat Giga Rosa
+6|Cross Tantal|Talk to Dorara in Goetuis Port to sail to Tantal;; Climb to Theosoir;; Go through Theosoir Main Gate to Theoscaldia Palace
+6|Rescue Pyra|Go down to the palace dungeons;; Beat the Tantalese Knight on the way;; Beat 6 more Tantalese Knight
+6|Reach the Omega Fetter|Go through Theospiti Temple Ruins;; Go through the Great Pillar Passage;; Go through the Memorial Ruins
+7|Gramps's story|Go to Fonsett Arch;; Go to the stone steps at the entrance to Fonsett;; Take the path that opened under the Village Guardian
+7|Spirit Crucible Elpys|Explore the upper level;; Go down to the lower level;; Head for the deepest chamber
+7|Sail to the cliffs|Return to Fonsett first;; Go to Hardhaigh Dock, Lv. 2;; Talk to Soghra
+8|Alone in Morytha|Head toward the roots of the World Tree;; Follow the sounds of battle
+8|Tornan Titan|Reach the fallen Titan;; Go through the Womb Center;; Beat Infernal Guldo twice
+8|Board the elevator|Head for the trunk of the World Tree;; Take the elevator at Megaflote Base
+9|7th Perimeter Skyport|Keep following Jin and Malos up the tree;; Go to the edge of the 7th Perimeter Skyport
+10|Ride to Elysium|Ride Megrez, Elevator #1 to the top;; Leave through Rhadamanthus Portal
+10|The old church|Walk to the large building;; Go down beneath it
+10|Aion Hangar|Go to the deepest part of the First Low Orbit Station;; Use the Wall Control Panel when you are ready for the finale

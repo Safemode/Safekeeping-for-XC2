@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Auto Backup on Android 11 and older. Android 12 and newer read data_extraction_rules.xml instead,
+    which holds the same rules - change them together.
+
+    Only the player's own data travels to a new phone: the progress database and the settings
+    DataStore. Naming them means anything else the app or a library writes stays on the device, such
+    as androidx's profileInstalled marker, which records this device's startup-profile state and
+    has no meaning on another one. Cache and no_backup are never backed up anyway.
+-->
+<full-backup-content>
+    <!-- ffx_tracker.db and its -wal / -shm files, so a restore is never missing recent writes. -->
+    <include domain="database" path="." />
+    <!-- files/datastore/settings.preferences_pb -->
+    <include domain="file" path="datastore/" />
+</full-backup-content>

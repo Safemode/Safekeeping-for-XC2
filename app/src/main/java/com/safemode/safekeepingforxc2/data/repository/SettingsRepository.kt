@@ -1,0 +1,146 @@
+package com.safemode.safekeepingforxc2.data.repository
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.safemode.safekeepingforxc2.data.reference.ThemePreference
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+/** Preferences, as opposed to progress: nothing here is lost by clearing a list. */
+class SettingsRepository(private val dataStore: DataStore<Preferences>) {
+
+    /** Stored by name, so reordering the enum can't change what an existing install reads. */
+    val theme: Flow<ThemePreference> = dataStore.data.map { preferences ->
+        ThemePreference.entries.firstOrNull { it.name == preferences[THEME] } ?: ThemePreference.DEFAULT
+    }
+
+    val showHelp: Flow<Boolean> = dataStore.data.map { it[SHOW_HELP] ?: true }
+
+    val expansionPass: Flow<Boolean> = dataStore.data.map { it[EXPANSION_PASS] ?: true }
+
+    val newGamePlus: Flow<Boolean> = dataStore.data.map { it[NEW_GAME_PLUS] ?: true }
+
+    /** Both content switches together. DataStore republishes on every write, hence the distinct. */
+    val contentFilter: Flow<ContentFilter> = dataStore.data
+        .map { ContentFilter(it[EXPANSION_PASS] ?: true, it[NEW_GAME_PLUS] ?: true) }
+        .distinctUntilChanged()
+
+    suspend fun setTheme(theme: ThemePreference) {
+        dataStore.edit { it[THEME] = theme.name }
+    }
+
+    suspend fun setShowHelp(show: Boolean) {
+        dataStore.edit { it[SHOW_HELP] = show }
+    }
+
+    suspend fun setExpansionPass(on: Boolean) {
+        dataStore.edit { it[EXPANSION_PASS] = on }
+    }
+
+    suspend fun setNewGamePlus(on: Boolean) {
+        dataStore.edit { it[NEW_GAME_PLUS] = on }
+    }
+
+    /** The saved order of one list, as the name of the order. Null until the player picks one. */
+    fun checklistSort(categoryId: String): Flow<String?> =
+        dataStore.data.map { it[checklistSortKey(categoryId)] }
+
+    suspend fun setChecklistSort(categoryId: String, sort: String) {
+        dataStore.edit { it[checklistSortKey(categoryId)] = sort }
+    }
+
+    fun hideFound(listId: String): Flow<Boolean> = dataStore.data.map { it[hideFoundKey(listId)] ?: false }
+
+    suspend fun setHideFound(listId: String, hide: Boolean) {
+        dataStore.edit { it[hideFoundKey(listId)] = hide }
+    }
+
+    /** The order of the Home cards. Empty until the player rearranges them. */
+    val homeOrder: Flow<List<String>> = dataStore.data.map { it[HOME_ORDER].toIdList() }
+
+    val homeHidden: Flow<Set<String>> = dataStore.data.map { it[HOME_HIDDEN].toIdList().toSet() }
+
+    suspend fun setHomeOrder(order: List<String>) {
+        dataStore.edit { it[HOME_ORDER] = order.joinToString(ID_DELIMITER) }
+    }
+
+    suspend fun setHomeHidden(hidden: Set<String>) {
+        dataStore.edit { it[HOME_HIDDEN] = hidden.joinToString(ID_DELIMITER) }
+    }
+
+    /** Everything stored, for a backup. A null field was never set, which is not the same as its default. */
+    suspend fun snapshot(): Snapshot {
+        val preferences = dataStore.data.first()
+        return Snapshot(
+            theme = preferences[THEME],
+            showHelp = preferences[SHOW_HELP],
+            expansionPass = preferences[EXPANSION_PASS],
+            newGamePlus = preferences[NEW_GAME_PLUS],
+            homeOrder = preferences[HOME_ORDER]?.toIdList(),
+            homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
+            checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
+            hideFound = preferences.byPrefix<Boolean>(HIDE_FOUND_PREFIX)
+        )
+    }
+
+    /** Writes a backup's settings in one edit. Values this version doesn't know are skipped. */
+    suspend fun restore(snapshot: Snapshot) {
+        dataStore.edit { preferences ->
+            snapshot.theme
+                ?.takeIf { stored -> ThemePreference.entries.any { it.name == stored } }
+                ?.let { preferences[THEME] = it }
+            snapshot.showHelp?.let { preferences[SHOW_HELP] = it }
+            snapshot.expansionPass?.let { preferences[EXPANSION_PASS] = it }
+            snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
+            snapshot.homeOrder?.let { preferences[HOME_ORDER] = it.joinToString(ID_DELIMITER) }
+            snapshot.homeHidden?.let { preferences[HOME_HIDDEN] = it.joinToString(ID_DELIMITER) }
+            snapshot.checklistSorts.forEach { (id, sort) ->
+                if (id.isNotBlank() && sort.isNotBlank()) preferences[checklistSortKey(id)] = sort
+            }
+            snapshot.hideFound.forEach { (id, hide) ->
+                if (id.isNotBlank()) preferences[hideFoundKey(id)] = hide
+            }
+        }
+    }
+
+    data class Snapshot(
+        val theme: String? = null,
+        val showHelp: Boolean? = null,
+        val expansionPass: Boolean? = null,
+        val newGamePlus: Boolean? = null,
+        val homeOrder: List<String>? = null,
+        val homeHidden: List<String>? = null,
+        val checklistSorts: Map<String, String> = emptyMap(),
+        val hideFound: Map<String, Boolean> = emptyMap()
+    )
+
+    private companion object {
+        val THEME = stringPreferencesKey("theme")
+        val SHOW_HELP = booleanPreferencesKey("show_help")
+        val EXPANSION_PASS = booleanPreferencesKey("expansion_pass")
+        val NEW_GAME_PLUS = booleanPreferencesKey("new_game_plus")
+        val HOME_ORDER = stringPreferencesKey("home_order")
+        val HOME_HIDDEN = stringPreferencesKey("home_hidden")
+
+        const val CHECKLIST_SORT_PREFIX = "checklist_sort_"
+        fun checklistSortKey(categoryId: String) = stringPreferencesKey("$CHECKLIST_SORT_PREFIX$categoryId")
+
+        const val HIDE_FOUND_PREFIX = "hide_found_"
+        fun hideFoundKey(listId: String) = booleanPreferencesKey("$HIDE_FOUND_PREFIX$listId")
+
+        /** Ids never contain a line break, so they can be joined on one. */
+        const val ID_DELIMITER = "\n"
+
+        fun String?.toIdList(): List<String> = this?.split(ID_DELIMITER)?.filter { it.isNotEmpty() }.orEmpty()
+
+        inline fun <reified T> Preferences.byPrefix(prefix: String): Map<String, T> =
+            asMap().entries.mapNotNull { (key, value) ->
+                if (key.name.startsWith(prefix) && value is T) key.name.removePrefix(prefix) to value else null
+            }.toMap()
+    }
+}

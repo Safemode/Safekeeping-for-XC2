@@ -1,0 +1,61 @@
+# Section | Title | tag or - | text ;; label = value ;; > step
+Basics | Auto-attack canceling | - | Use an Art the moment an auto-attack lands. The Art hits harder and builds the Special gauge faster. The third hit in the auto-attack chain charges Arts the most. ;; > Stand still to auto-attack ;; > Wait for the hit to connect ;; > Press the Art, then cancel that Art into a Special the same way
+Basics | Stand still to attack | - | Drivers only auto-attack while not moving. Reposition first, then stop.
+Basics | Affinity in battle | - | Staying close to the engaged Blade raises the affinity line from none to blue to gold. Many Blade skills only work at max (gold) affinity.
+Basics | Party Gauge | - | The gauge at the top left has three bars. One bar revives a fallen ally, all three start a Chain Attack. ;; Revive = 1 bar ;; Chain Attack = 3 bars
+Basics | Switching Blades | - | Each switch readies that Blade's Arts and gives a new element for Blade Combos. The switch then has to recharge before you can go back.
+Basics | HP Potions | - | Many Arts drop potions. Walk over them to heal, or let the party pick them up.
+Basics | Resting at an inn | - | Quest and bonus EXP is banked, not applied. Rest at an inn to turn it into levels. Skip the rest if you want to stay near an enemy's level.
+Basics | Tides of the Cloud Sea | - | The Cloud Sea rises and falls, which opens and closes some paths. Resting at an inn can change the tide.
+Driver Combos | Break | Step 1 | Weakens the enemy's footing for a short time. Every Driver Combo starts here.
+Driver Combos | Topple | Step 2 | Only works on an enemy in Break. A toppled enemy cannot act.
+Driver Combos | Launch | Step 3 | Only works on a toppled enemy. Launched enemies cannot act.
+Driver Combos | Smash | Step 4 | Only works on a launched enemy. Ends the combo with heavy damage and extra item drops. ;; > Break ;; > Topple ;; > Launch ;; > Smash
+Driver Combos | Planning a party for Smash | - | Each weapon type carries different reactions, and the same weapon differs by Driver. Check the reaction tags in Driver Arts, then make sure the party covers all four steps between them.
+Blade Combos | How a Blade Combo builds | - | A Special starts the combo with its element. Each later Special has to be at least the level of the step it fills: Lv. 1 or higher, then Lv. 2 or higher, then Lv. 3 or higher. A timer under the enemy's name shows how long you have. ;; > Any Special starts stage 1 ;; > A Lv. 2 or higher Special of a matching element makes stage 2 ;; > A Lv. 3 or higher Special of a matching element finishes stage 3
+Blade Combos | Element orbs | - | Finishing stage 3 leaves an orb of the last element on the enemy. Orbs are what you break in a Chain Attack, so several different ones are worth setting up first. The enemy also resists more hits of that element while the orb is up.
+Blade Combos | Sealing | - | A finished Blade Combo also seals one enemy ability for a while. The last element decides which. @SEALS
+Blade Combos | Fusion Combos | - | Land a Blade Combo step while the enemy is in Break, Topple, Launch or Smash. Damage goes up and both combo timers are extended.
+Chain Attacks | Starting a Chain Attack | - | Fill all three bars of the Party Gauge, then press the plus button. Each party member picks a Blade in turn and uses a Special.
+Chain Attacks | Breaking orbs | - | Hits from Specials wear orbs down, and the opposing element does it much faster. Break at least one orb in a round to earn another round. ;; Opposites = Fire and Water, Wind and Ice, Electric and Earth, Light and Dark
+Chain Attacks | Full Burst | - | Broken orbs fill the gauge during the Chain Attack. Fill it and the attack ends in a Full Burst, usually the largest hit in the game.
+Chain Attacks | Building for damage | - | Bring orbs of several elements, put opposing elements on the team, and set the enemy up in Launch first if you can.
+Elements | Element strengths | - | Elements oppose each other in pairs. Hit an enemy with the opposite element for more damage. ;; Fire = Water ;; Wind = Ice ;; Electric = Earth ;; Light = Dark
+Elements | Physical and ether defense | - | Every enemy has separate physical and ether resistance, listed in the Bestiary. Arts and Specials are one or the other.
+Driver Classes | How a class is chosen | - | The roles of a Driver's three Blades decide the class. Attack, tank and healer roles add up as shown below.
+Driver Classes | Master Fighter | ATK x3 | +20% damage dealt
+Driver Classes | Elite Fighter | ATK x2 | +15% damage dealt
+Driver Classes | Fighter | ATK | +10% damage dealt
+Driver Classes | Wild Warrior | ATK x2, TNK | +15% damage dealt, -10% damage taken
+Driver Classes | Wild Cavalier | ATK x2, HLR | +15% damage dealt, +30% healing
+Driver Classes | Warrior | ATK, TNK | +10% damage dealt, -10% damage taken
+Driver Classes | Cavalier | ATK, HLR | +10% damage dealt, +30% healing
+Driver Classes | Master Defender | TNK x3 | -20% damage taken
+Driver Classes | Elite Defender | TNK x2 | -15% damage taken
+Driver Classes | Defender | TNK | -10% damage taken
+Driver Classes | Royal Warrior | TNK x2, ATK | -15% damage taken, +10% damage dealt
+Driver Classes | Royal Knight | TNK x2, HLR | -15% damage taken, +30% healing
+Driver Classes | Knight | TNK, HLR | -10% damage taken, +30% healing
+Driver Classes | Master Healer | HLR x3 | +50% healing
+Driver Classes | Elite Healer | HLR x2 | +40% healing
+Driver Classes | Healer | HLR | +30% healing
+Driver Classes | Holy Cavalier | HLR x2, ATK | +40% healing, +10% damage dealt
+Driver Classes | Holy Knight | HLR x2, TNK | +40% healing, -10% damage taken
+Driver Classes | Jack-of-all-Trades | ATK, TNK, HLR | +10% damage dealt, -10% damage taken, +30% healing
+Blades and Trust | Awakening Blades | - | Core Crystals bond a Blade to the Driver who opens them. Most rare Blades are random. The Rare Blades list shows which ones have a fixed source.
+Blades and Trust | Raising trust | - | Trust opens rings on many affinity charts. Fight with the Blade engaged, use its favorite pouch items, and send it on Merc Missions. The Favorite Items list has each Blade's favorites.
+Blades and Trust | Affinity charts | - | Each ring needs its Affinity node before the other nodes in that ring count. Open the chart in the game after meeting a requirement so the node is marked as unlocked.
+Blades and Trust | Moving a Blade | - | An Overdrive Protocol moves a Blade to another Driver. Story Blades that belong to a Driver cannot be moved.
+Blades and Trust | Merc Missions | - | Send Blades you are not using. They earn trust and Merc Group points, and some affinity nodes can only be filled this way.
+Growing Stronger | Core Chips | - | A chip changes a Blade's weapon, and the weapon you get depends on the weapon type. The Core Chips list shows attack, critical and block for each type.
+Growing Stronger | Aux Cores | - | Unrefined Aux Cores have to be refined with collectibles before a Blade can equip them. Most Blades have one to three slots.
+Growing Stronger | Pouch items | - | Food and other items give timed bonuses, such as faster Arts recharge or a gauge that fills over time. Pouch Expansion Kits add a second pouch per Driver.
+Growing Stronger | Poppi | - | Parts decide Poppi's role, element, Specials and skills. Play Tiger! Tiger! for parts and the ether crystals that pay for them, then fit them at Tora's workshop. See Poppi Parts.
+Money and Towns | Development level | - | Buying from shops, talking to people and finishing quests raise a town's development. Higher levels stock more goods and lower prices.
+Money and Towns | Shop deeds | - | Buy every item a shop sells once and its deed goes on sale. Each deed is a permanent bonus. See Shop Deeds.
+Money and Towns | Salvaging for gold | - | Trade salvaged treasure at an exchange for gold. The Salvage Guide shows what each point gives up, and Salvage Treasure shows the best point for each item.
+Money and Towns | Salvage timing | - | A salvage is a set of timed button presses. Better presses give better odds, so practice on Normal Cylinders before spending Golden ones.
+New Game Plus | Starting it | - | Clear the final chapter, then pick Advanced New Game on the title screen. ;; Carries over = Driver levels, Blades and their charts, equipment, items and gold ;; Starts over = Quests, heart-to-hearts, Merc Missions and skip travel points
+New Game Plus | What it adds | - | More rare Blades and a second page on each Driver's skill chart. Entries that need it carry an NG+ tag, and a switch in Settings hides them.
+New Game Plus | Traveling Bards | NG+ | They appear in towns and trade banked bonus EXP for items.
+New Game Plus | Torna Blades | NG+ | The members of Torna can be awakened as Blades from random Core Crystals. Their charts are in Affinity Charts.

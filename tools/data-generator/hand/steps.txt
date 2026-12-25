@@ -1,0 +1,342 @@
+Normal2003.1|Find Max the courier in Argentum
+Normal2597.1|Use the salvage point on Argentum's Salvage Deck
+Normal2008.1|Question people around Torigoth about Nia
+Normal2009.1|Beat the Juppen Krabble on Lascham Island, Gormott
+Normal2598.1|Rest at Coedwig Inn in Torigoth until high tide
+Normal2014.1|Reach Masrah Spring at high tide and lead the stray Titan back
+Normal2024.1|Start "First Mission" from the Merc Group menu
+Normal2025.1|Let the mission timer run out
+Normal2026.1|Claim the mission reward in the Merc Group menu
+Normal2031.1|Track the footprints leading out of Nocclia Timber Site
+Normal2033.1|Check the yellow barrels by the lift up to Alba Cavanich
+Normal2038.1|Check the green barrels in the Old Industrial District, Mor Ardain
+Normal2039.2|Run the Merc Mission "Materials Stakeout"
+Normal2041.1|Question people in Indol about the suspected plot
+Normal2042.1|Rest at Elnatauro Inn, Indol, to piece the clues together
+Normal2058.1|Gather food around Argentum for Panpan
+Normal2059.1|Meet Panpan again in Gormott
+Normal2067.1|Cook Serenade at Rumbletum Canteen, Argentum
+Normal2074.1|Pin a leaflet to the Central Exchange board, Argentum
+Normal2074.2|Pin a leaflet to the board in Torigoth
+Normal2074.3|Pin a leaflet to the board in Fonsa Myma
+Normal2089.1|Press Bana for answers
+Normal2093.1|Open the small trove in Bana's Bedroom
+Normal2098.1|Get below Cherlie's ledge at Varnax's Plunge, Gormott
+Normal2099.1|Climb after Cherlie at Varnax's Plunge
+Normal2100.1|Reach Cherlie at the top of Varnax's Plunge
+Normal2104.1|Save Therida on Declessa Altar Hill, Tantal
+Normal2110.1|Search for Pawli near the Waytree, Gormott
+Normal2118.1|Bring fertilizer ingredients to Nomon at Kloom Farm, Gormott
+Normal2119.1|Sleep at Coedwig Inn, Torigoth
+Normal2121.1|Look around Kloom Farm for what is hurting the crops
+Normal2122.1|Shut off the waste water coming from Torigoth Relay Base
+Normal2124.1|Bring Nomon a second batch of fertilizer ingredients
+Normal2125.1|Sleep at Coedwig Inn again
+Normal2133.1|Follow the trail that starts near Varnax's Plunge
+Normal2135.1|At Sauros's Bed, choose to fight the giant reptile or run
+Normal2135.2|If you ran, get clear of the reptile
+Normal2080.1|Visit Rododo by Goldmouth Flight Deck, Argentum
+Normal2082.1|Ask Rododo about the statue
+Normal2083.1|Fit a part into the statue's round slot, Noponya Shrine
+Normal2083.2|Fit a part into the statue's square slot, Noponya Shrine
+Normal2084.1|Search the coordinates near Old Valantia, Garfont
+Normal2085.1|Show Nopopon's Journal to Rododo at Goldmouth Flight Deck
+Normal2086.1|Follow Rododo to Noponya Shrine
+Normal2145.1|Find the beached Titan near Torigoth Flower Patch
+Normal2147.1|Tell Umon in Grodd Residential Zone, Gormott
+Normal2149.1|Return to Umon in Grodd Residential Zone
+Normal2150.1|Meet Umon at Umon's Shipyard, Gormott
+Normal2151.1|Travel to the spot the mural describes and claim the treasure
+Normal2176.1|Go to the camp near Cobalt Cliffs, Uraya
+Normal2181.1|Track down the weapon cache thief in Garfont
+Normal2192.1|Back up Corden's group in the Chamber of Pillars, Spirit Crucible Elpys
+Normal2195.1|Go back to Mercenary HQ, Uraya
+Normal2221.1|Go after Guztin on the way to Garfont
+Normal2224.1|Travel to the Dragon's Stomach, Uraya
+Normal2245.1|Take the ingredients to Smaia in Admar Storage Zone, Mor Ardain
+Normal2278.1|View the Shrine of Offering mural, Uraya, at several times of day
+Normal2278.2|View the Shrine of Light mural, Uraya, at several times of day
+Normal2278.3|View the Shrine of Journeys mural, Uraya, at several times of day
+Normal2280.1|Inspect the roots of Yurna the Elderwood, Uraya
+Normal2290.1|Hand Jac's gifts to the siblings in Galad Residential Zone, Gormott
+Normal2291.1|Return to Jac in Ayvill Shopping District, Mor Ardain
+Normal2292.1|Go to the scene at Smuide Hot Spring, Mor Ardain
+Normal2297.1|Follow the culprit's trail through Mor Ardain
+Normal2299.1|Go to the underground warehouse in Admar Storage Zone
+Normal2301.1|Choose the fate of Jac's father
+Normal2302.1|Scout the Brionac base past the Mine No. 2 Entrance
+Normal2309.1|Look around near Bellyful Canteen, Mor Ardain
+Normal2321.1|Speak to Senator Stulc in Hardhaigh Palace
+Normal2322.1|Go to Port Anangham, Mor Ardain
+Normal2325.1|Clear the last Brionac fighters from Brionac Occupied Zone
+Normal2327.1|Return to Jac at Port Anangham
+Normal2329.1|Go to the Great Stairway, Uraya
+Normal2330.1|Follow Zadazan
+Normal2348.1|Look for the boss in Chansagh Wastes, Mor Ardain
+Normal2348.2|Look for the boss in the Storage Warehouse, Mor Ardain
+Normal2350.1|Ask Sholto at Rigitte Harbor, Leftheria, about the fees
+Normal2354.1|Option A: buy a ship from Pookapoo on Goldmouth Flight Deck
+Normal2354.2|Option B: finish "Umon Bounces Back" and borrow Umon's ship
+Normal2366.1|Bring wood to Mark by Verde Carpentry Workshop, Leftheria
+Normal2366.2|Bring ore to Kirk by Verde Carpentry Workshop
+Normal2366.3|Bring decorations to Kazuna by Verde Carpentry Workshop
+Normal2374.1|Go to the Messet Point salvage point, Leftheria
+Normal2375.1|Salvage at Messet Point
+Normal2377.1|Return to Willas by Verde Carpentry Workshop
+Normal2398.1|Gather the items Snififi lists from Temperantia
+Normal2463.1|Offer the Hammershead: salvaged in Temperantia with a good cylinder in the right weather
+Normal2463.2|Offer the Golden Sunstone: salvaged at the Cliffs of Morytha
+Normal2463.3|Offer the Calamity Puzzle: traded from Nopon in Argentum
+Normal2463.4|Offer an Orbital Skyreader: salvaged in Spirit Crucible Elpys
+Normal2464.1|Return to Eulogimenos in Theoscaldia Palace, Tantal
+Normal2475.1|Travel to Island Base Lindwurm, Leftheria
+Normal2477.1|Go down to Lindwurm's basement
+Normal2478.1|Follow Don Dondon to Island Base Lindwurm
+Normal2480.1|Check on Bana in Argentum
+Normal2508.1|Charge the device at Tora's House, Torigoth
+Normal2511.1|Cook the first rations at the Plaza of Reprieve, Garfont
+Normal2512.1|Cook more rations at the Plaza of Reprieve
+Normal2513.1|Cook another round of rations
+Normal2514.1|Cook the final rations
+Normal2529.1|Meet Yew at the training ground, Garfont
+Normal2530.1|Speak to Yew again after each bout
+Normal2533.1|Look for Gavyth in Torigoth
+Normal2542.1|Visit Vandham's grave at Olethro Ruins, Uraya
+Normal2589.1|Buy one of everything from Llysiau Greens, Torigoth Market
+Normal2603.2|Question Otto at Nocclia Timber Site, Gormott
+Normal2605.1|Check the hut by the waterfall near Siegle Fell, Gormott
+Normal2610.1|Leave food at the Nopon statue
+Normal2611.1|Find the Nopon somewhere high in the Old Factory
+Normal2611.2|Find the Nopon somewhere hot in the Old Factory
+Normal2611.3|Find the Nopon somewhere smelly in the Old Factory
+Normal2611.4|Find the Nopon in a damp attic in the Old Factory
+Normal2613.1|Visit Bellyful Canteen, Mor Ardain, late at night
+Normal2614.1|Invent a fish dish with the Fire Dragons at Bellyful Canteen
+Normal2622.1|Play Tiger! Tiger! at Tora's House
+Normal2625.1|Go to Bipopo's house in Argentum
+Normal2626.1|Run the Merc Mission "Catch a Crook"
+Normal2626.2|Run the Merc Mission "Guard the Field"
+Normal2626.3|Run the Merc Mission "Extract a Confession"
+Normal2632.1|Scout Baldotas Isle, Leftheria
+Normal2633.1|Scout Godsford Isle, Leftheria
+Normal2636.1|Salvage at Ysheva Harbor, Leftheria
+Normal2636.2|Salvage at the Forgotten Waste, Gormott
+Normal2636.3|Salvage at the Suspended Pathway, Old Factory
+Normal2636.4|Salvage at Balquors Ruins, Cliffs of Morytha
+Normal2637.1|Run the Merc Mission "Finch's Big News"
+Normal2638.1|Go to the Hall of Virtue, Tantal
+Normal2640.1|Report to Eulogimenos in the Royal Audience Hall
+Normal2654.1|Follow the footprints from the Aegishammer, Temperantia
+Normal2655.1|Follow the footprints from the Malignant Gorge, Temperantia
+Normal2661.1|Clear the monster waves on Merclibay Islet, Leftheria, with your merc squads
+Normal2665.1|Run the Merc Mission "Trial Run 1"
+Normal2667.1|Run the Merc Mission "Trial Run 2"
+Normal2671.1|Go to the hot spring behind Jakolo's Inn, Mor Ardain
+Normal2676.1|Go to the Nopon Pioneers' Spring, Mor Ardain
+Normal2681.1|Search Lv. 3, Alioth in the World Tree
+Normal2683.1|Find Tekuteku inside Mor Ardain's Geothermal Mining Plant
+Mini1026.1|Go to the spot on the map, in Uraya
+Mini1032.1|Find Dororo near Badfella's Cave Fort, Uraya
+Mini1036.1|Go to Greatmaw Rapids, Uraya
+Mini1081.1|Talk to townsfolk in Seoris Plaza, Indol
+Mini1093.1|Search for the Carved Stone Turtle at Amphoret Pillar, Tantal
+Mini1160.1|Chase the Graaz Pippito to Amphoret Pillar
+Mini1100.1|Gather the listed items around the Cliffs of Morytha for Dibidi
+Mini1100.2|Optional: gather Linka Honey for Bidibi instead
+Mini1102.1|Talk to Dibidi by the Cliffs of Morytha entrance
+Mini1102.2|Gather a further set of items for Dibidi
+Mini1021.1|Pay Glyn's repair bill in Torigoth Market, or bring a Chain of Keys
+Mini1022.1|Go back to Twaina in Grodd Residential Zone
+Mini1105.1|Help at the Commercial District depot, Fonsa Myma
+Mini1105.2|Help at the depot near Gwendle Repair Dock
+Mini1105.3|Help at the Fonsa Myma Port depot
+Mini1107.1|Find Bonono on the World Tree
+Mini1110.1|Find the second lost Nopon on the World Tree
+Mini1113.1|Report to Aki at Port Anangham
+Mini1071.1|Search around the Village Guardian site, Leftheria
+Mini1089.1|Go to the place marked in the Dead Man's Message (found at Fable Rock)
+Mini1099.1|Give the Black Steel Circlers to Ismet at the Ardainian Garrison
+Mini1104.1|Recover the goods from the Evacuation Center
+Mini1126.1|Check the giant tree near Torigoth for two Tirkin
+Mini1131.1|Find someone in Alrest to teach reading and writing
+Mini1133.1|Find someone in Alrest to teach math and science
+Mini1134.1|Speak to Smaia at the Canyon of Husks, Spirit Crucible Elpys
+Mini1136.1|Return to Smaia at the Canyon of Husks
+Mini1139.1|Return to Tortor at Bower Lounge, Argentum
+Mini1147.1|Go up to the Ayvill Shopping District roof, Mor Ardain
+Mini1149.1|Go to the roof entrance of the Old Industrial District, Mor Ardain
+Mini1151.1|Go to the Cargo Transportation Zone, Mor Ardain
+Mini1159.1|Send Adenine on the password Merc Mission
+Mini1163.1|Go to the Isle of Sleeping Remains, Leftheria
+Mini1164.1|Dig on the Isle of Sleeping Remains
+Mini1166.1|Talk to Edgar at the Saets Chief's Residence, Gormott
+Mini1168.1|Put the tablet together in front of Biblio Paulio, Tantal
+Mini1169.1|Go to Dalnes Stone on Blackday Peninsula, Temperantia
+Mini1217.1|Go to Triedge Isle, Temperantia
+Blade5006.1|Find Harghal in the Old City of Teddim, Mor Ardain
+Blade5012.1|Go to Genbu Port, Tantal
+Blade5017.1|Go to Theosoir, Tantal
+Blade5018.4|Help everyone still in Theosoir
+Blade5021.1|Go to Zalmor's Crevice, Tantal
+Blade5022.1|Smash the boulder at Zalmor's Crevice
+Blade5321.1|Free the people trapped there
+Blade5023.1|Walk up to the Gogol at Zalmor's Crevice
+Blade5025.1|Search Genbu Drifts for the Gogol
+Blade5027.1|Question people around Elmos Square, Tantal
+Blade5028.1|Search for the Gogol at Three-Vein Crossroads
+Blade5029.1|Catch up with the Gogol near Sacred Ice Caverns
+Blade5035.1|Collect rumors around Alba Cavanich
+Blade5036.1|Visit Ellenora in the alleys off Nharil Central Plaza
+Blade5037.1|Go to the Old City of Teddim late at night
+Blade5042.1|Go to Jakolo's Inn, Mor Ardain
+Blade5043.1|Return to Ellenora's house
+Blade5051.1|Travel to the Isle of Terminomni, Leftheria
+Blade5053.1|Go back to the Isle of Terminomni
+Blade5056.1|Go to the shop in Fonsa Myma's Commercial District
+Blade5057.1|Bake cookies at the shop
+Blade5058.1|Make flan at the shop
+Blade5059.1|Bake cake at the shop
+Blade5063.1|Go to the hill by the Ardainian Garrison, Temperantia, in the early morning
+Blade5065.1|Go to Boreas's stash in Goldmouth Warehouse, Argentum
+Blade5068.1|Go to Rumbletum Canteen, Argentum
+Blade5071.1|Get the Bloomshroom at Bastion of Varrac, Temperantia
+Blade5073.1|Get another Bloomshroom at Bastion of Varrac
+Blade5085.1|Go to Blossomshade Cliff, Uraya
+Blade5088.1|Go to the Tretl Windmill Plaza fountain, Torigoth
+Blade5091.1|Look for Otto at Nocclia Timber Site
+Blade5092.1|Clear the fallen tree on Hushview Bridge with field skills
+Blade5093.1|Find Otto in Tirkin Turf, Gormott
+Blade5096.1|Go to Saets Lumber Co., Gormott
+Blade5098.1|Look for Kupon at Hushview Bridge
+Blade5099.1|Clear the second fallen tree on Hushview Bridge
+Blade5100.1|Recover the stolen goods from Tirkin Turf
+Blade5101.1|Beat every Skom Tirkin group in Tirkin Turf
+Blade5109.1|Send a squad on the Merc Mission "Ambush"
+Blade5110.1|With "Ambush" running, go to Valdorm's Mound, Mor Ardain
+Blade5114.1|Go to Garagorm's Arch, Gormott
+Blade5117.1|Go to Nharil Central Plaza, Mor Ardain
+Blade5119.1|Go to Lost Capital Judicium, Temperantia
+Blade5121.1|Speak to the boys in the Commercial District, Fonsa Myma
+Blade5122.1|Approach Vaio and Veero in Torika Alley
+Blade5128.1|Hand out Whelzaman Cookies to children in Fonsa Myma
+Blade5129.1|Find Vaio and Veero in the Commercial District
+Blade5131.1|Question people on Argentum's first floor
+Blade5134.1|Talk to Perun at Fonsa Myma Port
+Blade5138.1|Search around Lake Varna, Uraya, for the children
+Blade5142.1|Go to Genbu Port, Tantal, at dawn
+Blade5145.1|Go to the Old Factory, Mor Ardain
+Blade5146.1|Free the children in the Old Factory
+Blade5147.1|Meet Perun in the Artificial Blade adjustment room
+Blade5149.1|Go to Bulge Harbor, Mor Ardain
+Blade5152.1|Start the Girl Power contest at Anastatia's, Tantal
+Blade5153.1|Go to the Great Blowhole, Uraya
+Blade5154.1|Go to the ground beside Coralline Sanctum, Uraya
+Blade5156.1|Inspect the crates of plants
+Blade5158.1|Speak to the Nopon servant at Blossomshade Cliff
+Blade5160.1|Go down into the Ether Mine, Mor Ardain
+Blade5161.1|Meet the mercenary deep in the Ether Mine
+Blade5163.1|Stop the big machine in the Ether Mine
+Blade5164.1|Go to the Mine Elevator, Mor Ardain
+Blade5166.1|Raise vocals, looks and soul to 2 with lesson Merc Missions
+Blade5169.1|Talk to Ursula at Lemour Inn, Argentum
+Blade5171.1|Raise vocals, looks and soul to 4 with lesson Merc Missions
+Blade5174.1|Talk to Ursula at Mymoma Playhouse, Fonsa Myma
+Blade5178.1|Run concert Merc Missions until Ursula has 5,000 fans
+Blade5181.1|Talk to Ursula at Jakolo's Inn, Mor Ardain
+Blade5185.1|Inspect the damaged Titan weapon at Torigoth Relay Base
+Blade5187.1|Repair the Titan weapon
+Blade5191.1|Go to Hardhaigh Gate, Mor Ardain
+Blade5192.1|Speak to Navarre in Nharil Central Plaza
+Blade5193.1|Search Hardhaigh Palace for Niall
+Blade5195.1|Speak to Niall in Jarlin, Wing Area #1
+Blade5196.1|Visit the Phonex village at Ysheva Harbor, Leftheria
+Blade5197.1|Speak to the Phonex there
+Blade5198.1|Speak to Mix in Fonsett's residential area
+Blade5200.1|Speak to Gox at Ysheva Harbor
+Blade5201.1|Find the Phonex village in Uraya
+Blade5202.1|Find the Phonex living outside that village
+Blade5204.1|Speak to a Phonex at the Crown of Sanctuary, Uraya
+Blade5205.1|Find the Phonex village in Temperantia
+Blade5206.1|Find the Phonex living outside that village
+Blade5208.1|Speak to a Phonex at the Aegishammer, Temperantia
+Blade5209.1|Go to the Ruined Chapel of Danafas, Temperantia
+Blade5213.1|Return to the Phonex village at Ysheva Harbor
+Blade5214.1|Go to the island merchant's house in Admar Storage Zone
+Blade5216.1|Ask around in Argentum
+Blade5220.1|Sneak onto the Maelstrom at Goldmouth Flight Deck
+Blade5221.1|Search for the barrel at Sauros's Bed, Gormott
+Blade5221.2|Search for the barrel at the Leaning Tower of Dorrick, Temperantia
+Blade5221.3|Search for the barrel in Wonder Spring Plaza Ruins, Spirit Crucible Elpys
+Blade5221.4|Search for the barrel in Balquors Ruins, Cliffs of Morytha
+Blade5222.1|Listen to the black-haired Nopon on the Maelstrom
+Blade5223.1|Run the Merc Mission that locates Saisai
+Blade5224.1|Look for the Nopon in Ayvill Shopping District
+Blade5225.1|Go after Saisai
+Blade5228.1|Go to Vess's house on Tretl Windmill Plaza
+Blade5229.1|Talk to Dward at Saets Lumber Co.
+Blade5231.1|Give Vess the firewood
+Blade5236.1|Search the Fief of Forgetfulness, Mor Ardain, for the bracers
+Blade5236.2|Search near the Ruins of Fountain Park, Uraya, for the bracers
+Blade5239.1|Report to Mabon on Tretl Windmill Plaza
+Blade5240.1|Find Vess on Tretl Windmill Plaza
+Blade5242.1|Work out the stone tablet in Goldmouth Warehouse
+Blade5243.1|Search the Data Processing Room in the World Tree
+Blade5245.1|Catch up with Electra in Gormott
+Blade5246.1|Catch up with Electra a second time
+Blade5247.1|Catch up with Electra a third time
+Blade5248.1|Win people over in each region until Mastery of Thunder is Lv. 5
+Blade5251.1|Look for Izzi on the way to Koorell Pool, Gormott
+Blade5253.1|Walk Izzi back to Torigoth Market
+Blade5255.1|Read up on the monster at the Elmos Square library, Tantal
+Blade5257.1|Break the Earth seal: north ledge of Upper Gormott (left side), at low tide
+Blade5257.2|Break the Fire seal: Forgotten Excavation, Lower Mor Ardain
+Blade5257.3|Break the Water seal: southeast of Coralline Sanctum, Uraya
+Blade5257.4|Break the Wind seal: high on Godsford Isle, Leftheria (jump off the water slide)
+Blade5260.1|Break the Light, Thunder, Ice and Dark seals at Xataris Spring, Temperantia
+Blade5318.1|Stand in front of the sealstones at Xataris Spring
+Blade5263.1|Find the Trade Guild ID on Daram Isle, Leftheria
+Blade5270.1|Go to Rumbletum Canteen, Argentum
+Blade5272.1|Beat the Blade Bots at the edge of the 7th Perimeter Skyport, World Tree
+Blade5273.1|Speak to Eulogimenos in the Royal Audience Hall, Tantal
+Blade5274.1|Go to the Throne Room, Mor Ardain
+Blade5275.1|Beat the Blade Bots at Hardhaigh Dock, Lv. 2
+Blade5276.1|Speak to Niall in the Throne Room
+Blade5277.1|Go to the Fallen Skyscraper, Land of Morytha
+Blade5279.1|Go to Astelle's room in Theoscaldia Palace
+Blade5281.1|Report to Eulogimenos in the Royal Audience Hall
+Blade5282.1|Meet Queen Raqura at Fonsa Myma Port
+Blade5284.1|Report to Queen Raqura at Fonsa Myma Port
+Blade5286.1|Go toward Xataris Spring, Temperantia
+Blade5288.1|Run the Merc Mission "Herald Search"
+Blade5289.1|Go to the Bone Road, Spirit Crucible Elpys
+Blade5291.1|Ask about the doomsday cult in Alba Cavanich
+Blade5293.1|Get onto the Admar Storage Zone roofs in the middle of the night
+Blade5296.1|Check the ritual in the Wrecc Marshland, Gormott
+Blade5298.1|Check the ritual in the Vault of Heroes, Spirit Crucible Elpys
+Blade5302.1|Collect new minerals in each region for Misimisi to appraise
+Blade5303.1|Find an unknown mineral inside an unexplored Titan
+Blade5308.1|Look for Kastina in the woods behind Old Gelgemos Gate, Tantal
+Blade5310.1|Leave an offering for the Nopon Sage in those woods
+Blade5311.1|Go to Pillar City Ruins, Tantal
+Blade5324.1|Go to Chansagh Wastes, Mor Ardain
+Blade5327.1|Use Beam Barrage with a female common Ether Cannon Blade
+Blade5327.2|Use Assault Rush with a male common Knuckle Claws Blade
+Blade5328.1|Use Dual Fang with an animal common Twin Rings Blade
+Blade5328.2|Use Axe Throw with a male common Greataxe Blade
+Blade5328.3|Use Aerial Shield with a female common Shield Hammer Blade
+Blade5329.1|Use Flash Bomb with a female common Bitball Blade
+Blade5329.2|Use Beam Halberd with a brute common Megalance Blade
+Blade5329.3|Use Multi-Raid with a male common Chroma Katana Blade
+Blade5330.1|Go to Bulge Harbor in the Old Factory, Mor Ardain
+Blade5331.1|Dig under the Saffronia tree at Gwenith Paddies, Uraya
+Blade5332.1|Return to Soosoo at Bulge Harbor
+Blade5334.1|Report to Soosoo at Bulge Harbor again
+Blade5335.1|Look for Nascion and Raimond at Ysheva Harbor, Leftheria
+Blade5336.1|Go to the Isle of Urchon, Leftheria
+Blade5338.1|Chase the Gigalid Igna toward Lud Cloudway
+Blade5341.1|Go to the Memorial Ruins, Tantal
+Blade5343.1|Go to the Genbu Crown, Tantal
+Normal2661.2|Fight the monsters on Merclibay Islet, Leftheria, with the Merc Group's help
+Blade5260.2|Break the seal of Thunder at Xataris Spring, Temperantia
+Blade5260.3|Break the seal of Ice at Xataris Spring, Temperantia
+Blade5260.4|Break the seal of Darkness at Xataris Spring, Temperantia

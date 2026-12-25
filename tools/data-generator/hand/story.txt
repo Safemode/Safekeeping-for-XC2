@@ -1,0 +1,95 @@
+#1|Chapter 1: Encounters|Argentum Trade Guild
+Prologue salvage|Cloud Sea|Dive for treasure, then talk to Shoon aboard Gramps to head for Argentum.
+King Crustip|Argentum Trade Guild|First fight, on the dock. Practice standing still for auto-attacks and canceling into Arts.|Boss Lv. 1
+Sell your haul|Central Exchange|Talk to Melolo, then explore the guild and shops.
+Meet Chairman Bana|Chairman's Room|Go up through Argentum Bazaar for the big job offer.
+Big Job Preparations|Argentum Trade Guild|Speak to Gramps, find Max the courier, buy cylinders and use the Salvage Deck.
+Rest at Lemour Inn|Third floor, Argentum|Talk to Utoto, then report to Spraine at Goldmouth Exit Dock to set sail.
+Meet the clients|C.S.E.V. Maelstrom|Talk to the clients around the ship, then Monell on the lookout.
+Lethal Lysaat King|Ancient Ship|Guards the way in.|Boss Lv. 2
+Megalo Aligo|Ancient Ship|Deep in the wreck, right before the sealed chamber.|Boss Lv. 4
+Malos|Ancient Ship|Your first battle with Pyra. Use Specials as soon as they fill.|Boss Lv. 5
+#2|Chapter 2: A World of Blades|Gormott Province
+Find Gramps and the others|Gormott Province|Follow the forest path to Gramps, then on to Nia and Dromarch.
+Wormeater Brog|Gormott Province|Nia joins here, so you can start Driver Combos.|Boss Lv. 6
+Reach Torigoth|Gormott Province|Watch for the Lv. 81 gorilla on the plain, Territorial Rotbart. Give it plenty of room.
+Captain Padraig and soldiers|Torigoth|Cut through Obra Street to avoid the crowd at Abble's Fountain.|Boss Lv. 8
+Brighid|Torigoth|Your first Driver opponent in a proper Blade fight.|Boss Lv. 10
+Hide at Tora's House|Torigoth|Cook with Pyra, then clear "The Race to Find Nia".
+Build Poppi|Torigoth|Buy parts at Margia's Odds & Ends and finish "Artificial Blade Parts 1" and "2". Tora joins.
+Infiltrate the Titan Battleship|Garagorm's Arch|Climb the Grandarbor's roots to the cargo entrance and free Nia.
+Dughall|Titan Battleship|Drops a Pouch Expansion Kit.|Boss Lv. 13
+Mòrag|Outside Torigoth|Keep a healer Blade out and work through Driver Combos.|Boss Lv. 15
+#3|Chapter 3: Our Own War|Kingdom of Uraya
+Reach Umon's Shipyard|Gormott Province|Go through Greatspine Boundary and finish "Umon's Ship". You need high tide.
+Vandham, Yew and Zuo|Kingdom of Uraya|Take out Yew and Zuo first.|Boss Lv. 18-20
+Garfont Village|Kingdom of Uraya|Leave Jebbas Cavern, then talk to Guldon and Vandham. Vandham joins.
+Rampaging Ardun|On the way to the Great Blowhole|It charges, so fight from the side.|Boss Lv. 21
+Elder Arachno|Great Blowhole|Watch for smaller spiders joining in.|Boss Lv. 22
+Akhos|Near Garfont|Akhos fights with his Blade Obrona.|Boss Lv. 24
+Zeke, round one|On the way to Fonsa Myma|A short comedy fight with real damage.|Boss Lv. 23
+Fonsa Myma|Kingdom of Uraya|Meet Cole (Minoth) and Iona at Mymoma Playhouse.|Boss Lv. 23
+Malos and Akhos|Olethro Ruins|Two battles back to back. Mythra awakens here.|Boss Lv. 24-26
+#4|Chapter 4: Veiled Determination|Empire of Mor Ardain
+Vandham's Last Wish|Garfont Village|Unlocks Merc Missions. Start sending common Blades out as soon as you can.
+Regroup in Argentum|Lemour Inn|Talk to Murmur, then travel to Torigoth.
+Stop, Thief!|Gormott Province|Chase the boy who took Roc's Core Crystal.
+Monsters at Umon's Shipyard|Gormott Province|Clear four Puffots, then disperse the ether miasma on Twin Trunks Hill.
+Brigands' Hideout|Gormott Province|Benjamin the Brain, Menacing Jo and Cartbreaker Grzeg. A Pouch Expansion Kit is in a chest here.|Boss Lv. 26
+Travel to Alba Cavanich|Empire of Mor Ardain|Talk to Yulie, then chase Lila over the rooftops.
+Lila|Admar Storage Zone|Fought by the elevator at the end of the chase.|Boss Lv. 29
+Mòrag, rematch|Midorl Bridge|Soldiers join in, so use wide attacks.|Boss Lv. 31
+Lila's Location|Empire of Mor Ardain|Track the barrels and run "Materials Stakeout". Roc returns for Rex.
+Zeke, round two|On the way to the Old Factory|He waits on the road to the abandoned factory.|Boss Lv. 32
+Old Factory|Empire of Mor Ardain|Beat the Jailer Tirkin for keys, then Lila again.|Boss Lv. 31
+Rosa|Artificial Blade Adjustment|A giant maid robot. Fought in two phases.|Boss Lv. 32
+Patroka and Mikhail|Bulge Harbor|Two fights. Mòrag and Brighid join afterward.|Boss Lv. 33-34
+#5|Chapter 5: The Lord of the Land|Leftheria and Indol
+Travel with Fan la Norne|Indoline Titan Ship|Talk to Fan, then sail on.
+Visit Fonsett|Leftherian Archipelago|Rex's home village. Talk to Corinne.
+Zeke, round three|Ysheva Harbor|Zeke and Pandoria team up with you soon after.|Boss Lv. 35
+Audience with Amalthus|Indoline Praetorium|Speak to Armalia in Goetuis, then go to the Sanctum.
+Sail to Temperantia|Goetuis Port|Talk to Timur.
+Aeshma's Core|Temperantia|Destroy the power lines first (Lv. 36).|Boss Lv. 38
+Jin|Temperantia|A scene takes over at the end.|Boss Lv. 40
+#6|Chapter 6: Wounds|Kingdom of Tantal
+State funeral|Seoris Plaza, Indol|Talk to Senelo, then attend.
+Bana the Schemer|Indoline Praetorium|Gather rumors, then rest at Elnatauro Inn.
+Giga Rosa|Ardainian Titan Battleship|Clear the kitchen, then the hangar. Drops a Pouch Expansion Kit.|Boss Lv. 42
+Cross Tantal|Kingdom of Tantal|A long climb to Theosoir. Take the travel points as you pass.
+Royal Audience Hall|Theoscaldia Palace|Meet King Eulogimenos. Things go wrong.
+Rescue Pyra|Theoscaldia Palace dungeons|Several groups of Tantalese Knights.|Lv. 42
+Reach the Omega Fetter|Tantal|Theospiti Temple Ruins, Great Pillar Passage, then the Memorial Ruins.
+Akhos, Patroka and Mikhail|Genbu Crown|All three at once. Take them down one at a time.|Boss Lv. 42-44
+Jin|Genbu Crown|The fight ends partway through his HP bar.|Boss Lv. 46
+#7|Chapter 7: The Stranger Within|Spirit Crucible Elpys and the Cliffs of Morytha
+Audience in Tantal|Royal Audience Hall|Pyra is gone. Some Blades and quests are unavailable for a while.
+Gramps's story|Fonsett Arch, Leftheria|Then follow his directions to the stone steps.
+Spirit Crucible Elpys|Under the Village Guardian|Blade power is dampened here, so stock up on pouch items first. A Pouch Expansion Kit is in the Vault of Heroes.
+Phantasms|Deepest part of Elpys|Four at once. Afterward Nia can fight as a Blade.|Boss Lv. 44
+Sail to the cliffs|Hardhaigh Dock, Lv. 2, Mor Ardain|Talk to Soghra.
+Cliffs of Morytha|Cliffs of Morytha|Climb down through the ruins.
+Malos|Cliffs of Morytha|A long duel, so bring full pouches.|Boss Lv. 52
+Jin and Malos|Deepest part of the cliffs|Two fights. The Aegis awakens fully here.|Boss Lv. 54-56
+#8|Chapter 8: World Tree|Land of Morytha and the World Tree
+Alone in Morytha|Land of Morytha|The party is split. Follow the sounds of battle.
+Deadfire Guldo|Land of Morytha|Fought short-handed.|Boss Lv. 52
+Regroup|Land of Morytha|Beat eight Darkblood Guldo.|Lv. 50
+Tornan Titan|Womb Center, Land of Morytha|Infernal Guldo has two phases.|Boss Lv. 60
+Board the elevator|Megaflote Base|Goes up into the World Tree.
+Climb the World Tree|World Tree|Long and full of Sovereign robots. Unlock every travel point.
+Indoline Loyalists|World Tree|Six enemies including an Indoline Star.|Boss Lv. 60
+#9|Chapter 9: Rain|World Tree
+7th Perimeter Skyport|World Tree|Follow Jin and Malos to the edge facing Indol.
+Keep climbing|World Tree|Last long stretch before Elysium.
+Jin|Upper World Tree|Save a full Party Gauge for a Chain Attack.|Boss Lv. 66
+Amalthus|Upper World Tree|Straight after the climb, so rest first.|Boss Lv. 68
+#10|Chapter 10: And Thus, Boy Met Girl|Elysium
+Ride to Elysium|Megrez, Elevator #1|Leave through Rhadamanthus Portal.
+The old church|Elysium|Follow the sound to the large building, then go down beneath it.
+Nia|Vision|Fight alone against your friends.|Boss Lv. 60
+Mòrag|Vision|Second duel.|Boss Lv. 60
+Tora and Zeke|Vision|Third duel, two at once.|Boss Lv. 60
+Aion Hangar|First Low Orbit Station|Last travel point. Finish anything you want to do, although the save returns you to before the finale.
+Artifice Aion|Aion Hangar|Two-phase final boss. Keep orbs on it and end with a Full Burst.|Boss Lv. 70
+Clear save|After the credits|Save to unlock New Game Plus and its extra Blades, and the highest-level unique monsters.

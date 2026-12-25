@@ -1,0 +1,236 @@
+1|+{1}% max HP
+2|+{1}% Strength
+3|+{1}% Ether
+4|+{1}% Dexterity
+5|+{1}% Agility
+6|+{1}% Luck
+7|+{1}% critical rate
+8|+{1}% physical defense
+9|+{1}% ether defense
+10|+{1}% block rate
+11|+{1} max HP
+12|+{1} Strength
+13|+{1} Ether
+14|+{1} Dexterity
+15|+{1} Agility
+16|+{1} Luck
+17|+{1}% critical rate
+18|+{1}% physical defense
+19|+{1}% ether defense
+20|+{1}% block rate
+21|+{1}% damage to {S}
+22|{1}% chance to fell {S} on attack (not bosses or uniques)
+23|+{1}% Blade Combo damage
+24|+{1}% Fusion Combo effect
+25|Counter hits with {1}% ether damage
+26|Counter hits with {1}% physical damage
+27|Auto-attacks heal {1}% of damage dealt
+28|Specials heal {1}% of damage dealt
+29|Heal {1}% HP per enemy defeated
+30|Critical hits heal {1}% of damage dealt
+31|+{1}% critical damage
+32|{1}% chance of an extra hit after an auto-attack
+33|+{1}% damage from the front
+34|+{1}% damage from the side
+35|+{1}% damage from the back
+36|+{1}% damage on surprise attacks
+37|+{1}% damage to toppled enemies
+38|+{1}% damage to launched enemies
+39|+{1}% Smash damage
+40|+{1}% damage to higher-level enemies
+41|+{1}% damage while an ally is down
+42|{1}% chance to ignore the enemy's guard
+43|Attacks ignore enemy reflect
+44|+{1}% damage at {2}% HP or less
+45|+{1}% damage once a fight has lasted {2} seconds
+46|+{1}% damage per enemy defeated in the fight (max {2}%)
+47|+{1}% Break duration
+48|+{1}% Topple duration
+49|+{1}% Launch duration
+50|+{1}% auto-attack damage
+51|+{1}% damage to enemies targeting you
+52|+{1}% damage indoors
+53|+{1}% damage outdoors
+54|+{1}% damage per Blade Switch (max {2}%)
+55|+{1}% damage with a Blade of the opposite gender
+56|Lowers enemy Topple resistance
+57|Lowers enemy Launch resistance
+58|-{1}% {S} damage taken
+59|{1}% chance to deflect a blocked attack completely
+60|Blocking {S} attacks heals you
+61|Blocking {S} attacks reflects the damage
+62|+{1}% evasion at {2}% HP or lower
+63|+{1}% evasion while moving
+64|+{1}% block rate at {2}% HP or lower
+65|-{2}% damage from enemies within {1} m
+66|-{1}% damage taken at {2}% HP or lower
+67|+{1}% damage at {2}% HP or higher
+68|-{1}% Spike damage taken
+69|+{1}% Break resistance
+70|+{1}% Topple resistance
+71|+{1}% Launch resistance
+72|+{1}% Smash resistance
+73|+{1}% Blowdown resistance
+74|+{1}% Knockback resistance
+75|+{1}% resistance to defense-ignoring attacks
+77|-{1}% aggro from auto-attacks
+78|+{1}% aggro from auto-attacks
+79|-{1}% aggro from Specials and Driver Arts
+80|+{1}% aggro from Specials and Driver Arts
+81|Aggro-lowering effects are {1}% stronger
+82|Aggro rises every second
+83|Start each battle with some aggro
+84|Come back with {1}% more HP when revived
+85|Allies you revive get {1}% more HP
+86|Driver Arts heal {1}% HP
+87|Heal {1}% HP per second while moving
+88|+{1}% healing from Healing Arts
+89|+{1}% HP recovered from anything but HP Potions
+90|{1}% chance to heal {2}% HP when hit
+91|Canceling an auto-attack into a Driver Art heals {1}% HP
+92|+{1}% Special recharge after a cancel
+93|+{1}% damage ratio when canceling an auto-attack
+94|{1}% chance to survive a fatal hit with {2} HP and {3} s of invincibility (once per battle)
+95|+{1}% accuracy at night
+96|+{1}% accuracy by day
+97|+{1}% EXP from enemies
+98|+{1}% WP from enemies
+101|"Excellent" on a Special adds a little Party Gauge
+102|Critical hits add to the Party Gauge
+103|Driver Arts add a little Party Gauge
+104|+{1}% damage per enemy in the fight (max {2}%)
+105|+{1}% reflect damage
+106|Chain Attacks start with a higher damage ratio
+107|+{1}% critical rate in Chain Attacks
+108|Starting a Chain Attack heals {1}% HP
+109|Starting a Chain Attack revives fallen Drivers
+110|Chain Attacks refund a little Party Gauge
+111|+{1} m Ether Cannon range
+112|Heals allies for {1}% HP when you go down
+113|The Driver Art on {B} is ready at the start of battle
+114|+{1}% damage on the first Driver Art of a battle
+115|Specials have a {1}% chance to reset an enemy Art's recharge
+116|Your attacks are not deflected by guards
+117|+{1}% enemy gold drops
+118|+{1}% enemy item drop rate
+119|+{1}% attack with {S}
+120|+{1}% attack with every weapon
+121|No Affinity loss when a teammate falls
+122|+{1}% Affinity after a successful Special button challenge
+123|+{1} Affinity when another Driver misses
+124|+{1} Affinity when another Driver is hit
+125|+{1}% chance of Blade Arts
+126|+{1}% Blade Arts duration
+127|Party barrier worth {1}% of max HP on reaching max Affinity
+128|+{1}% damage at max Affinity
+129|+{1}% evasion at max Affinity
+130|+{1} Affinity when you start the battle
+131|+{1} Affinity when the enemy starts the battle
+132|-{1}% Blade Switch cooldown
+133|Blade Switches heal the party for {1}% HP
+134|+{1} cm Driver-Blade Affinity range
+135|+{2}% Lv. {1} Special damage
+137|+{1}% HP Potion effect
+138|Specials have a {1}% chance to defeat non-boss enemies at {2}% HP or less
+139|+{1}% party accuracy and evasion at max Affinity
+140|Can start a Blade Combo at random
+141|Heals the party for {1}% HP at intervals at max Affinity
+142|-{1}% damage from enemy Blade Combos
+143|+{1}% damage per attack evaded (max {2}%)
+144|+{1}% Arts recharge at max Affinity
+145|-{1}% aggro from attacks
+146|+{1}% physical and ether defense
+147|{1}% chance to land sure hits and evade attacks
+148|{1}% chance to reflect attacks
+149|Evade every attack for {1} s after reaching max Affinity
+150|+{1}% damage to toppled or launched enemies
+151|{1}% chance to fell an enemy outright (not bosses or uniques)
+152|-{1}% party damage taken at max Affinity
+153|+{1}% party damage and area size at max Affinity
+154|Defeating an enemy heals the party for {1}% HP
+155|+{1}% party healing at max Affinity
+156|Aggro rises every second, and attacks draw {1}% more
+157|+{1}% damage and -{2}% damage taken while an ally is low or down
+158|Specials have a {1}% chance to freeze enemies in place for {2} s
+159|Specials hit harder the lower your HP
+160|{1}% chance to resist enemy Driver Combos
+161|Starting a Fusion Combo heals the party, more for harder combos
+162|Gold picked up in battle raises attack (max {1}%)
+163|{1}% chance to drop gold on hit
+164|-{1}% enemy recharge at max Affinity
+165|+{1}% damage to bosses and unique monsters
+166|{1}% chance to keep the charge after a Driver Art or Special
+167|Specials ignore defense and deal {1}% more damage
+168|+{1}% damage dealt but +{2}% damage taken at max Affinity
+169|{1}% chance to ignore defense
+170|{1}% chance to invert enemy defense, so tougher enemies take more
+171|More damage to the whole party's elemental weakness hits
+172|{1}% chance to blow down attackers (whole party)
+173|+{1}% auto-attack speed
+174|Auto-attacks always hit twice, with +{1}% damage
+175|+{1}% damage to toppled enemies and longer Topple
+176|Costs {1}% of current HP. Evade during the Art
+177|Hits shed {1}% of your aggro
+178|Critical hits refund {1}% recharge of the Art or Special used
+179|+{1} Affinity on using a Special
+180|Lowers enemy Break resistance
+181|Heal {1}% HP per second at {2}% HP or less
+182|+{1}% damage per Special used (max {2}%)
+183|{1}% chance to knock back attackers
+184|+{1}% accuracy at max Affinity
+185|HP Potions stay on the ground {1} s longer (whole party)
+186|+{1}% damage per other woman in the battle
+187|+{1}% damage and -{2}% damage taken at max Affinity
+188|+{1}% critical rate when picked in a Chain Attack (whole party)
+189|Hits every enemy when switched in
+190|Driver Arts can cancel into other Driver Arts
+191|+{1}% longer cancel window
+192|Hits heal the party for {1}% of damage dealt
+193|+{1}% combo time when switching to the Blade a combo needs
+194|+{1}% party damage at max Affinity
+195|The Aegis greatly strengthens the Driver
+196|The Aegis greatly strengthens the party
+197|Guarding heals {1}% HP, and being attacked recharges other Arts
+198|{1}% chance to evade ranged attacks
+200|Shorter switch cooldown the more Arts are ready
+211|+{1}% movement speed in battle
+213|Specials grant an afterimage that evades the next {1} attack(s)
+217|+{1}% taunt resistance
+218|+{1}% Driver shackle resistance
+219|+{1}% Blade shackle resistance
+227|Hits drop a small HP Potion, with a {1}% chance of {2}
+228|Opposing elements always burst an orb in Chain Attacks
+229|{1}% chance to also damage nearby orbs in Chain Attacks
+230|Aims for damaged orbs when not using the opposing element in Chain Attacks
+231|+{1}% Stench resistance
+234|{1}% chance to add an extra element orb on a Blade Combo
+235|Keeps {1}% of aggro when a Driver goes down
+236|At max Affinity with Pandoria, press R and + to awaken (once per battle)
+238|+{1}% damage each time you fall (max {2}%)
+240|+{1}% auto-attack speed and +{2}% Arts speed
+241|+{2}% Lv. {1} Special damage per use (max {3}%)
+242|A button challenge can cancel a powerful enemy attack ({1} s cooldown)
+243|Specials have a {1}% chance to end an enemy's awakening
+244|+{1}% party critical rate at max Affinity
+245|+{1}% damage per critical hit (max {2}%)
+248|Evading adds {1} recharge to Driver Arts
+249|+{1}% party damage when a launched enemy is hit
+250|+{1}% damage per HP Potion picked up (max {2}%)
+251|+{1} cm item pickup range
+252|+{1}% Nullify Healing resistance
+253|+{1}% Doom resistance
+254|+{1}% resistance to Party Gauge drain
+255|+{1}% damage dealt, +{2}% damage taken
+256|-{1}% damage taken, -{2}% damage dealt
+257|+{1}% damage per Vanguard Switch (max {2}%)
+258|+{1}% party resistance to every debuff
+259|+{1}% damage per attack cancel (max {2}%)
+261|Specials have a {1}% chance to end an enemy's rage
+262|With Elma in battle, press R and - for Overdrive. Uses the Party Gauge and lasts {1} s
+263|+{1}% damage and +{2}% critical rate at max Affinity
+264|-{1}% terrain damage
+265|+{1}% damage while you have recoverable HP
+266|+{1}% evasion while you have recoverable HP
+267|+{1}% block rate while you have recoverable HP
+268|+{1}% critical rate while you have recoverable HP
+269|+{1}% damage and +{2}% evasion at max Affinity

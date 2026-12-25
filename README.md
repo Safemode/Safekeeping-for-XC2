@@ -1,0 +1,65 @@
+# Safekeeping for XC2
+
+An offline checklist and guide for Xenoblade Chronicles 2 on Nintendo Switch. Track quests, Blades,
+affinity charts, salvage and everything else in one place, and look up the details without leaving the
+app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/Safekeeping-for-FFX).
+
+- No ads, no account, no internet permission
+- Covers the base game, the Expansion Pass and New Game Plus. Turn either extra off in Settings to hide
+  it and leave it out of every count.
+- Contains story spoilers
+
+## What's inside
+
+**Walkthrough and quests**
+- Story Walkthrough - every chapter in order, with steps, tips and boss levels
+- Chapter Timeline - side quests, Blade quests and heart-to-hearts by the chapter they open in
+- Side, Blade and Expansion Pass quests with objectives and rewards
+- Heart-to-hearts, Merc Missions and Challenge Battles
+
+**Blades and Drivers**
+- Rare Blades with how to get them, stats, skills and favorite items
+- Affinity Charts - all 53 charts drawn as in the game. Tap a node to see what it does and how to unlock
+  it, tick it off, or count toward its goal.
+- Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Field Skills and Poppi Parts
+
+**Exploration**
+- Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
+- Salvage Treasure, Unique Monsters, Locations & Landmarks, Secret Areas and Hidden Collectibles
+
+**Items and tools**
+- Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles, Shops and Shop Deeds
+- Blade Combo Finder - pick the elements on your team to see the combos you can finish
+- Bestiary and a Combat & System Guide
+
+Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
+Favorites. Backup and Restore in Settings saves all progress to one file.
+
+<details>
+  <summary>Screenshots</summary>
+  <img src="screenshots/home.png" alt="Home" width="200">
+  <img src="screenshots/story.png" alt="Story Walkthrough" width="200">
+  <img src="screenshots/affinity-charts.png" alt="Affinity Charts" width="200">
+  <img src="screenshots/chart.png" alt="Pyra's affinity chart" width="200">
+  <img src="screenshots/salvage.png" alt="Salvage Guide" width="200">
+  <img src="screenshots/blade-combos.png" alt="Blade Combo Finder" width="200">
+  <img src="screenshots/unique-monsters.png" alt="Unique Monsters" width="200">
+  <img src="screenshots/search.png" alt="Search" width="200">
+</details>
+
+## Building
+
+Open the project in Android Studio, or run `./gradlew assembleDebug`. See [CLAUDE.md](CLAUDE.md) for
+tests and releases, and [tools/data-generator](tools/data-generator/README.md) for how the game data is
+built.
+
+## Credits
+
+- Game data tables: [xenobladedata.github.io](https://xenobladedata.github.io/)
+- Chapters and cross-checks:
+  [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs)
+  and [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc)
+- New Game Plus, Chain Attack and Full Burst details: [Xeno Series Wiki](https://www.xenoserieswiki.org/)
+
+Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made guide, not affiliated
+with or endorsed by Nintendo or Monolith Soft.
