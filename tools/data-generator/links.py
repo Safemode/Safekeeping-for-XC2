@@ -105,6 +105,16 @@ def shop(x):
         out += quoted(s, 'mission' if 'Merc Mission' in s else 'quest')
     return out + [l for v in facts(x, 'Opens') for l in quoted(v, 'mission' if 'Merc Mission' in v else 'quest')]
 def recipe(x): return [l for v in facts(x, 'Recipe') for l in parts(v, 'item')] + [l for v in facts(x, 'Shop', 'How to get') for l in quoted(v)]
+POINTS = {(x['section'], x['title']): x['id'] for x in load('collection_points')}
+def spots(x):
+    """"Gormott: Forestry points (17), up to 40%" leads to the entry for that type of point in that region."""
+    out = []
+    for v in facts(x, 'Collection points'):
+        for area, kind in re.findall(r'(?:^|; )(.+?): (.+? points)', v):
+            found = [i for (region, title), i in POINTS.items() if title == kind and area in region]
+            assert len(found) == 1, (area, kind, found)
+            out.append((f'{area}: {kind}', 'collection_points', found[0]))
+    return out
 RULES = {
     'story': lambda x: [l for s in x.get('steps', []) for l in step(s)] + quoted(x.get('detail', '')),
     'quests_side': quest, 'quests_blade': quest, 'quests_dlc': quest,
@@ -113,7 +123,8 @@ RULES = {
     'challenge_battles': lambda x: [l for v in facts(x, 'Available', 'Opens in') for l in quoted(v, 'battle') + scan(v, 'enemy')],
     'deeds': lambda x: [l for v in facts(x, 'Unlocks its full stock') for l in scan(re.sub(r'([^,]+) \(Quest\)', '', v), 'mission') + parts(re.sub(r' \(Quest\)', '', v), 'quest')],
     'uniques': lambda x: scan(x.get('detail', ''), 'skill') + quoted(x.get('detail', '')) + [l for v in facts(x, 'Appears') for l in scan(v, 'enemy')],
-    'collectibles': lambda x: [l for v in facts(x, 'Dropped by') for l in parts(v, 'enemy')] + [l for v in facts(x, 'Merc Mission') for l in parts(v, 'mission')],
+    'collection_points': lambda x: [l for s in x['steps'] for l in parts(s.rsplit(': ', 1)[0], 'item')] + [l for v in facts(x, 'Field skill') for l in parts(v, 'skill')],
+    'collectibles': lambda x: spots(x) + [l for v in facts(x, 'Dropped by') for l in parts(v, 'enemy')] + [l for v in facts(x, 'Merc Mission') for l in parts(v, 'mission')],
     'hidden': lambda x: scan(x.get('detail', ''), 'skill'), 'secret_areas': lambda x: scan(x.get('detail', ''), 'skill'),
     'shops': shop, 'pouch_items': recipe, 'accessories': recipe, 'misc_items': recipe,
     'favorite_items': lambda x: scan(x.get('detail', ''), 'item'),

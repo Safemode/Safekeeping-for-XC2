@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Hexagon
@@ -154,6 +155,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
         icon = Icons.Filled.Explore,
         destinations = listOf(
             Xc2Destination.Salvage,
+            Xc2Destination.Checklist(Categories.collectionPoints, Icons.Filled.Grass),
             Xc2Destination.Checklist(Categories.uniqueMonsters, Icons.Filled.Terrain),
             Xc2Destination.Checklist(Categories.locations, Icons.Filled.Place),
             Xc2Destination.Checklist(Categories.secretAreas, Icons.Filled.VisibilityOff),

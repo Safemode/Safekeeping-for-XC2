@@ -26,6 +26,7 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 
 **Exploration**
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
+- Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
 
 **Items and tools**

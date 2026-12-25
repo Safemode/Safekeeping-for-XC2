@@ -31,7 +31,8 @@ class BundledDataTest {
             "uniques" to 85, "heart_to_hearts" to 73, "deeds" to 52, "secret_areas" to 17,
             "treasures" to 62, "salvage" to 41, "rare_blades" to 55, "quests_side" to 98,
             "quests_blade" to 33, "quests_dlc" to 24, "challenge_battles" to 27,
-            "dlc_gifts" to 26, "outfits" to 37, "event_theater" to 372
+            "dlc_gifts" to 26, "outfits" to 37, "event_theater" to 372,
+            "collection_points" to 62
         )
         assertEquals(expected, expected.mapValues { reference.items(it.key).size })
     }
@@ -129,6 +130,20 @@ class BundledDataTest {
         val salvaged = points.flatMap { it.variants }.flatMap { it.cylinders }.flatMap { it.treasure }
             .map { it.name }.toSet()
         assertEquals(emptyList<String>(), reference.items("treasures").map { it.title }.filter { it !in salvaged })
+    }
+
+    /** The two lists tell the same story from either end. */
+    @Test
+    fun `collection points and collectibles agree`() = runBlocking {
+        val given = reference.items("collection_points").flatMap { point ->
+            point.steps.map { it.substringBeforeLast(": ") to point.id }
+        }.toSet()
+        // An item's own entry stops at its five best places.
+        val named = reference.items("collectibles").flatMap { item ->
+            item.links.filter { it.categoryId == "collection_points" }.map { item.title to it.itemId }
+        }
+        assertEquals(emptyList<Pair<String, String>>(), named.filter { it !in given })
+        assertEquals(given.map { it.first }.toSet(), named.map { it.first }.toSet())
     }
 
     @Test

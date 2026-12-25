@@ -4,6 +4,7 @@ aux_cores
 bestiary
 challenge_battles
 collectibles
+collection_points
 combat_guide
 core_chips
 deeds

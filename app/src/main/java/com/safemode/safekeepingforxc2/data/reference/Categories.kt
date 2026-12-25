@@ -93,6 +93,16 @@ object Categories {
             "Each one takes an equipment slot and gives the effect shown."
     )
 
+    val collectionPoints = ChecklistCategory(
+        id = "collection_points",
+        label = "Collection Points",
+        stepsLabel = "Items",
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "What each type of collection point gives, by region. The percentage is the chance for " +
+            "each item that drops, and a range means it differs between points. Items a type gives " +
+            "most often come first. The game data doesn't say where each point is."
+    )
     val uniqueMonsters = ChecklistCategory(
         id = "uniques",
         label = "Unique Monsters",
@@ -230,7 +240,7 @@ object Categories {
         story,
         sideQuests, bladeQuests, expansionQuests, heartToHearts, mercMissions, challengeBattles,
         rareBlades, driverArts, favoriteItems, outfits,
-        salvagePoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
+        salvagePoints, collectionPoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
         treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems,
         expansionGifts, shops,
         bestiary, fieldSkills, poppiParts, eventTheater, combatGuide

@@ -40,13 +40,17 @@ for m in MAPS+['04a']:
         for j in range(1,9):
             x=clean(r.get(f'itm{j}ID',''))
             if ok(x): add(x,'Chest',sh(ZONE['ma'+m]))
-CPOP={}
+CPOP={}; SPOTS={}
 for m in MAPS:
     for r in T(f'common_gmk/ma{m}_FLD_CollectionPopList'):
+        got=collections.OrderedDict()   # a point can have an item twice, and then both chances count
         for j in range(1,5):
             x=clean(r.get(f'itm{j}ID',''))
-            if ok(x):
-                c=CPOP.setdefault(x,{}); k=(ZONE['ma'+m],clean(r['FSID'])); c.setdefault(k,[0,0,set()]); c[k][0]+=1; c[k][1]=max(c[k][1],int(r.get(f'itm{j}Per') or 0)); c[k][2].add(r['POP_TIME'])
+            if ok(x): got[x]=got.get(x,0)+int(r.get(f'itm{j}Per') or 0)
+        if not got: continue            # unused rows
+        k=(ZONE['ma'+m],clean(r['FSID'])); SPOTS.setdefault((m,*k),[]).append((r,got))
+        for x,p in got.items():
+            c=CPOP.setdefault(x,{}); c.setdefault(k,[0,0,set()]); c[k][0]+=1; c[k][1]=max(c[k][1],p); c[k][2].add(r['POP_TIME'])
 for f in('quests_side','quests_blade','quests_dlc'):
     for q in json.load(open(f'out/{f}.json',encoding='utf-8')):
         for a,b in q.get('facts',[]):
@@ -159,6 +163,19 @@ for r in T('ITM_CollectionList'):
     for (a,fs),(c,p,t) in sorted(CPOP.get(nm,{}).items(),key=lambda x:-x[1][1]): wh.append(f"{sh(a)}: {fs or 'open'} points ({c}), up to {p}%")
     co.append(item('col_'+r['ID'],nm,section=CTY.get(r['Category'],r['Category']),location=z if z in MAINZ else '',tag=r['Rarity'] if r['Rarity']!='Common' else '',facts=[('Collection points','; '.join(wh[:5])),('Value',f"{int(r['Price']):,} G" if r['Price'] not in('','0') else '')]+[x for x in src(nm,5) if x[0] in('Salvage','Dropped by','Shop')]))
 write('collectibles',co); print(collections.Counter(p['section'] for p in co),'no source',sum(1 for c in co if len(c.get('facts',[]))<2))
+# ----- collection points, one entry for each region and type
+cp=[]
+for (m,a,fs),pts in sorted(SPOTS.items(),key=lambda x:(MAPS.index(x[0][0]),x[0][2])):
+    odds=collections.defaultdict(list)
+    for _,got in pts:
+        for x,p in got.items(): odds[x].append(p)
+    lines=[]
+    for x,ps in sorted(odds.items(),key=lambda e:(-sum(e[1]),e[0])):   # what the type gives most of comes first
+        lines.append(f"{x}: "+(f'{ps[0]}%' if min(ps)==max(ps) else f'{min(ps)}-{max(ps)}%')+('' if len(ps)==len(pts) else f' at {len(ps)} of {len(pts)} points'))
+    lo=min(int(r['randitmPopMin']) for r,_ in pts); hi=max(int(r['randitmPopMax']) for r,_ in pts)
+    night=sum(1 for r,_ in pts if r['POP_TIME']=='Nighttime'); from_=min(scen(r['Condition']) for r,_ in pts)
+    cp.append(item(f'cp_{m}_{fs.lower()}',f'{fs} points',section=a,location=f'{len(pts)} in {a}',steps=lines,facts=[('Field skill',fs),('Items per point',f'{lo}-{hi}'),('At night only',f'{night} of {len(pts)} points' if night else ''),('Available from',CH[from_] if from_ else '')]))
+write('collection_points',cp); print('collection points',sum(len(p) for p in SPOTS.values()))
 # ----- key items & boosters etc
 mi=[]
 for r in T('ITM_BoosterList'):
