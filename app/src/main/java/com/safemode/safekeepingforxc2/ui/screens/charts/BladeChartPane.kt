@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.CHART_RINGS
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.ChartColumn
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
@@ -108,7 +109,11 @@ internal fun BladeChartPane(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = chart.blade.name, style = MaterialTheme.typography.titleLarge)
-                    RequirementBadges(dlc = chart.blade.dlc, ng = chart.blade.ng, sw2 = chart.blade.sw2)
+                    RequirementBadges(
+                        dlc = chart.blade.dlc && Campaign.of(chart.blade.id).showsExpansionBadge,
+                        ng = chart.blade.ng,
+                        sw2 = chart.blade.sw2
+                    )
                 }
                 Text(
                     text = "${chart.blade.element} - ${chart.blade.weapon} - ${chart.blade.role}",

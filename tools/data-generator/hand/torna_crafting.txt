@@ -1,0 +1,77 @@
+# Where Torna's recipes come from and what the key items do: name | effect (- for pouch items) | source.
+# A recipe that isn't here is known from the start. "Quest" names the quest that gives it.
+Glutton's Mask | Dropped items are picked up from 50 cm further away | -
+Firmament Ring | +2 m lure range | -
+Mirror of Vanishing | Enemies notice you from 5% less far away | -
+Critic's Fan | +2 m lure range | -
+Box of Legions | Carry 10 more of each pouch item | -
+Comb of Prosperity | +10% gold from battles | -
+Chain of Many Hues | +10% item discovery | -
+Lightning-Speed Flag | +5% running speed | Barney Stone at Mernes Falls
+Koto of Self-Interest | Dropped items are picked up from 50 cm further away | Quest What Matters Most
+Bell of Idyll | Enemies notice you from 5% less far away | Barney Stone in Millennium Grotto
+Astronomer's Pot | +10% item discovery | Barney Stone at Yanchik Harbor
+Telepathic Bell | +50 trust whenever trust rises in battle | Quest Trail of Destruction
+Blinding-Fast Wing | +5% running speed | Barney Stone at Titan's Ulcer
+Tiger-Winged Helmet | +10% EXP from battles | Quest Unforgotten Promise
+Silver Seeker | Opens the small old machines | -
+Golden Seeker | Opens the large old machines | -
+Prism Pickaxe | +10% item discovery | -
+Fragrantine | The Party Gauge drains 25% slower outside battle | -
+Rock-Hard Plaster | +10% EXP from battles | -
+Electricite | +2 m lure range | -
+Droppicium | Dropped items are picked up from 50 cm further away | -
+Heart Compass | +50 trust whenever trust rises in battle | Quest Salvage the Salvager
+Wing Booster | +5% running speed | Quest What Matters Most
+Perpetual Music Box | The Party Gauge drains 25% slower outside battle | During the quest The Tornan Inventor
+Jamming Megaphone | Enemies notice you from 5% less far away | Quest The Tornan Inventor
+Armored Rucksack | Carry 10 more of each pouch item | Quest Homegrown Inventor
+Golden Mug | +10% gold from battles | Quest 100k in the Red
+Scarlet Rocket | +5% running speed | Quest Planning for the Future
+Hugo's Gold Detector | Finds what Palva is after | During the quest The Secret of Dannagh
+Sweet Nothings | A gift for Gio to give | During the quest Helping the Helper
+Coeian-Style Fry-Up | - | Quest Duplicity
+Sumpkin Griddle Cakes | - | Quest Proof of Love
+Hyber Meatball Stew | - | Quest For Lack of a Hunter
+Hustle Marinade | - | Quest What Goes Around
+Bonytongue Casserole | - | Quest The Fish That Could Be
+Steel Salmon Tempura | - | Quest Punpun's Rival
+Fisherman's Feast | - | Quest Hubbie Takes a Hike
+Resurrection Perfume | - | Quest The Malcontent Doctor
+Serenity Perfume | - | Quest What Matters Most
+Exquisite Perfume | - | Quest An Oasis for All
+Pestronella Oil | - | During the quest Further Feeding Issues
+Eternity Perfume | - | Quest The Travails of War
+Fierce Talisman | - | Quest My First Adventure
+Farsighted Talisman | - | Quest The Ardainian Gunman
+Swordstrike Talisman | - | Quest Bolstering Sales
+Unbreakable Talisman | - | Quest Safety Measures
+Golden Land Talisman | - | During the quest A Small Promise
+Energy Stir-Fry | - | Quest Forest Trail Antics
+Wildflower Salad | - | Quest What Matters Most
+XL Magma Sauté | - | Quest Hungry for More
+Bunnit-Stuffed Peppers | - | Quest Doc, the Miasma Slayer
+Fried Tartari à la Jin | - | During the quest Great Tornan Cook-Off
+Chilsainian Kascha | - | During the quest A Taste of Home
+Wingberry Cake | - | During the quest Great Tornan Cook-Off
+Sword Charm | - | Quest A Simple Errand
+Mechanical Charm | - | Quest Sweetest Tidings
+Rynea's Charm | - | Quest Where's the Boy Gone?
+Hollow Charm | - | Quest Passing the Torch
+Galaxy Charm | - | Quest A Rare Sense of Justice
+Beyond Endless Dunes | - | Story, after the night in Hyber Village
+The Quaestor | - | Story, after meeting the Tornan King
+The Capital Under Fire | - | Story, after the attack on Auresco
+The Knight of Torna | - | Story, after Lora is knighted
+Preparing for the Worst | - | Story, after Lora is knighted, with Community at level 4 and Planning for the Future finished
+What You Must Protect | - | Story, on setting out for the Tornan Titan
+The Aegis | - | Story, on reaching the Holy Gate of Altana
+Community Spirit | - | During the quest Community Spirit
+Moisturizing Bagel | - | Quest Here Be Treasure?
+Chilsainian Kascha DX | - | During the quest A Taste of Home
+Ruby-Stew Buloofo DX | - | Quest 100k in the Red
+Love-Hate Sausage | - | When Elba joins the Community
+Caramelized Seafood | - | When MacNeth joins the Community
+Ascension Waffles | - | Quest Salvage the Salvager
+Literally Killer Tart | - | Quest Great Tornan Cook-Off
+Miracle Parfait | - | With 77 people in the Community

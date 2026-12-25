@@ -1,0 +1,16 @@
+# People who join the Community without a quest of their own: name | how. The rest are on the "+" lines of torna_quests.txt.
+Mauna | Talk to them after "A Rare Sense of Justice"
+Piper | Talk to them after "A Rare Sense of Justice"
+Tranc | Talk to them after "A Rare Sense of Justice"
+Augustus | Talk to them after "Further Feeding Issues"
+Clarke | Talk to them after "Further Feeding Issues"
+Mini | Talk to them after "Safety Measures"
+Lavinia | Talk to them after "Thicker than Water"
+Benny | Talk to them after "For Lack of a Hunter", with Community at level 2
+Elba | Talk to them once Lora has been knighted
+Clemens | Talk to them when the story asks for Community level 4
+Dolala | Talk to them when the story asks for Community level 4
+Nalsaz | Talk to them when the story asks for Community level 4
+Vill Ethelmar | Talk to them with Community at level 5
+Martha | Talk to them after beating 16 unique monsters
+Nopon Halfsage | Talk to them after beating all four Golden Monsters

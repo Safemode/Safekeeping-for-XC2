@@ -62,3 +62,25 @@ def npcpop():
     for m in MAPS+['04a']:
         for r in T(f'common_gmk/ma{m}_FLD_NpcPop'): o.append((m,r))
     return o
+# ----- shared by the item lists of the base game and of Torna
+RO={'Common':0,'Rare':1,'Legendary':2}
+RN={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6}
+OPP={'Fire':'Water','Water':'Fire','Wind':'Ice','Ice':'Wind','Electric':'Earth','Earth':'Electric','Light':'Dark','Dark':'Light'}
+FAMS=['HP and stats','Damage','Driver Combos','Chain Attacks and Party Gauge','Healing','Resistances and defense','Aggro','Other']
+def fam(e): 
+    e=e or ''; 
+    for k,rx in (('HP and stats',r'^\+\d+%? (max HP|Strength|Ether|Dexterity|Agility|Luck|critical rate|physical defense|ether defense|block rate|physical and ether)$'),('Healing',r'[Hh]eal|HP Potion|revive|Restor'),('Chain Attacks and Party Gauge',r'Chain Attack|Party Gauge'),('Driver Combos',r'Break|Topple|toppled|Launch|launched|Smash|Blowdown|Knockback'),('Resistances and defense',r'resist|damage taken|deflect|Blocking|barrier|terrain|-\d+% damage'),('Aggro',r'aggro|Aggro'),('Damage',r'damage|attack|Specials|critical|hit|Arts'),):
+        if re.search(rx,e): return k
+    return 'Other'
+PB=['{}% of max HP as a damage barrier','+{}% HP recovery','-{}% physical damage taken','-{}% ether damage taken','Arts recharge by {} per second','+{}% Party Gauge gain','+{} base Affinity','+{}% Affinity gain','-{}% Affinity loss','Specials recharge by {} per second','+{}% Blade Arts effect','+{}% Special damage']
+KEYS=[('dmg barrier',0),('HP recovery',1),('physical dmg',2),('ether dmg',3),('Recharges Arts',4),('Party Gauge',5),('base Affinity',6),('Affinity gain',7),('Affinity loss',8),('Specials recharge',9),('Blade Arts',10),('dmg dealt by Specials',11)]
+def pouch(r):
+    s=get(r,'Type'); o=[]
+    if not s: return o
+    for i in(1,2,3):
+        t=clean(s.get(f'PBuff{i}','')); 
+        if not ok(t): continue
+        for k,ix in KEYS:
+            if k in t: o.append(PB[ix].format(s[f'PBuffParam{i}'])); break
+        else: warn('pouch buff',t)
+    return o

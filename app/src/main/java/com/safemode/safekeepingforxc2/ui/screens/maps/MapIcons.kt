@@ -2,10 +2,15 @@ package com.safemode.safekeepingforxc2.ui.screens.maps
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
+import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Hexagon
+import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -44,16 +49,43 @@ private val Tombstone = icon(
         "M10.9,6V8.4H8.5V10.6H10.9V16H13.1V10.6H15.5V8.4H13.1V6z"
 )
 
+/** A barrel on its end, hooped twice. */
+private val Barrel = icon(
+    "Barrel",
+    "M7,2.5H17C18.6,5.3 19.5,8.6 19.5,12S18.6,18.7 17,21.5H7C5.4,18.7 4.5,15.4 4.5,12S5.4,5.3 7,2.5z " +
+        "M6.7,7V8.8H17.3V7z M6.7,15.2V17H17.3V15.2z"
+)
+
+/** A broken slab with writing on it. */
+private val Slate = icon(
+    "Slate",
+    "M5,3H16L19,6.5L17.5,10L19,14L17,21H8L5,17.5z M8,7V8.8H15V7z M8,11V12.8H14V11z M8,15V16.8H13V15z"
+)
+
+/** Four crystals on a low stand. */
+private val Crystals = icon(
+    "Crystals",
+    "M12,2L15.2,7V15H8.8V7z M5,8L7.3,11.4V15H2.7V11.4z M19,8L21.3,11.4V15H16.7V11.4z M4,17H20V21H4z"
+)
+
 internal val MapKind.icon: ImageVector
     get() = when (this) {
         MapKind.TRAVEL -> Icons.Filled.Flag
         MapKind.PLACE -> Icons.Filled.Place
         MapKind.SECRET -> Icons.Filled.VisibilityOff
+        MapKind.CAMP -> Icons.Filled.LocalFireDepartment
         MapKind.TREASURE -> Chest
+        MapKind.BARREL -> Barrel
         MapKind.UNIQUE -> Tombstone
         MapKind.SALVAGE -> Icons.Filled.Anchor
         MapKind.QUEST -> Icons.Filled.QuestionMark
         MapKind.HEART -> Icons.Filled.Forum
+        MapKind.SLATE -> Slate
+        MapKind.BARNEY -> Crystals
+        MapKind.CORE -> Icons.Filled.Hexagon
+        MapKind.MIASMA -> Icons.Filled.Cloud
+        MapKind.MACHINE -> Icons.Filled.Settings
+        MapKind.GATE -> Icons.Filled.Extension
         MapKind.CLIMB -> Ladder
         else -> Shovel
     }

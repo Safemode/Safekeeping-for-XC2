@@ -1,0 +1,340 @@
+# Torna's quests. "# id | region | given by, place | requires" (ids are from FLD_QuestListNormalIra), "+ " lists who joins
+# the Community at the end, "! " is a note and "> " a step. Titles and rewards come from the tables.
+# 2228 | Lasaria Region | Story, Uccar's Trail | Story: the road to Yanchik Harbor
+! Haze's Manipulate Ether clears the miasma. She has level 1 from the start.
+> Defeat 2x Cloud Arachno around the miasma on Uccar's Trail
+> Defeat 3x Cloud Arachno that join in
+> Clear the ether miasma with Haze
+# 2232 | Gormott | Story, Torigoth Village | Story: after the fight with Brighid
+> Go up Valafum Hill and look for signs of Malos
+> Defeat the Dispare Ropl
+# 2235 | Gormott | Story, Lascham Cove | Story: after beating Gort at Torigoth Cemetery
+> Go to the camp at Seigle Fell and look for the boy
+> Find Kelly at Lascham Cove, near the flagship
+> Go back to Kali at Lascham Cove
+# 2239 | Aletta Region | Story, Aletta: Militia Garrison | Story: on reaching the garrison
+> Talk to Brogyn at the Militia Garrison
+> Collect 3x Grimdark Crab along the shore
+> Collect 5x Feris Beastmeat from Sowl Feris and other Feris
+> Collect 3x Lactonut in the grassland
+> Collect 7x Weeping Flour in the grassland
+> Give everything to Brogyn
+# 2243 | Aletta Region | Story, Aletta: Militia Garrison | Story: after "Feeding an Army"
+> Go past Wrackham Moor to Lett Bridge
+> Defeat 2x Preoccupied Gogol
+# 2246 | Aletta Region | Story, Olnard's Trail | Story: after meeting Minoth
+> Collect 5x Tawny Carrot in the grassland
+> Collect 5x Nest Extract from Somelia Nests and the like
+> Ask Mungo at the Militia Garrison to make the medicine
+# 2012 | Lasaria Region | Kaym, Yanchik Harbor | "What Bars the Way" finished
++ Kaym
+> Go through the Cropwoods of Yorn to the bridge
+> Defeat 3x Timid Volff and the Picker Buloofo
+> Report to Kaym in Feltley Village
+# 2205 | Lasaria Region | Isabella, Yanchik Harbor | "What Bars the Way" finished
++ Isabella
+! The stone is by Mernes Falls. It sends three waves, ending with a Caliber Scorpox.
+> Search near Haradd Hills for the Barney Stone at Mernes Falls
+> Break the seal and defeat all three waves
+> Open the chest that appears
+> Report to Isabella at Yanchik Harbor
+# 2285 | Lasaria Region | Rolipoli, Yanchik Harbor | "What Bars the Way" finished
+! The Topple has to come from the character you control. Lora's Hungry Snake into Jin's Thin Ice does it.
+> Break and Topple 5 enemies
+> Report to Rolipoli at Yanchik Harbor
+# 2288 | Aletta Region | Rolipoli, Aletta: Militia Garrison | "Driver Coaching" finished, on reaching Aletta
+! The Smash has to come from the character you control.
+> Finish 3 full Driver Combos: Break, Topple, Launch, Smash
+> Report to Rolipoli at the Militia Garrison
+# 2297 | Aletta Region | Rolipoli, Aletta: Militia Garrison | Community level 2, "Further Driver Coaching" and "Further Blade Coaching" finished
++ Rolipoli, Krogane
+! A Fusion Combo is a Driver Combo step and a Blade Combo step running at the same time.
+> Land 10 Fusion Combos
+> Report to Rolipoli at the Militia Garrison
+# 2291 | Gormott | Krogane, Lascham Cove | After the fight with Brighid
+> Reach stage 2 of a Blade Combo 5 times
+> Report to Krogane at Lascham Cove
+# 2294 | Gormott | Krogane, Lascham Cove | "Blade Coaching" finished
+> Reach stage 3 of a Blade Combo 5 times
+> Report to Krogane at Lascham Cove
+# 2071 | Gormott | Dudan, Lascham Cove | After the fight with Brighid
++ Dudan
+> Collect 2x Apple Lamp in Gormott
+> Collect Alloy Sheeting in Gormott
+> Give the parts to Dudan at Lascham Cove
+> Defeat the Tacitus Urchon he pulls up
+> Open the chest and take the Gravitonic Clutch
+> Give it to Dudan
+# 2027 | Gormott | Lyta, Lascham Cove | After beating Gort at Torigoth Cemetery
++ Lyta, Kaeda
+! Any dish on Lyta's list will do. Deviled Baguette is the cheapest to have ready.
+> Meet Lyta at the Serene Springside
+> Give her a dish: Deviled Baguette, Survivalist's Sandwich, Spicy Scorpion Cookie, White-Hot Eggy Curry, Trout Stralu, XL Magma Sauté or Bunnit-Stuffed Peppers
+> Meet her again on the Ordia Great Plains
+> Meet her on the hill above the Serene Springside
+# 2197 | Gormott | Bathein, Lascham Cove | After beating Gort at Torigoth Cemetery
++ Bathein
+> Defeat Whistling Bathein (Lv. 19)
+> Talk to Bathein at Lascham Cove
+# 2200 | Gormott | Hassan, Lascham Cove | After beating Gort at Torigoth Cemetery
++ Hassan
+! You need a camp twice. The first recipe is Jin's, the second is Mythra's.
+> Make Chilsainian Kascha at a camp with Jin
+> Give it to Hassan on the flagship
+> Make Chilsainian Kascha DX at a camp with Mythra
+> Give it to Hassan
+# 2214 | Gormott | Zenma, Hidden Hunting Camp | After beating Gort at Torigoth Cemetery
++ Zenma
+> Make a Silver Seeker at a camp with Hugo
+> Collect Bat Hinge from an old machine in Gormott
+> Collect Scarlet Coil from an old machine in Gormott
+> Give the parts to Zenma at the Hidden Hunting Camp
+# 2218 | Gormott | Doc, Lakeshore Campsite | On reaching the campsite
++ Doc
+> Defeat 3x Espina Feris
+> Report to Doc at the Lakeshore Campsite
+# 2221 | Gormott | Punpun, Coolley Lake Camp | On reaching the camp
++ Punpun
+! The Myrrhes Crustips are Lv. 34, far above the area around them.
+> Defeat 3x Myrrhes Crustip at Coolley Lake
+> Report to Punpun
+# 2118 | Gormott | Vient Horrison, Strategy Room | After the attack on Auresco
++ Vient Horrison, Hal Jarque
+> Find Hal Jarque in the Hoary Weald
+> Look for his two attendants
+> Defeat the Chattering Skeeters around them
+> Report to Hal Jarque at the Hoary Weald Camp
+> Report to Vient Horrison at Lascham Cove
+# 2037 | Aletta Region | Mungo, Aletta: Militia Garrison | After "Feeding an Army"
++ Mungo
+> Collect 3x Panacellin at the Tirkin Cliff Colony
+> Take it to Mungo at the Militia Garrison
+# 2057 | Aletta Region | Vez, Aletta: Militia Garrison | On reaching the garrison
++ Vez
+! You can fight the Grafton Feris, or lure it away with bait and skip the fight. Beating it clears the way for a unique monster, Nomadic Rusholme.
+> Go to Behemoth's Roost, past Wrackham Moor
+> Either defeat the Grafton Feris, or collect 2x Armu Carcass from Urbs Armu and leave them as bait
+> Collect the Vault Key in the den
+> Take it to Vez at the Militia Garrison
+# 2096 | Aletta Region | Hedwyn, Aletta: Militia Garrison | Community level 2
++ Hedwyn, Kali, Kelly
+! The three Tirkin at the end of the tracks can be left alone.
+> Go to the Hidden Hunting Camp in Gormott
+> Check the tracks there and follow them
+> Return to Hedwyn at the Militia Garrison
+# 2142 | Aletta Region | Noowl, Aletta: Militia Garrison | Community level 4
++ Noowl, Kaleena
+> Defeat 3x Wandering Urchon at Aletta Harbor
+> Defeat 2x Wandering Ropl at the Militia Garrison
+> Defeat 2x Wandering Laia at the Militia Garrison
+> Return to Noowl
+# 2093 | Aletta Region | Vronka, Aletta Harbor | "Barmy Tale of Barney", "Trail of Destruction" and "Forest Trail Antics" finished
++ Vronka, Luc, Rooroo
+> Ask Isabella, Gio, Jerry, Rooroo, Luc, Kaym and Clarke in Auresco to join the militia
+> Report to Vronka at the Militia Garrison
+# 2085 | Aletta Region | Yrrith, Aletta Harbor | After the attack on Auresco
++ Yrrith, MacNeth
+> Search the empty houses in Hyber Village for MacNeth
+> Defeat Conspirator MacNeth
+> Report to Yrrith at the Militia Garrison
+# 2211 | Aletta Region | Buzz, Hyber Village | After the night in Hyber Village
++ Buzz
+! With Community at level 2, talk to his son Benny afterwards. He joins too.
+> Collect 5x Feris Beastmeat from Sowl Feris and other Feris
+> Give it to Buzz in Hyber Village
+# 2208 | Dannagh Region | Shanelle, Dannagh Desert Camp | After the night in Hyber Village
++ Shanelle
+! Digging up the chest needs Mining 1 and Fortitude 1.
+> Search the Golden Twin Mesa and dig up the chest
+> Report to Shanelle at the Dannagh Desert Camp
+# 2152 | Dannagh Region | Palva, Golden Twin Mesa | "Salvage the Salvager" finished
++ Palva
+! Marcus makes the better device, and can only be asked once "Homegrown Inventor" is finished.
+> Give Palva something juicy: Sour Avocado, Hustle Hyacinth, Lactonut or Ruby Pineapple
+> Have Hugo fix the device at a camp, or ask Gideon or Marcus in Auresco
+> Take the finished device to Palva at the Golden Twin Mesa
+> Check the collection point it uncovers
+> Report to Palva
+# 2161 | Auresco | Tarath, Auresco, Rear Gate | Community level 4, "Proof of Love" finished
++ Tarath, Azurda
+> Go to Torna's Womb and talk to Azurda
+> Defeat the Tenax Ekidno (Lv. 50) nearby
+> Report to Azurda
+# 2001 | Auresco | Morumo, Formide Shopping Ward | After meeting the Tornan King
+> Go to Peln, Pilgrims' Springland
+> Defeat 3x Leract Gogol
+> Defeat the Hewli Gogol in the Dannagh Desert
+> Report to Morumo in Formide Shopping Ward
+# 2007 | Auresco | Teeco, Spefan Inn | After meeting the Tornan King
++ Teeco, Joey
+! Following the tracks needs Keen Eye 1 and Focus 1. The last Armu is guarded by four Tirkin.
+> Talk to Joey near Auresco, Main Gate
+> Check the Armu tracks on Planus Bridge
+> Follow them and bring back Yomma, Ajji and Washish
+> Return to Joey
+# 2101 | Auresco | Obibi, Formide Shopping Ward | After meeting the Tornan King
++ Obibi, Dekudeku
+! Which of the two hats goes to Dekudeku makes no difference to the reward.
+> Talk to Dekudeku near Auresco, Main Gate
+> Go to Obibi's shop in Formide Shopping Ward
+> Bring Obibi the materials for a Knit Hat with Cute Trim and a Cap with Casual Trim
+# 2113 | Auresco | Chalcedony, Auresco, Main Gate | After meeting the Tornan King
++ Chalcedony
+> Light the lantern at the Main Gate and tell Chalcedony
+> Light the lantern in Formide Shopping Ward
+> Light the lantern in Fabri Industry Ward
+> Light the lantern in Auresco Residential Ward
+> Light the lantern in Orem Storage Ward
+> Report to Chalcedony
+# 2189 | Auresco | Omnom, Formide Shopping Ward | After meeting the Tornan King
++ Omnom
+! Costlier dishes fill Omnom up faster. The second round takes desserts only.
+> Feed Omnom dishes until the first round is full
+> Feed Omnom desserts until the second round is full
+# 2175 | Auresco | Marcus, Fabri Industry Ward | On reaching Auresco
+> Bring Marcus one of each insect he asks for: Berryhopper, Speckled Monarch, Sand Upa, Dharma Cricket, Munchygrub, Everyman Cicada, Sticky Stick Insect, Gregarious Scorpion, Lazure Swallowtail and Motley Cobra
+# 2045 | Auresco | Marcus, Fabri Industry Ward | After the attack on Auresco, "Nuts About Bugs" finished
++ Marcus
+> Collect 3x Sunset Bracket from old machines in Torna
+> Collect Charged Shaft from an old machine in Torna
+> Give the parts to Marcus
+> Set up the machine in Haradd Hills
+> Defeat the 3 Marrith Antols, 2 Incub Fliers and the Prado Caterpile it attracts
+> Report to Marcus
+# 2180 | Auresco | Gideon, Formide Shopping Ward | On reaching Auresco
++ Gideon, Gedd
+! Old machines need a Silver Seeker, and the large ones a Golden Seeker. Hugo makes both.
+> Bring Gideon parts from Torna: Inverse Bearing, Sunset Bracket, Hi-vis Wire, Suncog and Charged Shaft
+> Bring Gideon parts from Gormott: Bat Hinge, Apple Lamp, Alloy Sheeting, Scarlet Coil, Ripple Lens and Geometric Gear
+# 2177 | Auresco | Tyler, Orem Storage Ward | After the attack on Auresco
++ Tyler
+> Bring Tyler fish: Tornan Trout, Horned Sculpin, Mint Fish and Amber Sweetfish
+> Bring a second round, with Steel Salmon, Windyfish and Bonytongue Shark as well
+# 2194 | Auresco | Chica, Formide Shopping Ward | Community level 3, "The Fish That Could Be" finished
++ Chica, Harman
+> Find Harman at Coolley Lake in Gormott
+> Tell Chica in Formide Shopping Ward
+# 2040 | Auresco | Gio, Formide Shopping Ward | After the attack on Auresco
+! The Purestone only shows at night.
+> Collect the Purestone near Hangnail Crossing at night
+> Make Sweet Nothings at a camp with Lora
+> Take it to Gio in Formide Shopping Ward
+> Meet Gio in Sachsum Gardens
+# 2089 | Auresco | Sarah, Spefan Inn | Community level 3, "Helping the Helper" finished
++ Sarah, Leo, Azzarn
+! Community drops for a while during this quest and comes back at the end. The plateau is reached from The Great Breaksand.
+> Go to the Turqos Plateau, a secret area in the Dannagh Region
+> Defeat the Lowe Blant attacking Leo
+> Report to Sarah at Spefan Inn
+# 2183 | Auresco | Rikoko, Pischator Bridge | Community level 4, "Proof of Love" finished
++ Rikoko
+> Talk to Azzarn in Sachsum Gardens
+> Go back to Rikoko on Pischator Bridge
+# 2016 | Auresco | Charlet, Fabri Industry Ward | After the visit to Torna's Womb
++ Charlet
+! The first dig needs Mining 1 and Fortitude 1, the second Mining 2 and Fortitude 2.
+> Check the graves in Torigoth Cemetery
+> Dig up Tarres's Notes in Torigoth Village
+> Dig up the Glassmaker's Tome on Nox Promontory
+> Take it to Charlet in Fabri Industry Ward
+# 2032 | Auresco | Ofa, Median Gate | After the visit to Torna's Womb
++ Ofa, Yrissa
+> Pick up the litter along Outrider's Forest Trail
+> Pick up the next batch
+> Find Rooroo near Spefan Inn
+> Find Kachakacha near the Viridian Gate
+> Find Komemi in Orem Storage Ward
+> Find Yokuyoku on the Aquila Watchtower
+> Report to Ofa at the Median Gate
+# 2105 | Auresco | Nittle, Aureus Palace | After the visit to Torna's Womb, "A Simple Errand" finished
++ Nittle, Bry
+! Some of the six rubble piles need Superstrength 2 and Focus 2.
+> Clear the rubble around Auresco
+> Report to Nittle in Sachsum Gardens
+> Talk to Bry in Sachsum Gardens
+> Look for his son in Lasaria Woodland
+> Defeat the Creef Griffox (Lv. 43)
+> Talk to Kaym
+> Report to Nittle
+# 2064 | Auresco | Arb, Sachsum Gardens | Community level 3
++ Arb, Aquin, Maquilla
+> Talk to Aquin in Fabri Industry Ward, then to Arb
+> Collect 10x Muscle Branch in Gormott
+> Get Reinforced Glass from Charlet in Fabri Industry Ward
+> Talk to Maquilla at Lascham Cove
+> Report to Aquin in Fabri Industry Ward
+> Meet Aquin at Yanchik Harbor
+> Talk to Arb in Sachsum Gardens
+# 2129 | Auresco | Gio, Formide Shopping Ward | "My First Adventure" and "Planning for the Future" finished
++ Wayton, Fred
+> Talk to Wayton in Fabri Industry Ward, then to Gio
+> Ask about Lyta at Lascham Cove
+> Find Lyta on the way up Gormott's neck
+> Return to Wayton in Fabri Industry Ward
+> Bring Wayton the materials for the shelter at Spefan Inn
+# 2051 | Auresco | Brogyn, Auresco, Rear Gate | Community level 4
++ Brogyn
+! One oil goes into a pouch to test it, the other to Brogyn. Afterwards talk to Augustus and Clarke, who join as well.
+> Defeat the Tizza Parisax in the Braying Canyon
+> Collect 6x Pestronella around the Verdant Fairylands
+> Make Pestronella Oil at a camp with Brighid
+> Put the oil in a pouch and go back to the Braying Canyon
+> Make a second Pestronella Oil
+> Give it to Brogyn in Orem Storage Ward
+# 2077 | Auresco | Mireille, Pischator Bridge | Community level 4
++ Mireille, Teo
+! Following the footprints needs Keen Eye 3 and Focus 3.
+> Collect 2x Spiral Mistletoe in Torna
+> Collect 4x Silverwing Quartz in Torna
+> Collect the Eternity Loam in the Loftin Nature Preserve
+> Take everything to Mireille near Auresco, Main Gate
+> Go to the inn in Hyber Village
+> Follow the footprints out of the village
+> Give Teo, near Lett Bridge, one of these: Lily of the Sunny Valley, Glossy Chamomile or Sumpkin
+> Return to the inn in Hyber Village
+# 2165 | Auresco | Sorrel, Auresco, Main Gate | Community level 4, "Hungry for More" finished
++ Sorrel, Maulton
+> Pick a dish to enter in the basement of Spefan Inn
+> Make Fried Tartari à la Jin or Wingberry Cake at a camp with Jin
+> Talk to Sorrel in the basement to start the contest
+# 2192 | Auresco | Momimi, Orem Storage Ward | Community level 3
++ Momimi
+! Moramora Pearl, Planetary Crystal and Murakmor's Flashstone are worth the most.
+> Give Momimi valuable collectibles until the total reaches 500
+# 2021 | Auresco | Macmac, Lascham Cove or Yanchik Harbor | On reaching Gormott
++ Macmac, Morumo, Popolo
+! There are 85 green barrels, and the maps show every one. The last part needs Community level 5, with "An Oasis for All", "Safety Measures" and "What Goes Around" finished. Mauna, Piper and Tranc join when you talk to them afterwards. The barrel count carries over into New Game Plus.
+> Break the green barrels all over Torna and Gormott
+> Report to Macmac at Yanchik Harbor
+> Break the green barrels in Auresco
+> Defeat the 4 Halcyon Mercenaries and 4 Elegiac Mercenaries on the roofs by Fabri Industry Ward
+> Catch up with Morumo in Formide Shopping Ward
+# 2136 | Auresco | Carnelian, Auresco, Main Gate | Community level 5, "Lighting the Way" finished
++ Carnelian, Onyx
+! The tracks need Keen Eye 2 and Focus 2.
+> Check the tracks on Outrider's Forest Trail and follow them
+> Report to Carnelian at the Main Gate
+> Defeat the 5 Calculating Gogols and the Elect Gogol on Planus Bridge
+# 2147 | Auresco | Jerry, Auresco Residential Ward | Community level 5, "Helping the Helper", "Duplicity" and "Making Up the Numbers" finished
++ Jerry, Gio
+! Helping either Gio or Jerry gives the same reward.
+> Talk to MacNeth on the upper level of Formide Shopping Ward
+> Report to Jerry in Auresco Residential Ward
+> Go to Gio in Formide Shopping Ward
+> Defeat Indignant Jerry
+# 2124 | Auresco | Milton, Spefan Inn | After Lora is knighted
++ Milton, Mikhail
+> Collect 3x Golden Sand Cocoon in the Streamsand Corridor
+> Collect 3x Cotton Branch near trees
+> Collect 2x Bladed Holly in the grassland
+> Give them to Milton at Spefan Inn
+> Make a Golden Land Talisman at a camp with Haze
+> Give it to Milton
+# 2169 | Auresco | Marena, Auresco Residential Ward | Every other quest finished, apart from "A Small Promise" and "Azurda SOS"
++ Marena, Freja
+! Choosing Gio to lead the team brings back the better incense.
+> Talk to Vronka at the Militia Garrison
+> Talk to Maquilla at Yanchik Harbor
+> Rest at Spefan Inn or a camp
+> Talk to Vronka at Aletta Harbor
+> Report to Marena in Auresco Residential Ward

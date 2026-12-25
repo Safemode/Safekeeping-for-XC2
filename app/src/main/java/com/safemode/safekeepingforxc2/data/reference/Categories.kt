@@ -151,7 +151,8 @@ object Categories {
         label = "Aux Cores",
         trackProgress = false,
         sorts = setOf(NAME),
-        note = "Values with slashes are the core's levels, lowest first."
+        note = "Values with slashes are the core's levels, lowest first. To refine is what turns the " +
+            "unrefined core into one a Blade can equip."
     )
     val coreChips = ChecklistCategory(
         id = "core_chips",
@@ -233,6 +234,169 @@ object Categories {
         stepsOrdered = true
     )
 
+    // Torna ~ The Golden Country, which has a cast, world and items of its own.
+
+    val tornaStory = ChecklistCategory(
+        id = "torna_story",
+        label = "Torna Story",
+        expansionOnly = true,
+        stepsLabel = "What to do",
+        stepsOrdered = true,
+        note = "The story of Torna ~ The Golden Country in order. Open an entry for its steps. Contains " +
+            "spoilers."
+    )
+    val tornaQuests = ChecklistCategory(
+        id = "torna_quests",
+        label = "Torna Quests",
+        expansionOnly = true,
+        stepsLabel = "Objectives",
+        stepsOrdered = true,
+        sorts = setOf(NAME),
+        note = "Grouped by where each quest starts. Most add someone to the Community, and the story " +
+            "asks for Community levels twice."
+    )
+    val tornaCommunity = ChecklistCategory(
+        id = "torna_community",
+        label = "Torna Community",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "Everyone who can join the Community and how to win them over. Tick them as they join. " +
+            "Levels 1 to 5 come at 16, 32, 48, 64 and 89 people."
+    )
+    val tornaCharacters = ChecklistCategory(
+        id = "torna_characters",
+        label = "Torna Characters",
+        expansionOnly = true,
+        trackProgress = false,
+        note = "The nine playable characters. Values like 300-460% run from affinity ring 1 to ring 5."
+    )
+    val tornaArts = ChecklistCategory(
+        id = "torna_arts",
+        label = "Torna Arts",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "Tick an Art once it is maxed. WP to max is the total to reach the last level."
+    )
+    val tornaCrafting = ChecklistCategory(
+        id = "torna_crafting",
+        label = "Torna Crafting",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "What each character makes at a camp. Tick a recipe once you have it."
+    )
+    val tornaCollectionPoints = ChecklistCategory(
+        id = "torna_collection_points",
+        label = "Torna Collection Points",
+        expansionOnly = true,
+        stepsLabel = "Items",
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "What each type of collection point gives, by region. The percentage is the chance for " +
+            "each item that drops. The map buttons show where the points are."
+    )
+    val tornaUniques = ChecklistCategory(
+        id = "torna_uniques",
+        label = "Torna Unique Monsters",
+        expansionOnly = true,
+        sorts = setOf(LEVEL, NAME),
+        note = "A defeated unique monster leaves a gravestone, which you can use to fight it again."
+    )
+    val tornaLocations = ChecklistCategory(
+        id = "torna_locations",
+        label = "Torna Locations",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "Discovering a place gives EXP and SP. Search \"Travel point\" for the places you can skip " +
+            "travel to, or \"Camp\" for the camps."
+    )
+    val tornaSecrets = ChecklistCategory(
+        id = "torna_secrets",
+        label = "Torna Secrets",
+        expansionOnly = true,
+        stepsLabel = "Waves",
+        stepsOrdered = true,
+        sorts = setOf(NAME),
+        note = "The 16 slate pieces, the four Barney Stones and the four Titan Antibody Cores. Stones " +
+            "and cores bring three waves of enemies."
+    )
+    val tornaShops = ChecklistCategory(
+        id = "torna_shops",
+        label = "Torna Shops",
+        expansionOnly = true,
+        stepsLabel = "Stock",
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "What every shop sells, and the people who trade for what you bring them."
+    )
+    val tornaAccessories = ChecklistCategory(
+        id = "torna_accessories",
+        label = "Torna Accessories",
+        expansionOnly = true,
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "Values with slashes are the common, rare and legendary versions. Weapon accessories only " +
+            "come from enemies."
+    )
+    val tornaAuxCores = ChecklistCategory(
+        id = "torna_aux_cores",
+        label = "Torna Aux Cores",
+        expansionOnly = true,
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "Values with slashes are the core's levels, lowest first."
+    )
+    val tornaCoreChips = ChecklistCategory(
+        id = "torna_core_chips",
+        label = "Torna Core Chips",
+        expansionOnly = true,
+        stepsLabel = "Weapons",
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "Open a chip to see the weapon it makes for each Blade."
+    )
+    val tornaPouchItems = ChecklistCategory(
+        id = "torna_pouch_items",
+        label = "Torna Pouch Items",
+        expansionOnly = true,
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "Made at a camp or bought. The crafting list says where each recipe comes from."
+    )
+    val tornaCollectibles = ChecklistCategory(
+        id = "torna_collectibles",
+        label = "Torna Collectibles",
+        expansionOnly = true,
+        trackProgress = false,
+        sorts = setOf(NAME),
+        note = "The percentage is the best chance per pickup at that kind of collection point."
+    )
+    val tornaBestiary = ChecklistCategory(
+        id = "torna_bestiary",
+        label = "Torna Bestiary",
+        expansionOnly = true,
+        trackProgress = false,
+        sorts = setOf(LEVEL, NAME),
+        note = "A negative resistance means the enemy takes more damage of that kind. Search a drop's " +
+            "name to see what carries it."
+    )
+    val tornaEventTheater = ChecklistCategory(
+        id = "torna_event_theater",
+        label = "Torna Events Theater",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "Every Torna scene the Events Theater can replay. Tick them as you unlock them. Scene " +
+            "names give away the story."
+    )
+    val tornaGuide = ChecklistCategory(
+        id = "torna_guide",
+        label = "Torna Guide",
+        expansionOnly = true,
+        stepsLabel = "In order",
+        stepsOrdered = true,
+        trackProgress = false,
+        note = "What Torna does differently: teams, combos, the Community, camping and field skills."
+    )
+
     /** The salvage points, which have a screen of their own but star, tick and search like any list. */
     val salvagePoints = ChecklistCategory(id = SALVAGE_ID, label = "Salvage Guide")
 
@@ -243,7 +407,9 @@ object Categories {
         salvagePoints, collectionPoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
         treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems,
         expansionGifts, shops,
-        bestiary, fieldSkills, poppiParts, eventTheater, combatGuide
+        bestiary, fieldSkills, poppiParts, eventTheater, combatGuide,
+        tornaStory, tornaQuests, tornaCommunity, tornaCharacters, tornaArts, tornaCrafting, tornaCollectionPoints, tornaUniques, tornaLocations, tornaSecrets,
+        tornaShops, tornaAccessories, tornaAuxCores, tornaCoreChips, tornaPouchItems, tornaCollectibles, tornaBestiary, tornaEventTheater, tornaGuide
     )
 
     fun byId(id: String): ChecklistCategory? = all.firstOrNull { it.id == id }

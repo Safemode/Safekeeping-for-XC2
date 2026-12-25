@@ -1,7 +1,6 @@
 package com.safemode.safekeepingforxc2
 
-import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_ID
-import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.ui.navigation.listCategories
 import com.safemode.safekeepingforxc2.ui.navigation.trackedDestinations
@@ -31,7 +30,7 @@ class FrozenIdsTest {
     }
 
     private val chartNodes: Set<String> = runBlocking {
-        listOf(AFFINITY_CHARTS_ID, DRIVER_CHARTS_ID)
+        Campaign.entries.flatMap { listOf(it.affinityChartsId, it.driverChartsId) }
             .flatMap { route -> reference.trackedEntries(route).map { "$route/${it.id}" } }.toSet()
     }
 

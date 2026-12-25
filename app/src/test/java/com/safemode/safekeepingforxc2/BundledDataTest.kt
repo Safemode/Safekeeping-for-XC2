@@ -1,6 +1,7 @@
 package com.safemode.safekeepingforxc2
 
 import com.safemode.safekeepingforxc2.data.reference.CHART_RINGS
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.Element
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
@@ -32,7 +33,8 @@ class BundledDataTest {
             "treasures" to 62, "salvage" to 41, "rare_blades" to 55, "quests_side" to 98,
             "quests_blade" to 33, "quests_dlc" to 24, "challenge_battles" to 27,
             "dlc_gifts" to 26, "outfits" to 37, "event_theater" to 372,
-            "collection_points" to 62
+            "collection_points" to 62, "torna_quests" to 58, "torna_community" to 89,
+            "torna_uniques" to 20, "torna_characters" to 9, "torna_arts" to 72, "torna_secrets" to 24
         )
         assertEquals(expected, expected.mapValues { reference.items(it.key).size })
     }
@@ -90,11 +92,16 @@ class BundledDataTest {
         val blades = reference.blades().map { it.id }.toSet()
         assertEquals(blades, reference.bladeCharts().map { it.id }.toSet())
         assertEquals(blades, reference.items(Categories.rareBlades.id).filter { it.chart }.map { it.id }.toSet())
+
+        val torna = reference.blades(Campaign.TORNA).map { it.id }.toSet()
+        assertEquals(6, torna.size)
+        assertEquals(torna, reference.bladeCharts(Campaign.TORNA).map { it.id }.toSet())
+        assertEquals(torna, reference.items(Categories.tornaCharacters.id).filter { it.chart }.map { it.id }.toSet())
     }
 
     @Test
     fun `charts are well formed`() = runBlocking {
-        reference.bladeCharts().forEach { chart ->
+        Campaign.entries.flatMap { reference.bladeCharts(it) }.forEach { chart ->
             assertEquals("${chart.id} repeats a node", chart.nodeIds.size, chart.nodeIds.toSet().size)
             assertTrue(chart.columns.size in 8..10)
             chart.columns.forEach { column ->
@@ -108,9 +115,9 @@ class BundledDataTest {
 
     @Test
     fun `driver charts have two pages of fifteen skills`() = runBlocking {
-        val charts = reference.driverCharts()
-        assertEquals(6, charts.size)
-        charts.forEach { chart ->
+        assertEquals(6, reference.driverCharts().size)
+        assertEquals(3, reference.driverCharts(Campaign.TORNA).size)
+        Campaign.entries.flatMap { reference.driverCharts(it) }.forEach { chart ->
             assertEquals(30, chart.skills.size)
             assertEquals(15, chart.skills.count { it.round == 1 })
             assertEquals(30, chart.skills.map { Triple(it.round, it.col, it.row) }.toSet().size)
@@ -144,6 +151,32 @@ class BundledDataTest {
         }
         assertEquals(emptyList<Pair<String, String>>(), named.filter { it !in given })
         assertEquals(given.map { it.first }.toSet(), named.map { it.first }.toSet())
+    }
+
+    /** Torna shares no list with the main game, so its ids, links and switch have to keep to themselves. */
+    @Test
+    fun `everything in Torna is marked as Torna's`() = runBlocking {
+        val lists = Categories.all.filter { Campaign.of(it.id) == Campaign.TORNA }
+        assertEquals(19, lists.size)
+        lists.forEach { category ->
+            assertTrue(category.id, category.expansionOnly && category.label.startsWith("Torna "))
+            reference.items(category.id).forEach { item ->
+                assertTrue(item.id, item.dlc && item.chapter == null && Campaign.of(item.id) == Campaign.TORNA)
+                assertTrue(item.id, item.links.all { Campaign.of(it.categoryId) == Campaign.TORNA })
+            }
+        }
+        val charts = listOf(Campaign.TORNA.affinityChartsId, Campaign.TORNA.driverChartsId)
+        assertTrue(charts.flatMap { reference.trackedEntries(it) }.all { it.dlc })
+        val others = Categories.all - lists.toSet()
+        assertTrue(others.flatMap { reference.items(it.id) }.flatMap { it.links }.none { Campaign.of(it.categoryId) == Campaign.TORNA })
+    }
+
+    /** The Community levels the story and the quests ask for add up to everyone there is. */
+    @Test
+    fun `every person has a way to join the Community`() = runBlocking {
+        val people = reference.items("torna_community")
+        assertEquals(people.size, people.map { it.title }.toSet().size)
+        assertEquals(emptyList<String>(), people.filter { it.detail.isBlank() }.map { it.title })
     }
 
     @Test

@@ -1,0 +1,87 @@
+# Torna's main story in order: Title | place | what happens or what to know | boss level
+# "= " starts a part of the story, "> " is a step. Boss names in a title are checked against the tables.
+= Kingdom of Torna
+The Cursed Buloofo | Lasaria Woodland | A short opening with only Lora and Jin. The fights teach auto-attacks, Arts and Specials. | 3
+> Defeat the Raging Volff and the Jubel Feris
+> Defeat the Cursed Buloofo and the monsters with it
+> Follow the path out of Lasaria Woodland
+Camp at Porton Village | Porton Village | Teaches camping and crafting. Camps are free inns, and the only place to craft.
+> Collect Tornan Trout near the camp
+> Collect Deviled Onion near the camp
+> Collect Sour Avocado near the camp
+> Make camp at Porton Village
+> Pick Craft and have Jin cook Trout Stralu
+The Great Crater | Feltley Village | Haze joins on the way. Both fights are in the crater at the back of the village. | 8-10
+> Head for Feltley Village and meet Haze
+> Defeat the Gargoyle in the Great Crater
+> Defeat Addam and Mythra
+The road to Yanchik Harbor | Yanchik Harbor | Addam and Mythra join. The way down to the harbor is blocked until a story quest is done.
+> Head down Uccar's Trail towards Yanchik Harbor
+> Finish "What Bars the Way"
+> Go to Yanchik Harbor
+> Talk to Gedd to sail for Gormott
+= Gormott
+Torigoth in ashes | Torigoth Village | Looking for Lora's mother. Brighid fights beside Ardainian Scouts, so clear those first. | 14
+> Head for Torigoth Village
+> Look for clues in the area around the village
+> Go back to the village and find something for the graves
+> Defeat Brighid and the Ardainian Scouts
+> Finish "Power Unimaginable"
+Gort at the cemetery | Torigoth Cemetery | Hugo, Brighid and Aegaeon join before this. Gort brings three mercenaries, Lv. 16 to 18. Beat them first. | 20
+> Head for the flagship in Lascham Cove
+> Defeat Gort, Antipathetic Archibald, Scurvy Curtis and Insufferable Ulysses in Torigoth Cemetery
+> Head for the flagship in Lascham Cove again
+Back to Torna | Lascham Cove | You can sail between Torna and Gormott freely after this, so nothing here is missed.
+> Finish "Where's the Boy Gone?"
+> Go to the Strategy Room on the flagship
+> Find Addam and talk to him
+> Talk to Gedd at Lascham Cove to sail for Torna
+= The Road to Auresco
+The Aletta garrison | Aletta: Militia Garrison | Two story quests stand in the way. Both need items from around Aletta, so pick up what you pass.
+> Reach the Militia Garrison in Aletta
+> Finish "Feeding an Army"
+> Finish "Lett Bridge Restoration"
+> Go back to the Militia Garrison
+> Cross Lett Bridge and head for Auresco
+Ambush on Olnard's Trail | Olnard's Trail | Two of them, at the same level. Keep one toppled while you deal with the other. | 29
+> Defeat the Slithe Jagron
+> Defeat the second Slithe Jagron
+> Rest at the camp where Minoth is waiting
+Hyber Village | Hyber Village | Minoth joins. The desert can't be crossed before the medicine is made.
+> Finish "To Cross a Desert"
+> Go past Olnard's Trail towards Auresco
+> Walk around Hyber Village and talk to the people there
+> Cross the Dannagh Desert to Auresco
+= Auresco
+The Tornan King | Aureus Palace | The first Community gate. Level 2 needs 32 supporters, so expect to do about half the side quests now.
+> Talk to Clemens at the palace gate
+> Raise Community to level 2
+> Go to Sachsum Gardens
+Auresco under attack | Auresco | Gargoyles in several wards first, then Malos himself, then two more Gargoyles. No rest in between, so fill your pouches. | 32-40
+> Defeat the Gargoyles attacking the capital
+> Defeat the Gargoyles in the next ward
+> Defeat the last of the Gargoyles
+> Return to Sachsum Gardens
+> Defeat Malos in Sachsum Gardens
+> Defeat the two Gargoyles he leaves behind
+Torna's Womb | Torna's Womb | More side quests open in the capital after this.
+> Talk to Clemens at the palace gate
+> Leave Auresco by the Rear Gate
+> Follow the path to Torna's Womb
+The knighting | Spefan Inn | The second Community gate. Level 4 needs 64 supporters, and this is the last stop before the ending.
+> Go to Spefan Inn and get ready for the ceremony
+> Raise Community to level 4
+> Return to Auresco, Main Gate
+> Talk at Spefan Inn
+= The Last Battle
+Through the Tornan Titan | Tornan Titan Interior | Four Titan Antibody Cores hold the barriers inside. Each one sends three waves of Parisax. See Torna Secrets.
+> Cross the Dannagh Desert to the Holy Gate of Altana
+> Go through Balaur and Fernyiges, breaking the cores in the two towers
+> Break the last two cores near the Skygate Entrance and Zirnitra
+> Climb to The Soaring Rostrum
+Malos and the Artifice Colossus | The Soaring Rostrum | Save first. In the last part the Party Gauge becomes the Siren Gauge: hits on Malos charge it, and Artifice Arts raise the party's attack. | 48-50
+> Defeat Malos
+> Defeat the Artifice Colossus
+> Beat Malos while the Sirens fight
+Gort's last stand | After the battle | The final fight. Clearing it opens New Game Plus. | 53
+> Defeat Gort

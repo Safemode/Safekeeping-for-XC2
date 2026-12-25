@@ -5,31 +5,17 @@ comes from the tables and the finished lists. The pictures behind the points are
 top of the project, each named after its map on the site, and are saved as WebP in assets/maps. Also stores on
 each entry which maps show it. Runs after links.py, on the finished files.
 """
-import math, subprocess
-from concurrent.futures import ThreadPoolExecutor
-from PIL import Image
 from core import *
+from navmap import *
 DEST = sys.argv[1]
 ART = os.path.join(DEST, '..', 'maps'); os.makedirs(ART, exist_ok=True)
 SITE = 'https://frontiernav.net/wiki/xenoblade-chronicles-2/visualisations/maps/entities/'
-# The data file the site's own maps page loads. The name changes with every edit there, so if this one is
-# gone, open that page and take the new name from the browser's network log.
 SOURCE = 'https://frontiernav.net/files/user-content/xenoblade-chronicles-2/g-a1ZZ3Kay7BxbMajHKZ_w.2541471.json'
-FILE = os.path.join(os.environ['RAW'], 'frontiernav.json')
-if not os.path.exists(FILE): subprocess.run(['curl', '-sfL', '--compressed', '-m', '90', '-o', FILE, SOURCE], check=True)
-NAV = json.load(open(FILE, encoding='utf-8')); NODES, EDGES = NAV['entities'], NAV['relationships']
+NAV = Nav(SOURCE, 'frontiernav.json'); near = NAV.near
 def load(n): return json.load(open(os.path.join(DEST, n + '.json'), encoding='utf-8'))
 def save(n, d):
     s = json.dumps(d, ensure_ascii=False, separators=(',', ':')); assert not re.search('[–—]', s), n
     open(os.path.join(DEST, n + '.json'), 'w', encoding='utf-8', newline='\n').write(s)
-def near(x, k):
-    """The entities on the other side of [x]'s relationships of one kind."""
-    out = []
-    for i in x['data'].get(k) or {}:
-        r = EDGES.get(i)
-        if r: out.append(NODES[r['end'] if r['start'] == x['id'] else r['start']])
-    return out
-
 LISTS = {n: load(n) for n in ('locations', 'secret_areas', 'uniques', 'salvage', 'quests_side', 'quests_blade', 'quests_dlc', 'heart_to_hearts',
     'collection_points', 'collectibles', 'treasures', 'pouch_items', 'accessories', 'aux_cores', 'core_chips', 'misc_items', 'field_skills')}
 BY_ID = {(n, x['id']): x for n, l in LISTS.items() for x in l}
@@ -55,14 +41,6 @@ SALVAGE = {r['name']: 'sal_' + r['ID'] for r in T('common_gmk/FLD_SalvagePointLi
 def when(cid):
     """When a condition list lets something appear, as far as the chapter goes."""
     n = scen(cid); return [f'From {CH[n]}' if n <= 10 else CH[n]] if n > 1 else []
-def opens(r):
-    out = []
-    for k in ('FSID', 'FSID2'):
-        s = I('FLD_FieldSkillSetting').get((r.get(k + '@') or '#').split('#')[1])
-        need = [f"{clean(s[f'FieldSkillID{j}'])} {s[f'FieldSkillLevel{j}']}" for j in (1, 2) if ok(clean(s.get(f'FieldSkillID{j}', '')))] if s else []
-        if s and any(int(s[f'FieldSkillLevel{j}'] or 0) > 20 for j in (1, 2)): continue     # one chest asks for a level nobody has
-        if need: out.append(f"{clean(s['Name']) if ok(clean(s['Name'])) else 'Field skill'}: needs {', '.join(need)}")
-    return out
 def chest(x):
     m, r = BOXES[x['data']['game_name']]; lines = opens(r)
     quests = [q['data']['name'].replace(' (Quest)', '') for q in near(x, 'TreasurePoint-QUEST')]
@@ -106,24 +84,7 @@ MAKE = {'CollectionPoint': collect, 'Location': place, 'TreasurePoint': chest, '
     'HeartToHeart': heart, 'ClimbingPoint': lambda x: dict(k='climb')}
 ORDER = ['travel', 'place', 'secret', 'treasure', 'unique', 'salvage', 'quest', 'heart', 'climb', 'agronomy', 'botany', 'entomology', 'forestry', 'ichthyology', 'mineralogy']
 
-SIZE = 1000     # the site's square world, flattened from the longitude and latitude it stores
-def flat(f):
-    lon, lat = f['data']['geometry']['coordinates']; y = math.degrees(math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)))
-    return (lon + 180) / 360 * SIZE, (180 - y) / 360 * SIZE
-
-PICTURES = os.environ.get('MAPS', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'maps'))
 CROSSED = {'spirit-crucible-upper-level': 'spirit-crucible-bone-road', 'spirit-crucible-bone-road': 'spirit-crucible-upper-level'}     # the site has these two the wrong way round
-PIXELS = 8_000_000      # about 32 MB once a phone has unpacked it
-def picture(site_id, code):
-    """Saves a map's picture without its empty margins, and says which part of the square world is left."""
-    source, target = os.path.join(PICTURES, CROSSED.get(site_id, site_id) + '_full.png'), os.path.join(ART, code + '.webp')
-    im = Image.open(source).convert('RGBA'); side = im.width; assert im.height == side, site_id
-    box = im.getchannel('A').getbbox(); area = [round(v / side * SIZE, 2) for v in box]
-    if os.path.exists(target) and os.path.getmtime(target) > os.path.getmtime(source): return area
-    im = im.crop(box); shrink = min(1, math.sqrt(PIXELS / (im.width * im.height)))
-    if shrink < 1: im = im.resize((round(im.width * shrink), round(im.height * shrink)), Image.LANCZOS)
-    im.save(target, quality=88); return area
-
 def label(m, area, region):
     """The site's names say which "Upper Level" is meant in brackets. The region is left to the heading."""
     name, _, inner = m['data']['name'].rstrip(')').partition(' (')
@@ -131,21 +92,16 @@ def label(m, area, region):
     name = name.replace(' - ', ' ').replace('Goetius', 'Goetuis')
     return name if not outer or outer in region or name == outer or outer == 'Goldmouth' else f'{outer}, {name}'
 maps, used, seen_on, skipped = [], {}, collections.defaultdict(collections.OrderedDict), collections.Counter()
-for m in sorted((x for x in NODES.values() if x['type'] == 'Map'), key=lambda x: x['data']['menu_order']):
+for m in NAV.maps():
     code = m['data']['game_name']; region = ZONE[re.match(r'ma\d\da', code).group()]
     area = near(m, 'Map-AREA')[0]['data']['name']; points = []
     for f in near(m, 'MapFeature-MAP-Map'):
         target = near(f, 'MapFeature-MAP_TARGET')
         if not target: continue
-        x, y = flat(f)
         p = MAKE[target[0]['type']](target[0]) if target[0]['type'] in MAKE else None
         if p is None: skipped[target[0]['type']] += 1; continue
-        points.append({'k': p['k'], 'x': round(x, 1), 'y': round(y, 1), **{a: p[a] for a in ('t', 'e', 's') if p.get(a)}})
-    # A ladder or vine is stored at its top and at its bottom, one on the other from above.
-    climbs = []
-    for p in [p for p in points if p['k'] == 'climb']:
-        if any(math.hypot(p['x'] - q['x'], p['y'] - q['y']) < 1.5 for q in climbs): points.remove(p)
-        else: climbs.append(p)
+        points.append(point(f, p))
+    thin_climbs(points)
     if not points: skipped['empty map'] += 1; continue
     points.sort(key=lambda p: (ORDER.index(p['k']), p.get('t', ''), p['y']))
     name = label(m, area, region)
@@ -166,8 +122,7 @@ for m in sorted((x for x in NODES.values() if x['type'] == 'Map'), key=lambda x:
             if q and norm(q.group(1)) in BY_TITLE: used[q.group(1)] = BY_TITLE[norm(q.group(1))]; here.add(used[q.group(1)])
         for e in here: seen_on[e].setdefault(code, [name, region, 0])[2] += 1
     maps.append({'id': code, 'name': name, 'region': region, 'url': SITE + m['id'], 'art': (m['id'], code), 'points': points})
-with ThreadPoolExecutor(4) as pool:
-    for m, area in zip(maps, pool.map(lambda m: picture(*m['art']), maps)): m['art'] = area
+for m, area in zip(maps, pictures([(CROSSED.get(m['art'][0], m['art'][0]), os.path.join(ART, m['art'][1] + '.webp')) for m in maps])): m['art'] = area
 save('maps', {'links': [dict(n=n, c=c, i=i) for n, (c, i) in sorted(used.items())], 'maps': maps})
 
 SHORT = {'Argentum Trade Guild': 'Argentum', 'Gormott Province': 'Gormott', 'Kingdom of Uraya': 'Uraya', 'Empire of Mor Ardain': 'Mor Ardain', 'Kingdom of Tantal': 'Tantal',

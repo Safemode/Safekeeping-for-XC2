@@ -31,8 +31,14 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
 
+**Torna**
+
+Torna ~ The Golden Country has a section of its own, with its story, all 58 quests, everyone in the
+Community, characters, affinity and Driver skill charts, Arts, crafting recipes, nine maps, and lists for its
+places, items and enemies.
+
 **Items and tools**
-- Shops, Salvage Treasure, Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles,
+- Shops, Salvage Treasure, Accessories, Aux Cores with what refines them, Core Chips, Pouch Items, Collectibles,
   Crystals & Boosters and Expansion Pass Gifts
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish
 - Combat & System Guide, Field Skills, Bestiary and Poppi Parts

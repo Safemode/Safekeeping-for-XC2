@@ -4,6 +4,7 @@ Runs last, on the finished files. A link is stored on the entry (or the chart no
 the text has it, the list it is in and its id. The app underlines that name wherever the entry shows it.
 """
 import collections, json, os, re, sys
+from linker import Names, texts, unique
 DEST = sys.argv[1]
 def load(n): return json.load(open(os.path.join(DEST, n + '.json'), encoding='utf-8'))
 def save(n, d):
@@ -11,7 +12,7 @@ def save(n, d):
     open(os.path.join(DEST, n + '.json'), 'w', encoding='utf-8', newline='\n').write(s)
 
 QUESTS = ['quests_side', 'quests_blade', 'quests_dlc']
-# What each kind of name may point at. The first list that has the name wins.
+# What each kind of name may point at.
 KINDS = {
     'item': ['collectibles', 'treasures', 'pouch_items', 'accessories', 'core_chips', 'misc_items'],
     'enemy': ['uniques', 'bestiary'],
@@ -27,28 +28,8 @@ KINDS = {
 LISTS = {n: load(n) for n in dict.fromkeys(n for ns in KINDS.values() for n in ns)}
 # Blades the story hands over need no looking up, and are named in half the quests.
 STORY = {b['title'] for b in LISTS['rare_blades'] if b['location'].startswith('Story')}
-INDEX = {}
-for kind, lists in KINDS.items():
-    INDEX[kind] = {}
-    for n in lists:
-        for x in LISTS[n]:
-            if kind == 'blade' and x['title'] in STORY: continue
-            INDEX[kind].setdefault(x['title'].lower(), (n, x['id']))
-FIND = {k: re.compile(r'(?<!\w)(' + '|'.join(map(re.escape, sorted(v, key=len, reverse=True))) + r')(?!\w)', re.I) for k, v in INDEX.items()}
-
-def scan(text, *kinds, sentence=True):
-    """Every known name in [text], leaving out one that is only part of a longer name ("Tirkin Turf").
-    The word before it may still have a capital when it starts a [sentence]."""
-    out = []
-    for kind in kinds:
-        for m in FIND[kind].finditer(text):
-            if not m.group(1)[0].isupper() and not m.group(1)[0].isdigit(): continue
-            before = re.search(r"(\S+) $", text[:m.start()]); after = text[m.end():]
-            starts = sentence and before and re.search(r'(^|[.;:] )$', text[:before.start()])
-            if before and before.group(1)[0].isupper() and not starts and before.group(1)[-1] not in ',;:.': continue
-            if re.match(r" [A-Z]", after) and not re.match(r' (Blade Quest|Aux|Lv)', after): continue
-            out.append((m.group(1), *INDEX[kind][m.group(1).lower()]))
-    return out
+NAMES = Names(KINDS, LISTS, skip=lambda kind, title: kind == 'blade' and title in STORY)
+INDEX, scan, quoted, parts = NAMES.index, NAMES.scan, NAMES.quoted, NAMES.parts
 # Things only a shop or an informant has, which are looked up in the shop that stocks them. Deeds have a list of their own.
 STOCK = collections.defaultdict(list)
 for x in load('shops'):
@@ -65,15 +46,6 @@ def bought(text):
     if any(name.lower() in INDEX[k] for k in ('item', 'part')): return []
     shops = STOCK.get(name.lower(), [])
     return [(name, 'shops', x['id']) for x in sorted(shops, key=lambda x: area not in x['section'])[:1]]
-def quoted(text, kind='quest'):
-    return [(q, *INDEX[kind][q.lower()]) for q in re.findall(r'"([^"]+)"', text) if q.lower() in INDEX[kind]]
-def parts(text, kind):
-    """A comma separated list of whole names, some with a count in front."""
-    out = []
-    for p in text.split(', '):
-        name = re.sub(r'^\d+x ', '', p.strip())
-        if name.lower() in INDEX[kind]: out.append((name, *INDEX[kind][name.lower()]))
-    return out
 def step(text, items=True):
     """One objective: what to collect, what to beat and which quest or mission to finish."""
     out = quoted(text, 'mission' if 'Merc Mission' in text else 'talk' if 'heart-to-heart' in text else 'battle' if 'Challenge Battle' in text else 'quest')
@@ -126,6 +98,7 @@ RULES = {
     'collection_points': lambda x: [l for s in x['steps'] for l in parts(s.rsplit(': ', 1)[0], 'item')] + [l for v in facts(x, 'Field skill') for l in parts(v, 'skill')],
     'collectibles': lambda x: spots(x) + [l for v in facts(x, 'Dropped by') for l in parts(v, 'enemy')] + [l for v in facts(x, 'Merc Mission') for l in parts(v, 'mission')],
     'hidden': lambda x: scan(x.get('detail', ''), 'skill'), 'secret_areas': lambda x: scan(x.get('detail', ''), 'skill'),
+    'aux_cores': lambda x: [l for v in facts(x, 'To refine') for p in v.split('; ') for l in parts(re.sub(r'^[IV]+: ', '', p), 'item')],
     'shops': shop, 'pouch_items': recipe, 'accessories': recipe, 'misc_items': recipe,
     'favorite_items': lambda x: scan(x.get('detail', ''), 'item'),
     'rare_blades': lambda x: [l for v in facts(x, 'Favorite items') for l in scan(v, 'item')] + [l for v in facts(x, 'Quests') for l in scan(v, 'quest')]
@@ -134,20 +107,11 @@ RULES = {
     'combat_guide': lambda x: quoted(x.get('detail', '')) + [l for k, v in x.get('facts', []) for l in quoted(v) + (scan(v, 'item', 'core') if k == 'Resisted with' else [])],
 }
 
-def unique(links, own, texts):
-    """One link per name, without the names that only ever stand inside a longer one, as the app would never show them."""
-    seen = collections.OrderedDict()
-    for name, n, i in links:
-        if i != own: seen.setdefault(name, dict(n=name, c=n, i=i))
-    if not seen: return []
-    names = re.compile(r'(?<!\w)(' + '|'.join(map(re.escape, sorted(seen, key=len, reverse=True))) + r')(?!\w)')
-    shown = {m for t in texts for m in names.findall(t)}
-    return [l for name, l in seen.items() if name in shown]
 total = collections.Counter()
 for n, rule in RULES.items():
     d = load(n)
     for x in d:
-        links = unique(rule(x), x['id'], [x.get('location', ''), x.get('detail', '')] + [f[1] for f in x.get('facts', [])] + x.get('steps', []))
+        links = unique(rule(x), x['id'], texts(x))
         if links: x['links'] = links; total[n] += len(links)
     save(n, d)
 charts = load('charts')

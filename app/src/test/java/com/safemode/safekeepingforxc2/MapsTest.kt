@@ -2,8 +2,10 @@ package com.safemode.safekeepingforxc2
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
@@ -24,10 +26,19 @@ class MapsTest {
     private val reference = bundledReference()
     private val data = runBlocking { reference.maps() }
     private val points = data.maps.flatMap { it.points }
+    private val torna = runBlocking { reference.maps(Campaign.TORNA) }
+    private val tornaPoints = torna.maps.flatMap { it.points }
 
     @Test
     fun `maps are well formed`() {
         assertEquals(76, data.maps.size)
+        assertEquals(9, torna.maps.size)
+        wellFormed(data)
+        wellFormed(torna)
+    }
+
+    private fun wellFormed(data: MapData) {
+        val points = data.maps.flatMap { it.points }
         assertEquals(data.maps.size, data.maps.map { it.id }.toSet().size)
         assertEquals("two maps read the same", data.maps.size, data.maps.map { it.region to it.name }.toSet().size)
         data.maps.forEach { map ->
@@ -44,7 +55,7 @@ class MapsTest {
     @Test
     fun `every map has its picture and no picture is left over`() {
         val files = File("src/main/assets/maps").listFiles().orEmpty().map { it.name }.toSet()
-        assertEquals(data.maps.map { "${it.id}.webp" }.toSet(), files)
+        assertEquals((data.maps + torna.maps).map { "${it.id}.webp" }.toSet(), files)
     }
 
     @Test
@@ -59,24 +70,43 @@ class MapsTest {
     }
 
     @Test
+    fun `Torna's maps hold what its lists count`() = runBlocking {
+        val counts = tornaPoints.groupingBy { it.kind }.eachCount()
+        assertTrue(tornaPoints.all { it.dlc && it.categoryId?.startsWith("torna_") != false })
+        assertTrue(torna.links.all { Campaign.of(it.categoryId) == Campaign.TORNA })
+        assertEquals(reference.items("torna_uniques").size, counts[MapKind.UNIQUE])
+        val stones = listOf(MapKind.SLATE, MapKind.BARNEY, MapKind.CORE)
+        assertEquals(reference.items("torna_secrets").size, stones.sumOf { counts[it] ?: 0 })
+        assertEquals("the barrels \"A Rare Sense of Justice\" asks for", 85, counts[MapKind.BARREL])
+        val listed = setOf("torna_uniques", "torna_secrets", "torna_collection_points", "torna_locations")
+        val unplaced = listed.flatMap { reference.items(it) }.filter { it.maps.isEmpty() }
+        // The game marks no place for the camps that are part of another landmark.
+        assertEquals(6, unplaced.size)
+        assertTrue(unplaced.all { "Camp" in it.title })
+    }
+
+    @Test
     fun `every point and name leads to an entry`() = runBlocking {
         val ids = Categories.all.associate { category -> category.id to reference.items(category.id).map { it.id }.toSet() }
-        val broken = (points.mapNotNull { it.entry } + data.links).filter { it.itemId !in ids[it.categoryId].orEmpty() }
+        val broken = (points.mapNotNull { it.entry } + data.links + tornaPoints.mapNotNull { it.entry } + torna.links).filter { it.itemId !in ids[it.categoryId].orEmpty() }
         assertEquals(emptyList<EntryLink>(), broken)
-        val shown = points.flatMap { it.lines }.distinct().flatMap { it.linkSpans(data.links) }.map { it.link }.toSet()
-        assertEquals(emptySet<EntryLink>(), data.links.toSet() - shown)
+        listOf(data, torna).forEach { data ->
+            val lines = data.maps.flatMap { it.points }.flatMap { it.lines }.distinct()
+            val shown = lines.flatMap { it.linkSpans(data.links) }.map { it.link }.toSet()
+            assertEquals(emptySet<EntryLink>(), data.links.toSet() - shown)
+        }
     }
 
     /** An entry's map buttons say how many points they will pick out. */
     @Test
     fun `entries and maps agree`() = runBlocking {
-        val maps = data.maps.associateBy { it.id }
+        val maps = (data.maps + torna.maps).associateBy { it.id }
         var spots = 0
         Categories.all.forEach { category ->
             reference.items(category.id).forEach { item ->
                 item.maps.forEach { spot ->
                     val map = maps.getValue(spot.mapId)
-                    assertEquals("${item.title} on ${map.id}", spot.points, data.pointsAbout(map, category.id, item.id).size)
+                    assertEquals("${item.title} on ${map.id}", spot.points, (if (map in torna.maps) torna else data).pointsAbout(map, category.id, item.id).size)
                     spots++
                 }
             }

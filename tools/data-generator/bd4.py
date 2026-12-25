@@ -72,13 +72,7 @@ def src(nm,lim=6,kinds=('Shop','Quest','Merc Mission','Chest','Salvage','Drop','
     for k in kinds:
         if k in d: l=d[k]; o.append((k if k!='Drop' else 'Dropped by',', '.join(l[:lim])+(f' and {len(l)-lim} more' if len(l)>lim else '') if k!='Challenge Battle' else 'Possible reward'))
     return o
-RO={'Common':0,'Rare':1,'Legendary':2}
 # ----- accessories
-def fam(e): 
-    e=e or ''; 
-    for k,rx in (('HP and stats',r'^\+\d+%? (max HP|Strength|Ether|Dexterity|Agility|Luck|critical rate|physical defense|ether defense|block rate|physical and ether)$'),('Healing',r'[Hh]eal|HP Potion|revive|Restor'),('Chain Attacks and Party Gauge',r'Chain Attack|Party Gauge'),('Driver Combos',r'Break|Topple|toppled|Launch|launched|Smash|Blowdown|Knockback'),('Resistances and defense',r'resist|damage taken|deflect|Blocking|barrier|terrain|-\d+% damage'),('Aggro',r'aggro|Aggro'),('Damage',r'damage|attack|Specials|critical|hit|Arts'),):
-        if re.search(rx,e): return k
-    return 'Other'
 g={}
 for r in T('ITM_PcEquip'):
     nm=clean(r['Name'])
@@ -93,16 +87,25 @@ for nm,rs in g.items():
     if not vals: warn('acc no effect',nm,rs[0].get('Enhance1')); continue
     tag='/'.join(dict.fromkeys(r['Rarity'] for r in rs)) if len(rs)<3 else ''
     acc.append(item('acc_'+rs[0]['ID'],nm,detail=merge(vals),section=fam(vals[0]),tag=tag,facts=[(r['Rarity'],eref(r,'Enhance1')) for r in rs if len(rs)>1]+so))
-acc.sort(key=lambda a:(['HP and stats','Damage','Driver Combos','Chain Attacks and Party Gauge','Healing','Resistances and defense','Aggro','Other'].index(a['section']),a['title'])); write('accessories',acc); print('skipped without main-game source',torna, collections.Counter(a['section'] for a in acc))
+acc.sort(key=lambda a:(FAMS.index(a['section']),a['title'])); write('accessories',acc); print('skipped without main-game source',torna, collections.Counter(a['section'] for a in acc))
 # ----- aux cores (group tiers)
-RN={'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6}
 g={}
 for r in T('ITM_OrbEquip'):
     nm=clean(r['Name']); m=re.match(r'(.*?)\s+(I{1,3}|IV|V|VI)$',nm)
     if ok(nm): g.setdefault(m.group(1) if m else nm,[]).append((RN[m.group(2)] if m else 0,r))
-rec={}
-for r in T('ITM_Orb'):
-    q=get(r,'Recipe')
+RECIPE={clean(r['EquipItemID']):get(r,'Recipe') for r in reversed(T('ITM_Orb'))}
+KIND={'Flower':'flowers','Vegetable':'vegetables','Fish':'fish','Tree':'wood','Insect':'insects','Mechanical':'mechanical items','Ore':'ore'}
+def refining(nm):
+    """What turning the core you find into one you can use takes."""
+    r=RECIPE.get(nm)
+    if not r: return ''
+    if r['RecipeType']=='Specific': return ', '.join(n(r[f'ItemNumber{j}'],clean(r[f'ItemID{j}'])) for j in range(1,9) if ok(clean(r.get(f'ItemID{j}',''))))
+    return f"any {r['AssortNumber']} {r['Rarity'].lower()} "+(KIND[r['RscCat']] if r['RecipeType']=='Category' else 'collectibles')
+def refined(names):
+    v=[refining(x) for x in names]
+    if not any(v): return ''
+    m=merge(v); same=len({re.sub(r'\d+','#',x) for x in v})==1 and v[0].startswith('any')
+    return (m if same else '; '.join(f"{x.split()[-1]}: {y}" for x,y in zip(names,v) if y)) if len(v)>1 else v[0]
 aux=[]
 for nm,rs in g.items():
     rs.sort(key=lambda x:x[0]); v=[eref(r,'Enhance') for _,r in rs]
@@ -111,8 +114,8 @@ for nm,rs in g.items():
     for t,r in rs:
         s_=src(clean(r['Name']),3); 
         f.append((clean(r['Name']),(eref(r,'Enhance') or '')+(''.join(f'. {a}: {b}' for a,b in s_[:2]))))
-    aux.append(item('aux_'+rs[0][1]['ID'],nm,detail=merge(v),section=fam(v[0]),facts=f if len(rs)>1 else src(clean(rs[0][1]['Name']))))
-aux.sort(key=lambda a:(['HP and stats','Damage','Driver Combos','Chain Attacks and Party Gauge','Healing','Resistances and defense','Aggro','Other'].index(a['section']),a['title'])); write('aux_cores',aux)
+    aux.append(item('aux_'+rs[0][1]['ID'],nm,detail=merge(v),section=fam(v[0]),facts=(f if len(rs)>1 else src(clean(rs[0][1]['Name'])))+[('To refine',refined([clean(r['Name']) for _,r in rs]))]))
+aux.sort(key=lambda a:(FAMS.index(a['section']),a['title'])); write('aux_cores',aux)
 # ----- chips
 ch=[]; WT={r['Name']:r for r in T('ITM_PcWpnType')}
 for r in T('ITM_PcWpnChip'):
@@ -130,18 +133,6 @@ for r in T('ITM_PcWpnChip'):
     ch.append(item('chip_'+r['ID'],nm,section=f"Rank {int(r['Rank']):02d}".replace('Rank 0','Rank '),steps=st,facts=src(nm,5),rank=int(r['Rank'])))
 ch.sort(key=lambda c:c['rank']); write('core_chips',ch)
 # ----- pouch items
-PB=['{}% of max HP as a damage barrier','+{}% HP recovery','-{}% physical damage taken','-{}% ether damage taken','Arts recharge by {} per second','+{}% Party Gauge gain','+{} base Affinity','+{}% Affinity gain','-{}% Affinity loss','Specials recharge by {} per second','+{}% Blade Arts effect','+{}% Special damage']
-KEYS=[('dmg barrier',0),('HP recovery',1),('physical dmg',2),('ether dmg',3),('Recharges Arts',4),('Party Gauge',5),('base Affinity',6),('Affinity gain',7),('Affinity loss',8),('Specials recharge',9),('Blade Arts',10),('dmg dealt by Specials',11)]
-def pouch(r):
-    s=get(r,'Type'); o=[]
-    if not s: return o
-    for i in(1,2,3):
-        t=clean(s.get(f'PBuff{i}','')); 
-        if not ok(t): continue
-        for k,ix in KEYS:
-            if k in t: o.append(PB[ix].format(s[f'PBuffParam{i}'])); break
-        else: warn('pouch buff',t)
-    return o
 LOV={}
 for b in json.load(open('out/blades.json',encoding='utf-8')):
     for x in b.get('favItems',[]): LOV.setdefault(re.sub(r' \(.*','',x),[]).append(b['name'])
@@ -192,7 +183,7 @@ for r in T('ITM_SalvageList'):
 write('misc_items',mi)
 # ----- bestiary
 FAMN={}
-be=[]; OPP={'Fire':'Water','Water':'Fire','Wind':'Ice','Ice':'Wind','Electric':'Earth','Earth':'Electric','Light':'Dark','Dark':'Light'}
+be=[]
 for nm,b in bestiary.items():
     lv=sorted(set(b['lv'])); at=[a for a in b['atr'] if a in OPP]
     be.append(item('en_'+b['book'],nm,section=b['z'][0],location=', '.join(sh(z) for z in b['z'][1:]) and 'Also in '+', '.join(sh(z) for z in b['z'][1:]),tag='Unique' if b['named'] else 'Boss' if b['boss'] else '',detail=f'Lv. {lv[0]}' if len(lv)==1 else f'Lv. {lv[0]}-{lv[-1]}',facts=[('Element',', '.join(at)),('Weak to',', '.join(OPP[a] for a in at)),('Physical resistance',f"{b['phys']}%" if b['phys'] else ''),('Ether resistance',f"{b['eth']}%" if b['eth'] else ''),('Drops',', '.join(b['dr'][:16]))],level=lv[0]))
