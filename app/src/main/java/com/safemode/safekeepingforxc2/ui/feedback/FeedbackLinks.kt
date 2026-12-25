@@ -5,11 +5,8 @@ import java.net.URLEncoder
 /** The address on the Play Store listing. Feedback email goes here. */
 const val FEEDBACK_EMAIL = "safemode.apps.gp@gmail.com"
 
-/**
- * The app's public repository, or null while it has none, which hides every link to GitHub. Set it
- * once the repository exists; the issue forms it links to live in `.github/ISSUE_TEMPLATE`.
- */
-val GITHUB_REPO_URL: String? = null
+/** The app's repository. The issue forms it links to live in `.github/ISSUE_TEMPLATE`. */
+const val GITHUB_REPO_URL = "https://github.com/Safemode/Safekeeping-for-XC2"
 
 /** The Play Store app, which reports itself as the installer of anything installed from Play. */
 const val PLAY_STORE_PACKAGE = "com.android.vending"

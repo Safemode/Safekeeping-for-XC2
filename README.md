@@ -63,3 +63,7 @@ built.
 
 Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made guide, not affiliated
 with or endorsed by Nintendo or Monolith Soft.
+
+## License
+
+[GPL-3.0](LICENSE)

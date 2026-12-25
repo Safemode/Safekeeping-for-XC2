@@ -66,26 +66,24 @@ fun FeedbackDialog(onDismiss: () -> Unit) {
                         onDismiss()
                     }
                 )
-                GITHUB_REPO_URL?.let { repo ->
-                    FeedbackOption(
-                        icon = Icons.Filled.BugReport,
-                        label = "Report a bug",
-                        detail = "On GitHub, needs an account",
-                        onClick = {
-                            openLink(context, info.githubIssueUrl(repo, IssueKind.Bug))
-                            onDismiss()
-                        }
-                    )
-                    FeedbackOption(
-                        icon = Icons.Filled.Lightbulb,
-                        label = "Suggest an idea",
-                        detail = "On GitHub, needs an account",
-                        onClick = {
-                            openLink(context, info.githubIssueUrl(repo, IssueKind.Idea))
-                            onDismiss()
-                        }
-                    )
-                }
+                FeedbackOption(
+                    icon = Icons.Filled.BugReport,
+                    label = "Report a bug",
+                    detail = "On GitHub, needs an account",
+                    onClick = {
+                        openLink(context, info.githubIssueUrl(GITHUB_REPO_URL, IssueKind.Bug))
+                        onDismiss()
+                    }
+                )
+                FeedbackOption(
+                    icon = Icons.Filled.Lightbulb,
+                    label = "Suggest an idea",
+                    detail = "On GitHub, needs an account",
+                    onClick = {
+                        openLink(context, info.githubIssueUrl(GITHUB_REPO_URL, IssueKind.Idea))
+                        onDismiss()
+                    }
+                )
                 if (info.installedFromPlay) {
                     FeedbackOption(
                         icon = Icons.Filled.RateReview,

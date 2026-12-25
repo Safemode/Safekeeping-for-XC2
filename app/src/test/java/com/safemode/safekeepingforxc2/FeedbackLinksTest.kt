@@ -1,6 +1,7 @@
 package com.safemode.safekeepingforxc2
 
 import com.safemode.safekeepingforxc2.ui.feedback.FeedbackInfo
+import com.safemode.safekeepingforxc2.ui.feedback.GITHUB_REPO_URL
 import com.safemode.safekeepingforxc2.ui.feedback.IssueKind
 import com.safemode.safekeepingforxc2.ui.feedback.device
 import com.safemode.safekeepingforxc2.ui.feedback.githubIssueUrl
@@ -9,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class FeedbackLinksTest {
 
@@ -27,5 +29,15 @@ class FeedbackLinksTest {
         assertTrue(url, url.startsWith("https://example.test/repo/issues/new?template=bug_report.yml"))
         assertTrue(url, "device=Google%20Pixel%208" in url)
         assertEquals("Google Pixel 8", info.device)
+    }
+
+    @Test
+    fun `every issue link opens a form that has the fields it fills in`() {
+        IssueKind.entries.forEach { kind ->
+            val form = File("../.github/ISSUE_TEMPLATE/${kind.template}").readText()
+            val filled = info.githubIssueUrl(GITHUB_REPO_URL, kind).substringAfter('?').split('&')
+                .map { it.substringBefore('=') } - "template"
+            filled.forEach { id -> assertTrue("$id in ${kind.template}", "    id: $id\n" in form.replace("\r", "")) }
+        }
     }
 }

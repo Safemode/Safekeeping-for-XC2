@@ -367,13 +367,11 @@ private fun AboutSection() {
     InfoRow(label = "Version", value = version)
     InfoRow(label = "Developer", value = "Safemode")
 
-    GITHUB_REPO_URL?.let { repo ->
-        LinkRow(
-            label = "Source code",
-            value = repo.removePrefix("https://"),
-            onClick = { uriHandler.openUri(repo) }
-        )
-    }
+    LinkRow(
+        label = "Source code",
+        value = GITHUB_REPO_URL.removePrefix("https://"),
+        onClick = { uriHandler.openUri(GITHUB_REPO_URL) }
+    )
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
     LinkRow(
         label = "Send feedback",
