@@ -21,7 +21,7 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Rare Blades with how to get them, their odds, stats, skills and favorite items
 - Affinity Charts - all 55 charts, laid out like the game's. Tap a node to see what it does and how to unlock
   it, tick it off, or count toward its goal.
-- Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Field Skills and Poppi Parts
+- Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Outfits, Field Skills and Poppi Parts
 
 **Exploration**
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
@@ -31,7 +31,7 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles, Shops, Shop Deeds and
   Expansion Pass Gifts
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish
-- Bestiary and a Combat & System Guide
+- Bestiary, an Events Theater scene list and a Combat & System Guide
 
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
 Favorites. Backup and Restore in Settings saves all progress to one file.
@@ -60,7 +60,7 @@ built.
 - Chapters and cross-checks:
   [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs)
   and [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc)
-- New Game Plus, Chain Attack and Full Burst details: [Xeno Series Wiki](https://www.xenoserieswiki.org/)
+- New Game Plus, Chain Attack, Switch 2 and Land of Challenge details, and when some quests open: [Xeno Series Wiki](https://www.xenoserieswiki.org/)
 
 Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made guide, not affiliated
 with or endorsed by Nintendo or Monolith Soft.

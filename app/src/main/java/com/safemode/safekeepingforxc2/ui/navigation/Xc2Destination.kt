@@ -7,7 +7,6 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CardGiftcard
-import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Diversity3
@@ -38,8 +37,10 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.SportsMartialArts
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Terrain
 import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.Toys
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -143,7 +144,8 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.AffinityCharts,
             Xc2Destination.DriverCharts,
             Xc2Destination.Checklist(Categories.driverArts, Icons.Filled.SportsMartialArts),
-            Xc2Destination.Checklist(Categories.favoriteItems, Icons.Filled.Favorite)
+            Xc2Destination.Checklist(Categories.favoriteItems, Icons.Filled.Favorite),
+            Xc2Destination.Checklist(Categories.outfits, Icons.Filled.Style)
         )
     ),
     DrawerEntry.Group(
@@ -184,7 +186,8 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.combatGuide, Icons.Filled.TipsAndUpdates),
             Xc2Destination.Checklist(Categories.fieldSkills, Icons.Filled.Extension),
             Xc2Destination.Checklist(Categories.bestiary, Icons.Filled.Pets),
-            Xc2Destination.Checklist(Categories.poppiParts, Icons.Filled.PrecisionManufacturing)
+            Xc2Destination.Checklist(Categories.poppiParts, Icons.Filled.PrecisionManufacturing),
+            Xc2Destination.Checklist(Categories.eventTheater, Icons.Filled.Theaters)
         )
     )
 )

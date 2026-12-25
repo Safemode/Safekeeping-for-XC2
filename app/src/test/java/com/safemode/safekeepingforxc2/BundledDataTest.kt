@@ -31,9 +31,16 @@ class BundledDataTest {
             "uniques" to 85, "heart_to_hearts" to 73, "deeds" to 52, "secret_areas" to 17,
             "treasures" to 62, "salvage" to 41, "rare_blades" to 55, "quests_side" to 98,
             "quests_blade" to 33, "quests_dlc" to 24, "challenge_battles" to 27,
-            "dlc_gifts" to 26
+            "dlc_gifts" to 26, "outfits" to 37, "event_theater" to 372
         )
         assertEquals(expected, expected.mapValues { reference.items(it.key).size })
+    }
+
+    @Test
+    fun `every quest has a chapter`() = runBlocking {
+        val undated = listOf("quests_side", "quests_blade", "quests_dlc")
+            .flatMap { reference.items(it) }.filter { it.chapter == null }
+        assertEquals(emptyList<String>(), undated.map { it.title })
     }
 
     @Test

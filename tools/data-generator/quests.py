@@ -1,6 +1,8 @@
 from lib import *
 MAPS=['02a','03a','05a','07a','08a','10a','11a','13a','15a','16a','17a','18a','20a','21a']
 ZONE={'ma02a':'Argentum Trade Guild','ma03a':'C.S.E.V. Maelstrom','ma04a':'Ancient Ship','ma05a':'Gormott Province','ma07a':'Kingdom of Uraya','ma08a':'Empire of Mor Ardain','ma10a':'Temperantia','ma11a':'Indoline Praetorium','ma13a':'Kingdom of Tantal','ma15a':'Leftherian Archipelago','ma16a':'Spirit Crucible Elpys','ma17a':'Cliffs of Morytha','ma18a':'Land of Morytha','ma20a':'World Tree','ma21a':'First Low Orbit Station'}
+# Two key items newer than the tables, which only have their ids.
+INVITES={'25542':'Nopon Invitation','25543':'Nopon Invitation, Pt. 2'}
 jp=re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
 def clean(s): 
     s=(s or '').replace('\n',' ').replace('[ML:HomuriName ]','Mythra').replace('’',"'"); s=re.sub(r'\[[^\]]*\]','',s); return re.sub(r'\s+',' ',s).strip()

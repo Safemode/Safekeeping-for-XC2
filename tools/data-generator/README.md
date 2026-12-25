@@ -22,6 +22,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd3.py` | Unique monsters, secret areas, shops, deeds, items |
 | `bd4.py`, `bd5.py` | Salvage, bestiary, Challenge Battles, Blade Combos, locations |
 | `bd_sw2.py` | Nintendo Switch 2 Edition content, which the tables don't have |
+| `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
 | `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
 
