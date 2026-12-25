@@ -10,6 +10,8 @@ Sources:
 - Game tables from https://xenobladedata.github.io/ (names, numbers, conditions, rewards)
 - [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs) and
   [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc) (chapters, cross-checks)
+- [Xeno Series Wiki](https://www.xenoserieswiki.org/) for what the tables leave out, such as the Traveling Bards. These
+  facts are written into the scripts and `hand/`, not downloaded.
 
 Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All three are git-ignored.
 
@@ -18,9 +20,9 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `fetch.py`, `lib.py`, `core.py` | Table download, lookups and shared helpers |
 | `quests.py`, `charts.py`, `effects.py` | Wording for objectives, chart nodes and skill effects |
 | `bd1.py` | Story, quests, heart-to-hearts, Merc Missions |
-| `bd2.py` | Blades, affinity charts, Driver Arts and skill charts |
-| `bd3.py` | Unique monsters, secret areas, shops, deeds, items |
-| `bd4.py`, `bd5.py` | Salvage, bestiary, Challenge Battles, Blade Combos, locations |
+| `bd2.py` | Blades, affinity charts and Driver skill charts |
+| `bd3.py` | Salvage, unique monsters, locations, secret areas, hidden collectibles, shops, deeds |
+| `bd4.py`, `bd5.py` | Items, Driver Arts, bestiary, Challenge Battles, Blade Combos, Driver favorites |
 | `bd_sw2.py` | Nintendo Switch 2 Edition content, which the tables don't have |
 | `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |

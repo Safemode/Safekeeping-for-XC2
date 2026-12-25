@@ -13,25 +13,27 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 
 **Walkthrough and quests**
 - Story Walkthrough - every chapter in order, with steps, tips and boss levels
-- Chapter Timeline - side quests, Blade quests and heart-to-hearts by the chapter they open in
-- Side, Blade and Expansion Pass quests with objectives and rewards
+- Chapter Timeline - quests, heart-to-hearts, Merc Missions and unique monsters by the chapter they open in
+- Side, Blade and Expansion Pass quests with requirements, objectives and rewards
 - Heart-to-hearts, Merc Missions and Challenge Battles
 
 **Blades and Drivers**
 - Rare Blades with how to get them, their odds, stats, skills and favorite items
 - Affinity Charts - all 55 charts, laid out like the game's. Tap a node to see what it does and how to unlock
   it, tick it off, or count toward its goal.
-- Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Outfits, Field Skills and Poppi Parts
+- Driver Skill Charts with SP costs, Driver Arts and Favorite Items
+- Outfits - every Noponstone Exchange costume, with its cost and effect
 
 **Exploration**
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
-- Salvage Treasure, Unique Monsters, Locations & Landmarks, Secret Areas and Hidden Collectibles
+- Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
 
 **Items and tools**
-- Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles, Shops, Shop Deeds and
-  Expansion Pass Gifts
+- Shops, Salvage Treasure, Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles,
+  Crystals & Boosters and Expansion Pass Gifts
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish
-- Bestiary, an Events Theater scene list and a Combat & System Guide
+- Combat & System Guide, Field Skills, Bestiary and Poppi Parts
+- Events Theater - all 372 scenes, to tick off as you unlock them
 
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
 Favorites. Backup and Restore in Settings saves all progress to one file.
@@ -42,6 +44,7 @@ Favorites. Backup and Restore in Settings saves all progress to one file.
   <img src="screenshots/story.png" alt="Story Walkthrough" width="200">
   <img src="screenshots/affinity-charts.png" alt="Affinity Charts" width="200">
   <img src="screenshots/chart.png" alt="Pyra's affinity chart" width="200">
+  <img src="screenshots/outfits.png" alt="Outfits" width="200">
   <img src="screenshots/salvage.png" alt="Salvage Guide" width="200">
   <img src="screenshots/blade-combos.png" alt="Blade Combo Finder" width="200">
   <img src="screenshots/unique-monsters.png" alt="Unique Monsters" width="200">
@@ -60,7 +63,8 @@ built.
 - Chapters and cross-checks:
   [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs)
   and [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc)
-- New Game Plus, Chain Attack, Switch 2 and Land of Challenge details, and when some quests open: [Xeno Series Wiki](https://www.xenoserieswiki.org/)
+- New Game Plus, Chain Attack, Switch 2 and Land of Challenge details, and when some quests open:
+  [Xeno Series Wiki](https://www.xenoserieswiki.org/)
 
 Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made guide, not affiliated
 with or endorsed by Nintendo or Monolith Soft.
