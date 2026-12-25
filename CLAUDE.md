@@ -6,6 +6,18 @@ structure as Safekeeping for FFX.
 ## Build
 ./gradlew assembleDebug
 
+## Versioning
+Semantic versioning, MAJOR.MINOR.PATCH, set by `appVersion` at the top of `app/build.gradle.kts`.
+Change only that line. `versionCode` is worked out from it (1.2.3 is 10203), so no part can pass 99.
+
+- MAJOR: saved progress or backup files from the last version no longer carry over, or the app is
+  reworked throughout
+- MINOR: new screens, lists, settings or game data. Set PATCH back to 0.
+- PATCH: bug fixes, corrected data or wording, and changes users won't notice
+
+Raise it once per release, not per commit. Never reuse a version that has been given out, and tag the
+released commit `v<version>`, for example `v1.2.3`.
+
 ## Release
 Release builds are shrunk and optimized by R8 but not obfuscated (`-dontobfuscate` in
 `app/proguard-rules.pro`). R8 still renumbers lines, so exact source lines in a crash log need that

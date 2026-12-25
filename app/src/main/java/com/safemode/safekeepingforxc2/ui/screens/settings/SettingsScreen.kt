@@ -357,7 +357,7 @@ private fun BackupSection(
 }
 
 /**
- * Everything here is read from BuildConfig rather than typed in, so bumping versionName in
+ * Everything here is read from BuildConfig rather than typed in, so changing appVersion in
  * app/build.gradle.kts is the only edit needed to change what the app reports.
  */
 @Composable

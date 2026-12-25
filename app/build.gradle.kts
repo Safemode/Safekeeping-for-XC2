@@ -4,6 +4,22 @@ plugins {
     alias(libs.plugins.google.devtools.ksp)
 }
 
+// The app's semantic version, MAJOR.MINOR.PATCH. This is the only line to change for a release; see
+// "Versioning" in CLAUDE.md for which part to raise.
+val appVersion = "1.0.0"
+
+// Android only installs an update whose versionCode is higher, so it is worked out from the version
+// instead of being raised by hand: 1.2.3 becomes 10203. That leaves two digits each for minor and
+// patch, and anything that doesn't fit stops the build.
+val appVersionCode = run {
+    val match = Regex("""([1-9]\d?)\.(0|[1-9]\d?)\.(0|[1-9]\d?)""").matchEntire(appVersion)
+        ?: throw GradleException(
+            "appVersion \"$appVersion\" must be MAJOR.MINOR.PATCH, such as 1.2.3, with no part above 99."
+        )
+    val (major, minor, patch) = match.destructured
+    major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+}
+
 android {
     namespace = "com.safemode.safekeepingforxc2"
     compileSdk {
@@ -16,8 +32,8 @@ android {
         applicationId = "com.safemode.safekeepingforxc2"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -47,7 +63,7 @@ android {
     buildFeatures {
         compose = true
         // Generates BuildConfig.VERSION_NAME / VERSION_CODE so the About section in Settings
-        // reads the version straight from defaultConfig above instead of a hardcoded string.
+        // reads the version straight from appVersion above instead of a hardcoded string.
         buildConfig = true
     }
 }
@@ -79,11 +95,10 @@ androidComponents {
         // (git-ignored) so it survives a clean. Keep it private: only the maintainer retraces crash
         // logs. Play needs none of this: the .aab carries its own.
         if (variant.buildType == "release") {
-            val versionName = android.defaultConfig.versionName
             tasks.register<Zip>("archiveReleaseMapping") {
                 description = "Zips the R8 mapping for this release version into release-mappings/."
                 from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.OBFUSCATION_MAPPING_FILE))
-                archiveFileName.set("safekeeping-for-xc2-$versionName-mapping.zip")
+                archiveFileName.set("safekeeping-for-xc2-$appVersion-mapping.zip")
                 destinationDirectory.set(rootProject.layout.projectDirectory.dir("release-mappings"))
             }
         }
