@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
@@ -165,6 +166,103 @@ class ScreenSmokeTest {
         // Back returns to the results rather than to an empty Home.
         Espresso.pressBack()
         compose.waitUntilAtLeastOneExists(hasText("rotbart"))
+    }
+
+    @Test
+    fun aNeededItemOpensOverTheQuest() {
+        open("quests_dlc", "quests")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("smith's pastime")
+        val details = hasContentDescription("Show details of A Smith's Pastime")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onNode(details).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Collect Jungle Frame"))
+        picture("quest_links")
+
+        // A line that names one thing opens it wherever it is tapped, and back returns to the quest.
+        compose.onNodeWithText("Collect Jungle Frame").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Collectibles"), 10_000)
+        picture("quest_link_open")
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(hasText("Open in Collectibles"))
+
+        // An item opens what it needs in the same sheet, and back retraces that first.
+        compose.onNodeWithText("Collect Pione Stone").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Collectibles"), 10_000)
+        compose.onNodeWithText("Open in Collectibles").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Pione Stone"), 10_000)
+        picture("quest_link_in_list")
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasText("Collect Pione Stone"), 10_000)
+    }
+
+    @Test
+    fun aLinkIntoTheSameListClearsItsSearch() {
+        open("quests_side", "quests")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("tirkin suppression")
+        val details = hasContentDescription("Show details of Tirkin Suppression")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onNode(details).performClick()
+        val needed = hasText("Part of \"Bana's Secret Treasure\"")
+        compose.waitUntilAtLeastOneExists(needed)
+        compose.onNode(needed).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Side Quests"), 10_000)
+        compose.onNodeWithText("Open in Side Quests").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Bana's Secret Treasure"), 10_000)
+        picture("quest_link_same_list")
+    }
+
+    @Test
+    fun aChartRequirementOpensWhatItNames() {
+        open("affinity_charts", "blades_drivers")
+        compose.waitUntilAtLeastOneExists(hasText("Pyra"), 10_000)
+        compose.onNodeWithText("Pyra").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"))
+        val needed = hasText("Defeat 4x Vay Taos")
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(needed)
+        picture("chart_links")
+        compose.onNode(needed, useUnmergedTree = true).performFirstLinkClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in ", substring = true), 10_000)
+        picture("chart_link_open")
+        // The name opened its entry rather than unlocking the row it stands in.
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(hasText("Open in ", substring = true))
+        compose.onNodeWithText("0 / 44 unlocked").assertExists()
+    }
+
+    @Test
+    fun aRecipeOpensEntryAfterEntry() {
+        open("collectibles", "items_shops")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("volff fang")
+        val details = hasContentDescription("Show details of Volff Fang")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onNode(details).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Rip Volff"))
+        compose.onNodeWithText("Rip Volff").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Bestiary"), 10_000)
+        picture("enemy_sheet")
+        compose.onNode(hasContentDescription("Close Rip Volff")).performClick()
+        compose.waitUntilDoesNotExist(hasText("Open in Bestiary"))
+
+        open("favorite_items", "blades_drivers")
+        val rex = hasContentDescription("Show details of Rex")
+        compose.waitUntilAtLeastOneExists(rex, 10_000)
+        compose.onNode(rex).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Pan-Fried Tartari"))
+        picture("favorite_links")
+        compose.onNodeWithText("Pan-Fried Tartari").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Pouch Items"), 10_000)
+        picture("recipe_sheet")
+        // Several names on one line: each is a link of its own.
+        compose.onNode(hasText("Meaty Carrot", substring = true)).performFirstLinkClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Collectibles"), 10_000)
+        picture("recipe_sheet_second")
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Pouch Items"))
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(hasText("Open in Pouch Items"))
     }
 
     @Test

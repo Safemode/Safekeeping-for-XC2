@@ -36,7 +36,9 @@ data class ReferenceItem(
     /** Only in the Nintendo Switch 2 Edition. */
     val sw2: Boolean = false,
     /** A rare Blade whose affinity chart can be opened from here. */
-    val chart: Boolean = false
+    val chart: Boolean = false,
+    /** What the entry needs that has an entry of its own. */
+    val links: List<EntryLink> = emptyList()
 ) {
     /** Everything a search looks at, folded once so typing doesn't redo it for every entry. */
     val searchText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -72,7 +74,13 @@ data class ReferenceItem(
         return steps.firstOrNull { step -> step.foldForSearch().let { s -> missing.any { it in s } } }
     }
 
-    val hasDetails: Boolean get() = facts.isNotEmpty() || steps.isNotEmpty() || chart
+    val hasDetails: Boolean get() = facts.isNotEmpty() || steps.isNotEmpty() || chart || links.isNotEmpty()
+
+    /** Links whose names the expanded panel doesn't show, so it has to offer them on their own. */
+    val linksOutsidePanel: List<EntryLink> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        val shown = (facts.map { it.drop(1).joinToString(" ") } + steps).flatMap { it.linkSpans(links) }
+        links - shown.map { it.link }.toSet()
+    }
 }
 
 /** A comma between entries, not one inside brackets as in "Rip Volff (Lv. 20, Uraya)". */

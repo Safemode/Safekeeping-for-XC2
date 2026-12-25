@@ -51,10 +51,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.CHART_RINGS
 import com.safemode.safekeepingforxc2.data.reference.ChartColumn
+import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.CountStepper
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
+import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
@@ -77,6 +79,7 @@ internal fun BladeChartPane(
     onCountChange: (NodeState, Int) -> Unit,
     onUnlockAll: (List<NodeState>) -> Unit,
     onReset: (ChartState) -> Unit,
+    onOpenLink: (EntryLink) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selected = chart.nodes.firstOrNull { it.id == selectedId }
@@ -132,6 +135,7 @@ internal fun BladeChartPane(
             onClose = { onSelectedChange(null) },
             onUnlockedChange = onUnlockedChange,
             onCountChange = onCountChange,
+            onOpenLink = onOpenLink,
             onUnlockUpTo = { node ->
                 onUnlockAll(chart.nodes.filter { it.column == node.column && it.node.ring <= node.node.ring })
             }
@@ -160,7 +164,8 @@ internal fun BladeChartPane(
                     showSkill = order == NodeOrder.RING,
                     isSelected = state.id == selectedId,
                     onUnlockedChange = { onUnlockedChange(state, it) },
-                    onCountChange = { onCountChange(state, it) }
+                    onCountChange = { onCountChange(state, it) },
+                    onOpenLink = onOpenLink
                 )
                 HorizontalDivider()
             }
@@ -287,6 +292,7 @@ private fun SelectedNodeCard(
     onClose: () -> Unit,
     onUnlockedChange: (NodeState, Boolean) -> Unit,
     onCountChange: (NodeState, Int) -> Unit,
+    onOpenLink: (EntryLink) -> Unit,
     onUnlockUpTo: (NodeState) -> Unit
 ) {
     Card(
@@ -324,8 +330,10 @@ private fun SelectedNodeCard(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(text = state.node.effect, style = MaterialTheme.typography.bodyMedium)
-            Text(
+            LinkedText(
                 text = state.node.requirement?.let { "To unlock: $it" } ?: "Open as soon as its ring is.",
+                links = state.node.links,
+                onOpenLink = onOpenLink,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -356,7 +364,8 @@ private fun NodeRow(
     showSkill: Boolean,
     isSelected: Boolean,
     onUnlockedChange: (Boolean) -> Unit,
-    onCountChange: (Int) -> Unit
+    onCountChange: (Int) -> Unit,
+    onOpenLink: (EntryLink) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -389,10 +398,14 @@ private fun NodeRow(
             }
             Text(text = state.node.effect, style = MaterialTheme.typography.bodyMedium)
             state.node.requirement?.let {
-                Text(
+                LinkedText(
                     text = it,
+                    links = state.node.links,
+                    onOpenLink = onOpenLink,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // The rest of the row unlocks the node.
+                    wholeLine = false
                 )
             }
         }

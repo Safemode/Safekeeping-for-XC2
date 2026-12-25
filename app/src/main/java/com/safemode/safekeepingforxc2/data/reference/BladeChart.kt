@@ -57,7 +57,9 @@ data class ChartNode(
     /** What unlocks it, or null for a node that is open from the start. */
     @Json(name = "r") val requirement: String? = null,
     /** How many times the requirement has to be met, when it is counted. */
-    @Json(name = "n") val count: Int? = null
+    @Json(name = "n") val count: Int? = null,
+    /** What [requirement] names that has an entry of its own. */
+    @Json(name = "l") val links: List<EntryLink> = emptyList()
 )
 
 const val CHART_RINGS = 5

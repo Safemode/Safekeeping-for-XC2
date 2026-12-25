@@ -142,11 +142,11 @@ for r in T('FLD_MercenariesMission'):
     b=bm.get(k); tm=''; need=''
     if b:
         p=b[1].split(':'); tm=(f'{int(p[0])} h ' if len(p)==3 and int(p[0] or 0) else '')+(f'{int(p[1])} min' if len(p)==3 and int(p[1] or 0) else '') if all(x.isdigit() for x in p) else ''
-        need=re.sub(r'\s+',' ',b[3]).replace(' / ',', ')
+        need=re.sub(r'\s+',' ',b[3]).replace(' / ',', ').replace('Wisdeom','Wisdom').replace('91)','(1)')
     dup[k]=dup.get(k,0)+1
     ls=[x.strip() for x in q.get('ResultA','').split('\n') if x.strip()]; un_=''
     if ls and re.match(r'New ranges? available at',ls[0]): un_='New stock at '+', '.join(ls[1:])
-    mm.append(item('mm_'+r['ID'],t,section=area,location=', '.join(fs) and 'Field skills: '+', '.join(fs),facts=[('Blades needed',need),('Time',tm.strip()),('Unlocked by','; '.join(ct)),('Available from',CH.get(c,'')),('Merc points',rs.get('MercenariesPoint') if rs.get('MercenariesPoint')!='0' else ''),('First-time rewards',', '.join(rw)),('Repeat rewards',', '.join(rep)),('Unlocks',un_)],tag='' if r['Repeatable'] not in('','0') else 'One time',chapter=c))
+    mm.append(item('mm_'+r['ID'],t,section=area,location=', '.join(fs) and 'Field skills: '+', '.join(fs),facts=[('Blades needed',need),('Time',tm.strip()),('Unlocked by','; '.join(dict.fromkeys(ct))),('Available from',CH.get(c,'')),('Merc points',rs.get('MercenariesPoint') if rs.get('MercenariesPoint')!='0' else ''),('First-time rewards',', '.join(rw)),('Repeat rewards',', '.join(rep)),('Unlocks',un_)],tag='' if r['Repeatable'] not in('','0') else 'One time',chapter=c))
 print('merc sheet not in table',[v[0][1] for k,v in am.items() if k not in used]); print('merc not in sheet',[m['title'] for m in mm if norm(m['title']) not in am][:20]); print('merc dups',[k for k,v in dup.items() if v>1])
 print('sections',{m.get('section') for m in mm})
 mm.sort(key=lambda i:zo.index(i['section']) if i.get('section') in zo else 60)

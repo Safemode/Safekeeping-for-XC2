@@ -26,6 +26,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd_sw2.py` | Nintendo Switch 2 Edition content, which the tables don't have |
 | `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
+| `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
 | `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
 
 `hand/` holds everything written by hand: story notes and steps, tips, the combat guide, and wording

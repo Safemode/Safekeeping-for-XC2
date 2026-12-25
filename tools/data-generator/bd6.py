@@ -47,6 +47,24 @@ for c in L('charts'):
             for t in targets(r,'Defeat')+targets(r,'Collect'): add(t,'Affinity nodes',f"{BLADE[c['id']]} ({col['name']}, ring {n['t']})")
             m=re.match(r'Use (?:(\d+)x )?(.+?) in a pouch',r)
             if m: add(re.sub('^any ','',m.group(2)),'Affinity nodes',f"{BLADE[c['id']]} ({col['name']}, ring {n['t']})")
+# The few collectibles that only a monster has are never at a collection point, but a quest says which one.
+carrier=_c.defaultdict(list)
+for q in QUESTS:
+    for s_ in q.get('steps',[]):
+        m=re.match(r'Collect (?:\d+x )?(.+?) \(from (.+?)\)',s_)
+        if m and m.group(2) not in carrier[m.group(1)]: carrier[m.group(1)].append(m.group(2))
+for x in D['collectibles']:
+    if x['title'] in carrier and not any(k in('Collection points','Salvage') for k,_ in x.get('facts',[])): x.setdefault('facts',[]).insert(0,['Dropped by',', '.join(carrier[x['title']])])
+# Others come only from Merc Missions.
+paid=_c.defaultdict(list)
+for q in D['merc_missions']:
+    for k,v in q.get('facts',[]):
+        if k.endswith('rewards'):
+            for r in v.split(', '):
+                r=re.sub(r'^\d+x ','',r)
+                if q['title'] not in paid[r]: paid[r].append(q['title'])
+for x in D['collectibles']:
+    if x['title'] in paid and not any(k in('Collection points','Salvage','Dropped by') for k,_ in x.get('facts',[])): x.setdefault('facts',[]).insert(0,['Merc Mission',', '.join(paid[x['title']])])
 stat=_c.Counter()
 def crop(l,k=8): return ', '.join(l[:k])+(f' and {len(l)-k} more' if len(l)>k else '')
 for n in ('uniques','bestiary','collectibles','pouch_items'):
