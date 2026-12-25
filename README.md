@@ -19,7 +19,7 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 
 **Blades and Drivers**
 - Rare Blades with how to get them, stats, skills and favorite items
-- Affinity Charts - all 53 charts drawn as in the game. Tap a node to see what it does and how to unlock
+- Affinity Charts - all 53 charts, laid out like the game's. Tap a node to see what it does and how to unlock
   it, tick it off, or count toward its goal.
 - Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Field Skills and Poppi Parts
 

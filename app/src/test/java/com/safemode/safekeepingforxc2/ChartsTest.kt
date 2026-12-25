@@ -19,18 +19,33 @@ class ChartsTest {
     private val reference = bundledReference()
 
     @Test
-    fun `no two nodes overlap and all fit in the square`() {
-        val size = Size(1000f, 1000f)
-        listOf(8, 10).forEach { spokes ->
-            val geometry = ChartGeometry(size, spokes)
-            val nodes = (0 until spokes).flatMap { s -> (1..CHART_RINGS).map { geometry.nodeCenter(s, it) } }
-            nodes.forEachIndexed { i, a ->
-                assertTrue(a.x - geometry.nodeRadius >= 0 && a.x + geometry.nodeRadius <= size.width)
-                assertTrue(a.y - geometry.nodeRadius >= 0 && a.y + geometry.nodeRadius <= size.height)
-                nodes.drop(i + 1).forEach { b ->
-                    assertTrue((a - b).getDistance() > geometry.nodeRadius * 2)
-                }
+    fun `no two nodes overlap and all fit in the picture`() {
+        val size = Size(1000f, 1000f / ChartGeometry.ASPECT_RATIO)
+        val geometry = ChartGeometry(size)
+        val nodes = (0 until ChartGeometry.SPOKES).flatMap { s ->
+            (1..CHART_RINGS).map { geometry.nodeCenter(s, it) }
+        }
+        nodes.forEachIndexed { i, a ->
+            assertTrue(a.x - geometry.nodeRadius >= 0 && a.x + geometry.nodeRadius <= size.width)
+            assertTrue(a.y - geometry.nodeRadius >= 0 && a.y + geometry.nodeRadius <= size.height)
+            nodes.drop(i + 1).forEach { b ->
+                assertTrue((a - b).getDistance() > geometry.nodeRadius * 2)
             }
+        }
+    }
+
+    @Test
+    fun `charts fan out like the game, affinity at the lower left`() = runBlocking {
+        val geometry = ChartGeometry(Size(1000f, 1000f / ChartGeometry.ASPECT_RATIO))
+        val last = ChartGeometry.SPOKES - 1
+        assertEquals(geometry.center.y, geometry.nodeCenter(0, 1).y, 0.1f)
+        assertEquals(geometry.center.y, geometry.nodeCenter(last, 1).y, 0.1f)
+        assertTrue(geometry.nodeCenter(0, 5).x < geometry.nodeCenter(0, 1).x)
+        assertTrue(geometry.nodeCenter(last, 5).x > geometry.nodeCenter(last, 1).x)
+
+        reference.bladeCharts().forEach { chart ->
+            assertTrue(chart.id, chart.columns.size <= ChartGeometry.SPOKES)
+            assertEquals(chart.id, chart.columns.map { it.group.ordinal }.sorted(), chart.columns.map { it.group.ordinal })
         }
     }
 

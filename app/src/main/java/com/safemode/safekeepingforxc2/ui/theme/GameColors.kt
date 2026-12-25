@@ -1,6 +1,7 @@
 package com.safemode.safekeepingforxc2.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.safemode.safekeepingforxc2.data.reference.Element
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
@@ -29,11 +30,21 @@ fun elementColor(label: String): Color = Element.of(label)?.color ?: AnyElementC
 
 val NodeGroup.color: Color
     get() = when (this) {
-        NodeGroup.AFFINITY -> Color(0xFFD9A021)
-        NodeGroup.SPECIAL -> Color(0xFFDB5A4F)
-        NodeGroup.BATTLE -> Color(0xFF4C86D8)
-        NodeGroup.FIELD -> Color(0xFF43A36C)
+        NodeGroup.AFFINITY -> Color(0xFF2FB4CC)
+        NodeGroup.SPECIAL -> Color(0xFFCB4A48)
+        NodeGroup.BATTLE -> Color(0xFFBDB02F)
+        NodeGroup.FIELD -> Color(0xFF45AB46)
     }
+
+/** A node still locked: its own color, dimmed the way the game does it. */
+val NodeGroup.lockedColor: Color get() = lerp(color, Color(0xFF1B1226), 0.58f)
+
+/** The padlock on a locked node. */
+val LockColor = Color(0xFFE6C684)
+
+/** The purple bands the nodes sit on, paler toward the top of the chart. */
+val ChartBandTop = Color(0xFFD59BE0)
+val ChartBandBottom = Color(0xFF7A45A8)
 
 /** Dark or light text, whichever reads on [background]. For the fixed colors above only. */
 fun contentColorOn(background: Color): Color =

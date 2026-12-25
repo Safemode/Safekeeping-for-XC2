@@ -166,7 +166,7 @@ internal fun BladeChartPane(
         val isWide = maxWidth >= TWO_PANE_WIDTH
         if (isWide && maxHeight < SHORT_HEIGHT) {
             // A phone held sideways: the whole chart fits only if everything else moves beside it.
-            val chartSize = (maxHeight - 16.dp).coerceAtLeast(200.dp)
+            val chartSize = ((maxHeight - 56.dp) * ChartGeometry.ASPECT_RATIO).coerceAtLeast(280.dp)
             Row(modifier = Modifier.fillMaxSize()) {
                 Column(
                     modifier = Modifier
@@ -253,7 +253,7 @@ private val TWO_PANE_WIDTH = 680.dp
 
 /** Below this, a header above the chart would push most of it off the screen. */
 private val SHORT_HEIGHT = 480.dp
-private val MAX_CHART_SIZE = 460.dp
+private val MAX_CHART_SIZE = 640.dp
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
