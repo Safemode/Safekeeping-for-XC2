@@ -197,6 +197,22 @@ class ScreenSmokeTest {
     }
 
     @Test
+    fun aCollectionPointLeadsToItsItemsAndBack() {
+        open("collection_points", "exploration")
+        val details = hasContentDescription("Show details of Agronomy points")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onAllNodes(details).onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Glitterspud: 35%"))
+        picture("collection_points_open")
+        compose.onNodeWithText("Glitterspud: 35%").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Collectibles"), 10_000)
+        picture("collection_point_item")
+        compose.onNode(hasText("Argentum: Agronomy points", substring = true)).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Collection Points"), 10_000)
+        picture("collection_point_sheet")
+    }
+
+    @Test
     fun aLinkIntoTheSameListClearsItsSearch() {
         open("quests_side", "quests")
         compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)

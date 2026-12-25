@@ -19,7 +19,7 @@ def save(n,d):
     s=re.sub(r'\(Cooking \((\w+)\)\)',r"(\1's cooking)",s)
     assert '\u2014' not in s and '\u2013' not in s, n
     open(os.path.join(DEST,n+'.json'),'w',encoding='utf-8',newline='\n').write(s); print(n,len(d))
-for n in 'story quests_side quests_blade quests_dlc heart_to_hearts merc_missions uniques secret_areas hidden shops deeds accessories aux_cores core_chips pouch_items collectibles misc_items bestiary challenge_battles poppi_parts driver_arts charts driver_charts salvage combos outfits event_theater'.split():
+for n in 'story quests_side quests_blade quests_dlc heart_to_hearts merc_missions uniques secret_areas hidden shops deeds accessories aux_cores core_chips pouch_items collectibles misc_items bestiary challenge_battles poppi_parts driver_arts charts driver_charts salvage combos outfits event_theater collection_points'.split():
     save(n,L(n))
 # --- Cross references, built from the finished lists ---
 import collections as _c

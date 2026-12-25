@@ -22,7 +22,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd1.py` | Story, quests, heart-to-hearts, Merc Missions |
 | `bd2.py` | Blades, affinity charts and Driver skill charts |
 | `bd3.py` | Salvage, unique monsters, locations, secret areas, hidden collectibles, shops, deeds |
-| `bd4.py`, `bd5.py` | Items, Driver Arts, bestiary, Challenge Battles, Blade Combos, Driver favorites |
+| `bd4.py`, `bd5.py` | Items, collection points, Driver Arts, bestiary, Challenge Battles, Blade Combos, Driver favorites |
 | `bd_sw2.py` | Nintendo Switch 2 Edition content, which the tables don't have |
 | `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
