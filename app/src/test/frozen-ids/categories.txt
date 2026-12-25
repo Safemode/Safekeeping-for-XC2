@@ -10,6 +10,7 @@ deeds
 dlc_gifts
 driver_arts
 driver_charts
+event_theater
 favorite_items
 field_skills
 heart_to_hearts
@@ -17,6 +18,7 @@ hidden
 locations
 merc_missions
 misc_items
+outfits
 poppi_parts
 pouch_items
 quests_blade

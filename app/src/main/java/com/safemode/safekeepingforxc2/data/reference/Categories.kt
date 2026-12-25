@@ -22,8 +22,7 @@ object Categories {
         stepsLabel = "Objectives",
         stepsOrdered = true,
         sorts = setOf(CHAPTER, NAME),
-        note = "Grouped by where each quest starts. Open a quest for its objectives in order. Quests " +
-            "at the end of the chapter order have no chapter in the game data."
+        note = "Grouped by where each quest starts. Open a quest for its objectives in order."
     )
     val bladeQuests = ChecklistCategory(
         id = "quests_blade",
@@ -83,6 +82,15 @@ object Categories {
         label = "Favorite Items",
         trackProgress = false,
         note = "A favorite type raises trust more than other items, and a favorite item raises it most."
+    )
+
+    val outfits = ChecklistCategory(
+        id = "outfits",
+        label = "Outfits",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "New looks for Drivers and Blades, traded for Noponstones at the Land of Challenge. " +
+            "Each one takes an equipment slot and gives the effect shown."
     )
 
     val uniqueMonsters = ChecklistCategory(
@@ -200,6 +208,13 @@ object Categories {
         trackProgress = false,
         sorts = setOf(NAME)
     )
+    val eventTheater = ChecklistCategory(
+        id = "event_theater",
+        label = "Events Theater",
+        sorts = setOf(NAME),
+        note = "Every scene the Events Theater on the title screen can replay. Tick them as you unlock " +
+            "them. Scene names give away the story."
+    )
     val combatGuide = ChecklistCategory(
         id = "combat_guide",
         label = "Combat & System Guide",
@@ -214,11 +229,11 @@ object Categories {
     val all: List<ChecklistCategory> = listOf(
         story,
         sideQuests, bladeQuests, expansionQuests, heartToHearts, mercMissions, challengeBattles,
-        rareBlades, driverArts, favoriteItems,
+        rareBlades, driverArts, favoriteItems, outfits,
         salvagePoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
         treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems,
         expansionGifts, shops,
-        bestiary, fieldSkills, poppiParts, combatGuide
+        bestiary, fieldSkills, poppiParts, eventTheater, combatGuide
     )
 
     fun byId(id: String): ChecklistCategory? = all.firstOrNull { it.id == id }

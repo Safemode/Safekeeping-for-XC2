@@ -1,6 +1,6 @@
 """Last step: derives the lists built from other lists and writes everything into the app's assets."""
 import json, os, sys, re, collections
-from quests import T, I, clean, get
+from quests import T, I, clean, get, INVITES
 S=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(S,'out'); DEST=sys.argv[1]
 L=lambda n: json.load(open(os.path.join(OUT,n+'.json'),encoding='utf-8'))
@@ -19,7 +19,7 @@ def save(n,d):
     s=re.sub(r'\(Cooking \((\w+)\)\)',r"(\1's cooking)",s)
     assert '\u2014' not in s and '\u2013' not in s, n
     open(os.path.join(DEST,n+'.json'),'w',encoding='utf-8',newline='\n').write(s); print(n,len(d))
-for n in 'story quests_side quests_blade quests_dlc heart_to_hearts merc_missions uniques secret_areas hidden shops deeds accessories aux_cores core_chips pouch_items collectibles misc_items bestiary challenge_battles poppi_parts driver_arts charts driver_charts salvage combos'.split():
+for n in 'story quests_side quests_blade quests_dlc heart_to_hearts merc_missions uniques secret_areas hidden shops deeds accessories aux_cores core_chips pouch_items collectibles misc_items bestiary challenge_battles poppi_parts driver_arts charts driver_charts salvage combos outfits event_theater'.split():
     save(n,L(n))
 # --- Cross references, built from the finished lists ---
 import collections as _c
@@ -195,7 +195,7 @@ for x in crystals:
 save('misc_items',crystals)
 # What the Expansion Pass hands out, one entry per gift.
 gifts=_c.OrderedDict(); quest_titles={q['title'] for n in ('quests_side','quests_blade','quests_dlc') for q in L(n)}
-EXTRA={'Nopon Summons':'Challenge Battles, at Olethro Ruins from Chapter 4','Nopon Summons, Pt. 2':'More Challenge Battles at Olethro Ruins','Extra Game Options':'Extra game options in the settings menu','New Difficulty Levels':'Bringer of Chaos and Custom difficulty','A Boy of Two Swords':"Corvin's Core Crystal, from Sorinosori at Goldmouth Return Port",'A Firecracker of a Gal':"Crossette's Core Crystal, from Hurryscurry at the Bower Lounge in Argentum"}
+EXTRA={'Nopon Summons':'Challenge Battles, at Olethro Ruins from Chapter 4','Nopon Summons, Pt. 2':'More Challenge Battles at Olethro Ruins','Nopon Invitation':'More outfits at the Noponstone Exchange','Nopon Invitation, Pt. 2':'Swimwear and other outfits at the Noponstone Exchange','Extra Game Options':'Extra game options in the settings menu','New Difficulty Levels':'Bringer of Chaos and Custom difficulty','A Boy of Two Swords':"Corvin's Core Crystal, from Sorinosori at Goldmouth Return Port",'A Firecracker of a Gal':"Crossette's Core Crystal, from Hurryscurry at the Bower Lounge in Argentum"}
 def when(c):
     r=I('FLD_ConditionList').get(c) or {}
     for i in range(1,9):
@@ -207,7 +207,7 @@ def when(c):
             if t: return f'After "{t}"'
     return ''
 for r in T('MNU_DlcGift'):
-    name=clean(r['item_id']); n=int(r['value'])
+    name=INVITES.get(r['item_id'],clean(r['item_id'])); n=int(r['value'])
     what={'2':f'{n:,} G','3':f'{n:,} ether crystals for Poppi'}.get(r['category'])
     if not what:
         if not name or name.isdigit(): continue
