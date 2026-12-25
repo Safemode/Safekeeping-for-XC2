@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.GameMap
@@ -144,6 +145,7 @@ internal fun MapPane(
                 PointCard(
                     point = selected,
                     links = links,
+                    showExpansionBadge = Campaign.of(map.id).showsExpansionBadge,
                     onOpenLink = onOpenLink,
                     onClose = { onSelect(null) },
                     modifier = Modifier.align(Alignment.BottomCenter)
@@ -240,6 +242,7 @@ private fun MapButton(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun PointCard(
     point: MapPoint,
     links: List<EntryLink>,
+    showExpansionBadge: Boolean,
     onOpenLink: (EntryLink) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
@@ -266,7 +269,7 @@ private fun PointCard(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f, fill = false)
                         )
-                        RequirementBadges(dlc = point.dlc, ng = point.ng, sw2 = point.sw2)
+                        RequirementBadges(dlc = point.dlc && showExpansionBadge, ng = point.ng, sw2 = point.sw2)
                     }
                     if (point.name != null) {
                         Text(

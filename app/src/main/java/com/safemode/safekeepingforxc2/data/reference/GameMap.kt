@@ -6,7 +6,7 @@ import com.squareup.moshi.JsonClass
 const val MAPS_ID = "maps"
 const val MAPS_LABEL = "Maps"
 
-/** Everything in `maps.json`. */
+/** Everything in `maps.json`, and in `torna_maps.json` for Torna. */
 @JsonClass(generateAdapter = true)
 data class MapData(
     /** Every name the points' lines use that has an entry of its own. Kept once, not on each point. */
@@ -52,23 +52,35 @@ data class MapPoint(
     val entry: EntryLink? get() = if (categoryId == null || itemId == null) null else EntryLink(title, categoryId, itemId)
 }
 
-/** The kinds of point, in the order the filters show them. [id] is how the data names one. */
+/**
+ * The kinds of point, in the order the filters show them. [id] is how the data names one. Camps, barrels and
+ * the run from slate pieces to field skill spots are only in Torna.
+ */
 enum class MapKind(val id: String, val label: String, val single: String) {
     TRAVEL("travel", "Travel points", "Travel point"),
     PLACE("place", "Places", "Place"),
     SECRET("secret", "Secret areas", "Secret area"),
+    CAMP("camp", "Camps", "Camp"),
     TREASURE("treasure", "Treasure", "Treasure chest"),
+    BARREL("barrel", "Green barrels", "Green barrel"),
     UNIQUE("unique", "Unique monsters", "Unique monster"),
     SALVAGE("salvage", "Salvage", "Salvage point"),
     QUEST("quest", "Quests", "Quest"),
     HEART("heart", "Heart-to-hearts", "Heart-to-heart"),
+    SLATE("slate", "Slate pieces", "Slate piece"),
+    BARNEY("barney", "Barney Stones", "Barney Stone"),
+    CORE("core", "Antibody Cores", "Titan Antibody Core"),
+    MIASMA("miasma", "Ether miasma", "Ether miasma"),
+    MACHINE("machine", "Old machines", "Old machine"),
+    GATE("gate", "Field skill spots", "Field skill spot"),
     CLIMB("climb", "Climbing", "Climbing spot"),
     AGRONOMY("agronomy", "Agronomy", "Agronomy point"),
     BOTANY("botany", "Botany", "Botany point"),
     ENTOMOLOGY("entomology", "Entomology", "Entomology point"),
     FORESTRY("forestry", "Forestry", "Forestry point"),
     ICHTHYOLOGY("ichthyology", "Ichthyology", "Ichthyology point"),
-    MINERALOGY("mineralogy", "Mineralogy", "Mineralogy point");
+    MINERALOGY("mineralogy", "Mineralogy", "Mineralogy point"),
+    PATCH("patch", "Special spots", "Special collection point");
 
     val isCollection: Boolean get() = ordinal >= AGRONOMY.ordinal
 

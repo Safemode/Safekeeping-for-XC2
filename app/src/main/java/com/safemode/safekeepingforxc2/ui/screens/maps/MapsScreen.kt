@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
@@ -42,16 +43,17 @@ import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 
-private val LIST_TIPS = listOf(
+private fun listTips(campaign: Campaign) = listOf(
     HelpTip(Icons.Outlined.TouchApp, "Pick a map to open it."),
     HelpTip(
         Icons.Outlined.Info,
         "Search for a map, a place or an item. A map opened from a search picks out what was found: " +
-            "\"meaty carrot\" shows every collection point that can give one."
+            "\"${if (campaign == Campaign.TORNA) "deviled onion" else "meaty carrot"}\" shows every " +
+            "collection point that can give one."
     )
 )
 
-private val MAP_TIPS = listOf(
+private fun mapTips(campaign: Campaign) = listOf(
     HelpTip(
         Icons.Outlined.TouchApp,
         "Drag to move and pinch to zoom. Tap a point to see what it is. Where several share a spot, " +
@@ -65,7 +67,7 @@ private val MAP_TIPS = listOf(
     HelpTip(
         Icons.Outlined.Info,
         "The button at the top right opens the same map on FrontierNav, where the positions come " +
-            "from. It also has enemies, shops and doors."
+            "from." + if (campaign == Campaign.TORNA) "" else " It also has enemies, shops and doors."
     )
 )
 
@@ -75,13 +77,14 @@ internal data class MapHighlight(val label: String, val points: Set<MapPoint>)
 @Composable
 fun MapsScreen(
     modifier: Modifier = Modifier,
+    campaign: Campaign = Campaign.MAIN,
     /** A [MapFocus], when a link asked for an entry's place on a map. */
     focusId: String? = null,
     onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     /** Shows the entry about a point, or something it gives. */
     onOpenLink: (EntryLink) -> Unit = {},
-    viewModel: MapsViewModel = viewModel(factory = MapsViewModel.Factory)
+    viewModel: MapsViewModel = viewModel(factory = MapsViewModel.factory(campaign))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -111,7 +114,8 @@ fun MapsScreen(
         }
     }
 
-    ScreenHelpEffect(tips = if (map != null) MAP_TIPS else LIST_TIPS, onHelpChange = onHelpChange)
+    val tips = remember(campaign, map == null) { if (map != null) mapTips(campaign) else listTips(campaign) }
+    ScreenHelpEffect(tips = tips, onHelpChange = onHelpChange)
 
     // Back closes the point, then a map opened from this list, then clears the search. A map opened by a
     // link is left to the normal back, which returns to wherever the link was.
@@ -161,7 +165,11 @@ fun MapsScreen(
             HorizontalDivider()
             if (state.rows.isEmpty()) {
                 Text(
-                    text = "Nothing on any map matches \"${query.trim()}\".",
+                    text = if (state.data.maps.isEmpty()) {
+                        Campaign.SWITCHED_OFF
+                    } else {
+                        "Nothing on any map matches \"${query.trim()}\"."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)

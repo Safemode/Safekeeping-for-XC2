@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
-import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.BladeChart
 import com.safemode.safekeepingforxc2.data.reference.BladeInfo
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ChartColumn
 import com.safemode.safekeepingforxc2.data.reference.ChartNode
@@ -75,27 +75,31 @@ enum class NodeOrder(override val label: String, override val description: Strin
 private data class ChartFilters(val query: String, val elements: Set<String>, val awakenedOnly: Boolean)
 
 class AffinityChartsViewModel(
+    campaign: Campaign,
     reference: ReferenceRepository,
     private val repository: ChecklistRepository,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
+
+    /** Where the ticks and counts are kept. */
+    private val routeId = campaign.affinityChartsId
 
     val query = MutableStateFlow("")
     private val elements = MutableStateFlow<Set<String>>(emptySet())
     private val awakenedOnly = MutableStateFlow(false)
     private val filters = combine(query, elements, awakenedOnly, ::ChartFilters)
 
-    private val order = settingsRepository.checklistSort(AFFINITY_CHARTS_ID)
+    private val order = settingsRepository.checklistSort(routeId)
         .map { NodeOrder.fromStored(it) }
         .distinctUntilChanged()
 
     private val charts = combine(
         flow {
-            val charts = reference.bladeCharts().associateBy { it.id }
-            emit(reference.blades().mapNotNull { blade -> charts[blade.id]?.let { blade to it } })
+            val charts = reference.bladeCharts(campaign).associateBy { it.id }
+            emit(reference.blades(campaign).mapNotNull { blade -> charts[blade.id]?.let { blade to it } })
         },
-        repository.observeChecked(AFFINITY_CHARTS_ID),
-        repository.observeCounts(AFFINITY_CHARTS_ID)
+        repository.observeChecked(routeId),
+        repository.observeCounts(routeId)
     ) { blades, unlocked, counts ->
         blades.map { (blade, chart) -> chartState(blade, chart, unlocked, counts) }
     }
@@ -135,7 +139,7 @@ class AffinityChartsViewModel(
     fun toggleAwakenedOnly() = awakenedOnly.update { !it }
 
     fun setOrder(order: NodeOrder) {
-        viewModelScope.launch { settingsRepository.setChecklistSort(AFFINITY_CHARTS_ID, order.name) }
+        viewModelScope.launch { settingsRepository.setChecklistSort(routeId, order.name) }
     }
 
     fun setUnlocked(node: NodeState, unlocked: Boolean) {
@@ -143,31 +147,32 @@ class AffinityChartsViewModel(
             val target = node.node.count
             // Keeps the count in step, so unticking a finished node doesn't leave it at 10 / 10.
             if (target != null) {
-                repository.setCount(AFFINITY_CHARTS_ID, node.id, if (unlocked) target else 0, target)
+                repository.setCount(routeId, node.id, if (unlocked) target else 0, target)
             } else {
-                repository.setChecked(AFFINITY_CHARTS_ID, node.id, unlocked)
+                repository.setChecked(routeId, node.id, unlocked)
             }
         }
     }
 
     fun setCount(node: NodeState, count: Int) {
         val target = node.node.count ?: return
-        viewModelScope.launch { repository.setCount(AFFINITY_CHARTS_ID, node.id, count, target) }
+        viewModelScope.launch { repository.setCount(routeId, node.id, count, target) }
     }
 
     fun unlockAll(nodes: List<NodeState>) {
-        viewModelScope.launch { repository.setChecked(AFFINITY_CHARTS_ID, nodes.map { it.id }, true) }
+        viewModelScope.launch { repository.setChecked(routeId, nodes.map { it.id }, true) }
     }
 
     fun resetChart(chart: ChartState) {
-        viewModelScope.launch { repository.clearItems(AFFINITY_CHARTS_ID, chart.nodes.map { it.id }) }
+        viewModelScope.launch { repository.clearItems(routeId, chart.nodes.map { it.id }) }
     }
 
     companion object {
-        val Factory = viewModelFactory {
+        fun factory(campaign: Campaign) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Xc2Application
                 AffinityChartsViewModel(
+                    campaign,
                     app.container.referenceRepository,
                     app.container.checklistRepository,
                     app.container.settingsRepository

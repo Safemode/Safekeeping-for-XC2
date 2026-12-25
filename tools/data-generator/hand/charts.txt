@@ -43,3 +43,22 @@
 10039.1|Scout the Ancient Wall, Temperantia with Elma (needs Mòrag and Brighid)
 10040.1|Scout the Vault of Heroes, Spirit Crucible Elpys with Elma (needs Nia and Mythra)
 10041.1|Scout 7th Perimeter Skyport, World Tree with Elma (needs Mythra, Shulk, KOS-MOS)
+9755.1|Make all 15 of Jin's dishes at least once|15
+9757.1|Meet 88 people on the Community list|88
+9758.1|Craft with Jin 5 times (total)|5
+9759.1|Craft with Jin 15 times (total)|15
+9761.1|Craft with Mythra 5 times (total)|5
+9787.1|Make all 10 of Haze's talismans at least once|10
+9794.1|Craft with Haze 15 times (total)|15
+9795.1|Disperse 3 ether miasmas (total)|3
+9796.1|Disperse 5 ether miasmas (total)|5
+9819.1|Defeat 8 different unique monsters (total)|8
+9823.1|Make all 15 of Mythra's dishes at least once|15
+9830.1|Craft with Mythra 15 times (total)|15
+9833.1|Get 88 people into the Community|88
+9858.1|Make all 9 of Minoth's scripts at least once|9
+9865.1|Craft with Minoth 5 times (total)|5
+9891.1|Make all 10 of Brighid's perfumes at least once|10
+9924.1|Make all 15 of Aegaeon's dishes at least once|15
+9928.1|Defeat 4 different unique monsters (total)|4
+9931.1|Craft with Aegaeon 10 times (total)|10

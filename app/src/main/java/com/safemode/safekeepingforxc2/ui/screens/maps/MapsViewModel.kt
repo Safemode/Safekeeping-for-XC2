@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.MapKind
@@ -35,7 +36,11 @@ data class MapsUiState(
     val isLoading: Boolean = true
 )
 
-class MapsViewModel(reference: ReferenceRepository, contentFilter: Flow<ContentFilter>) : ViewModel() {
+class MapsViewModel(
+    campaign: Campaign,
+    reference: ReferenceRepository,
+    contentFilter: Flow<ContentFilter>
+) : ViewModel() {
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
@@ -44,7 +49,7 @@ class MapsViewModel(reference: ReferenceRepository, contentFilter: Flow<ContentF
     private val _hidden = MutableStateFlow(emptySet<MapKind>())
     val hidden: StateFlow<Set<MapKind>> = _hidden.asStateFlow()
 
-    private val data = combine(flow { emit(reference.maps()) }, contentFilter) { all, content ->
+    private val data = combine(flow { emit(reference.maps(campaign)) }, contentFilter) { all, content ->
         all.copy(
             maps = all.maps.map { map ->
                 map.copy(points = map.points.filter { content.includes(it.dlc, it.ng, it.sw2) })
@@ -67,10 +72,10 @@ class MapsViewModel(reference: ReferenceRepository, contentFilter: Flow<ContentF
         _hidden.update { if (hidden) it + kinds else it - kinds.toSet() }
 
     companion object {
-        val Factory = viewModelFactory {
+        fun factory(campaign: Campaign) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Xc2Application
-                MapsViewModel(app.container.referenceRepository, app.container.settingsRepository.contentFilter)
+                MapsViewModel(campaign, app.container.referenceRepository, app.container.settingsRepository.contentFilter)
             }
         }
     }

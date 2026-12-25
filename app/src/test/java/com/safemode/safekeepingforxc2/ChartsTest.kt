@@ -2,6 +2,7 @@ package com.safemode.safekeepingforxc2
 
 import androidx.compose.ui.geometry.Size
 import com.safemode.safekeepingforxc2.data.reference.CHART_RINGS
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.domain.ProgressCount
 import com.safemode.safekeepingforxc2.ui.screens.charts.ChartGeometry
 import com.safemode.safekeepingforxc2.ui.screens.charts.asRow
@@ -43,7 +44,7 @@ class ChartsTest {
         assertTrue(geometry.nodeCenter(0, 5).x < geometry.nodeCenter(0, 1).x)
         assertTrue(geometry.nodeCenter(last, 5).x > geometry.nodeCenter(last, 1).x)
 
-        reference.bladeCharts().forEach { chart ->
+        Campaign.entries.flatMap { reference.bladeCharts(it) }.forEach { chart ->
             assertTrue(chart.id, chart.columns.size <= ChartGeometry.SPOKES)
             assertEquals(chart.id, chart.columns.map { it.group.ordinal }.sorted(), chart.columns.map { it.group.ordinal })
         }

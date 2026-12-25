@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Diversity3
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_LABEL
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
 import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
@@ -95,6 +97,18 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
 
     /** Where things are. What they are stays with the lists, which it links to and from. */
     data object Maps : Xc2Destination(MAPS_ID, MAPS_LABEL, Icons.Filled.Map)
+
+    data object TornaAffinityCharts :
+        Xc2Destination(Campaign.TORNA.affinityChartsId, "Torna $AFFINITY_CHARTS_LABEL", Icons.Filled.Hub) {
+        override val trackProgress get() = true
+    }
+
+    data object TornaDriverCharts :
+        Xc2Destination(Campaign.TORNA.driverChartsId, "Torna $DRIVER_CHARTS_LABEL", Icons.Filled.AccountTree) {
+        override val trackProgress get() = true
+    }
+
+    data object TornaMaps : Xc2Destination(Campaign.TORNA.mapsId, "Torna $MAPS_LABEL", Icons.Filled.Map)
 
     data object BladeCombos : Xc2Destination("blade_combos", "Blade Combo Finder", Icons.Filled.FlashOn)
 
@@ -197,6 +211,36 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.bestiary, Icons.Filled.Pets),
             Xc2Destination.Checklist(Categories.poppiParts, Icons.Filled.PrecisionManufacturing),
             Xc2Destination.Checklist(Categories.eventTheater, Icons.Filled.Theaters)
+        )
+    ),
+    // The Expansion Pass's separate story. Nothing in it carries over, so it keeps to its own group.
+    DrawerEntry.Group(
+        id = "torna",
+        label = "Torna",
+        icon = Icons.Filled.Castle,
+        destinations = listOf(
+            Xc2Destination.Checklist(Categories.tornaStory, Icons.AutoMirrored.Filled.MenuBook),
+            Xc2Destination.Checklist(Categories.tornaQuests, Icons.AutoMirrored.Filled.Assignment),
+            Xc2Destination.Checklist(Categories.tornaCommunity, Icons.Filled.Groups),
+            Xc2Destination.Checklist(Categories.tornaCharacters, Icons.Filled.Shield),
+            Xc2Destination.TornaAffinityCharts,
+            Xc2Destination.TornaDriverCharts,
+            Xc2Destination.Checklist(Categories.tornaArts, Icons.Filled.SportsMartialArts),
+            Xc2Destination.Checklist(Categories.tornaCrafting, Icons.Filled.Handyman),
+            Xc2Destination.TornaMaps,
+            Xc2Destination.Checklist(Categories.tornaCollectionPoints, Icons.Filled.Grass),
+            Xc2Destination.Checklist(Categories.tornaUniques, Icons.Filled.Terrain),
+            Xc2Destination.Checklist(Categories.tornaLocations, Icons.Filled.Place),
+            Xc2Destination.Checklist(Categories.tornaSecrets, Icons.Filled.Search),
+            Xc2Destination.Checklist(Categories.tornaShops, Icons.Filled.Storefront),
+            Xc2Destination.Checklist(Categories.tornaAccessories, Icons.Filled.Checkroom),
+            Xc2Destination.Checklist(Categories.tornaAuxCores, Icons.Filled.Memory),
+            Xc2Destination.Checklist(Categories.tornaCoreChips, Icons.Filled.Hexagon),
+            Xc2Destination.Checklist(Categories.tornaPouchItems, Icons.Filled.LocalCafe),
+            Xc2Destination.Checklist(Categories.tornaCollectibles, Icons.Filled.LocalFlorist),
+            Xc2Destination.Checklist(Categories.tornaBestiary, Icons.Filled.Pets),
+            Xc2Destination.Checklist(Categories.tornaEventTheater, Icons.Filled.Theaters),
+            Xc2Destination.Checklist(Categories.tornaGuide, Icons.Filled.TipsAndUpdates)
         )
     )
 )

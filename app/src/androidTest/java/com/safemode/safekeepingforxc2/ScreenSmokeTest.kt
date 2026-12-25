@@ -6,12 +6,14 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -255,6 +257,58 @@ class ScreenSmokeTest {
         compose.onNodeWithText("See it in Secret Areas").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Open in Secret Areas"), 10_000)
         picture("map_point_entry")
+    }
+
+    /** Torna shares its screens with the main game, so its links have to stay on its own charts and maps. */
+    @Test
+    fun tornaKeepsToItsOwnChartsAndMaps() {
+        open("torna_characters", "torna")
+        val jin = hasContentDescription("Show details of Jin")
+        compose.waitUntilAtLeastOneExists(jin, 10_000)
+        compose.onNode(jin).performClick()
+        picture("torna_character_open")
+        compose.onNodeWithText("Open affinity chart").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"), 10_000)
+        compose.waitUntilDoesNotExist(hasText("Open affinity chart"))
+        picture("torna_chart")
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Jin"), 10_000)
+
+        open("torna_secrets", "torna")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("titan's ulcer")
+        val stone = hasContentDescription("Show details of Barney Stone at Titan's Ulcer")
+        compose.waitUntilAtLeastOneExists(stone, 10_000)
+        compose.onNode(stone).performClick()
+        val spot = hasTextExactly("Dannagh Region") and hasClickAction()
+        compose.waitUntilAtLeastOneExists(spot)
+        picture("torna_secret_open")
+        compose.onNode(spot).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Torna Secrets"), 10_000)
+        waitForMapPicture()
+        picture("torna_map_point")
+
+        compose.onNodeWithContentDescription("All maps").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Aletta Region"), 10_000)
+        listOf("Aletta Region", "Lasaria Region").forEach { name ->
+            compose.onNodeWithText(name).performClick()
+            compose.waitUntilAtLeastOneExists(hasContentDescription("Map of $name", substring = true), 10_000)
+            waitForMapPicture()
+            picture("torna_map_${name.substringBefore(' ').lowercase()}")
+            Espresso.pressBack()
+        }
+
+        open("torna_quests", "torna")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("to cross a desert")
+        val quest = hasContentDescription("Show details of To Cross a Desert")
+        compose.waitUntilAtLeastOneExists(quest, 10_000)
+        compose.onNode(quest).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Collect 5x Tawny Carrot", substring = true))
+        picture("torna_quest_open")
+        compose.onNode(hasText("Collect 5x Tawny Carrot", substring = true)).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Torna Collectibles"), 10_000)
+        picture("torna_quest_item")
     }
 
     @Test

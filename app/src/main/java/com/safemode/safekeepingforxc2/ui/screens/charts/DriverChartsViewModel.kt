@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
-import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.DriverChart
 import com.safemode.safekeepingforxc2.data.reference.DriverSkill
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
@@ -33,36 +33,42 @@ data class DriverState(val id: String, val name: String, val skills: List<SkillS
 data class DriverChartsUiState(val drivers: List<DriverState> = emptyList(), val isLoading: Boolean = true)
 
 class DriverChartsViewModel(
+    private val campaign: Campaign,
     reference: ReferenceRepository,
     private val repository: ChecklistRepository,
     settingsRepository: SettingsRepository
 ) : ViewModel() {
 
+    /** Where the ticks are kept. */
+    private val routeId = campaign.driverChartsId
+
     val uiState = combine(
-        flow { emit(reference.driverCharts()) },
-        repository.observeChecked(DRIVER_CHARTS_ID),
+        flow { emit(reference.driverCharts(campaign)) },
+        repository.observeChecked(routeId),
         settingsRepository.contentFilter
     ) { charts, learned, content ->
         DriverChartsUiState(
-            drivers = charts.map { driverState(it, learned, includeSecondPage = content.newGamePlus) },
+            drivers = charts.filter { campaign == Campaign.MAIN || content.expansionPass }
+                .map { driverState(it, learned, includeSecondPage = content.newGamePlus) },
             isLoading = false
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DriverChartsUiState())
 
     fun setLearned(skillId: String, learned: Boolean) {
-        viewModelScope.launch { repository.setChecked(DRIVER_CHARTS_ID, skillId, learned) }
+        viewModelScope.launch { repository.setChecked(routeId, skillId, learned) }
     }
 
     fun reset(driver: DriverState) {
-        viewModelScope.launch { repository.clearItems(DRIVER_CHARTS_ID, driver.skills.map { it.id }) }
+        viewModelScope.launch { repository.clearItems(routeId, driver.skills.map { it.id }) }
     }
 
     companion object {
-        val Factory = viewModelFactory {
+        fun factory(campaign: Campaign) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Xc2Application
                 DriverChartsViewModel(
+                    campaign,
                     app.container.referenceRepository,
                     app.container.checklistRepository,
                     app.container.settingsRepository

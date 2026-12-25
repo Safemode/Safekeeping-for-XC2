@@ -15,7 +15,7 @@ Sources:
 - [FrontierNav](https://frontiernav.net/wiki/xenoblade-chronicles-2) for where things are on the maps, which the tables
   don't have. Only positions are used, not its texts.
 - The PNG files in `maps/` at the top of the project for the pictures behind the points. `<map>_full.png` is named after
-  the map's address on FrontierNav and covers its whole square, which is what lines the points up.
+  the map's address on FrontierNav and covers its whole square, which is what lines the points up. Torna's are in `maps/torna/`.
 
 Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All three are git-ignored.
 
@@ -32,6 +32,8 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
 | `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
 | `maps.py` | Maps: points, pictures (WebP in `assets/maps`), and the maps each entry is on |
+| `torna.py` | Everything for Torna ~ The Golden Country, maps included. Its files all start with `torna_`. |
+| `linker.py`, `navmap.py` | Shared by both games: finding names in a text, and reading positions and pictures |
 | `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
 
 `hand/` holds everything written by hand: story notes and steps, tips, the combat guide, and wording

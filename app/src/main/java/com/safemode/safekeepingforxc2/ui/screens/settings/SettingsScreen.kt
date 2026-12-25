@@ -125,7 +125,8 @@ fun SettingsScreen(
         SwitchRow(
             label = "Expansion Pass",
             description = "Quests, Blades, Challenge Battles and salvage points added by the " +
-                "Expansion Pass. When off they are hidden and left out of every count.",
+                "Expansion Pass, and everything under Torna. When off they are hidden and left out " +
+                "of every count.",
             checked = expansionPass,
             onCheckedChange = viewModel::setExpansionPass
         )

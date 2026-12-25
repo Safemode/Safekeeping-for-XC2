@@ -13,6 +13,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.screens.charts.AffinityChartsScreen
@@ -92,10 +93,12 @@ fun Xc2NavHost(
         { tips -> onScreenHelpChange(destination.route, tips) }
 
     val openChart: (String) -> Unit = { bladeId ->
-        navController.navigateToEntry(Xc2Destination.AffinityCharts.route, bladeId)
+        navController.navigateToEntry(Campaign.of(bladeId).affinityChartsId, bladeId)
     }
 
-    val openMap: (MapFocus) -> Unit = { focus -> navController.navigateToEntry(Xc2Destination.Maps.route, focus.id) }
+    val openMap: (MapFocus) -> Unit = { focus ->
+        navController.navigateToEntry(Campaign.of(focus.mapId).mapsId, focus.id)
+    }
 
     // One sheet for every screen, over whichever of them opened it.
     val sheet: EntrySheetViewModel = viewModel(factory = EntrySheetViewModel.Factory)
@@ -146,17 +149,28 @@ fun Xc2NavHost(
 
         composable(Xc2Destination.Settings.route) { SettingsScreen() }
 
-        composable(focusPattern(Xc2Destination.AffinityCharts.route), focusArguments) { entry ->
-            AffinityChartsScreen(
-                focusBladeId = entry.focusId,
-                onBackHandlerChange = backHandlerFor(Xc2Destination.AffinityCharts),
-                onHelpChange = helpFor(Xc2Destination.AffinityCharts),
-                onOpenLink = sheet::open
-            )
+        listOf(
+            Campaign.MAIN to Xc2Destination.AffinityCharts,
+            Campaign.TORNA to Xc2Destination.TornaAffinityCharts
+        ).forEach { (campaign, destination) ->
+            composable(focusPattern(destination.route), focusArguments) { entry ->
+                AffinityChartsScreen(
+                    campaign = campaign,
+                    focusBladeId = entry.focusId,
+                    onBackHandlerChange = backHandlerFor(destination),
+                    onHelpChange = helpFor(destination),
+                    onOpenLink = sheet::open
+                )
+            }
         }
 
-        composable(Xc2Destination.DriverCharts.route) {
-            DriverChartsScreen(onHelpChange = helpFor(Xc2Destination.DriverCharts))
+        listOf(
+            Campaign.MAIN to Xc2Destination.DriverCharts,
+            Campaign.TORNA to Xc2Destination.TornaDriverCharts
+        ).forEach { (campaign, destination) ->
+            composable(destination.route) {
+                DriverChartsScreen(campaign = campaign, onHelpChange = helpFor(destination))
+            }
         }
 
         composable(focusPattern(Xc2Destination.Salvage.route), focusArguments) { entry ->
@@ -168,13 +182,19 @@ fun Xc2NavHost(
             )
         }
 
-        composable(focusPattern(Xc2Destination.Maps.route), focusArguments) { entry ->
-            MapsScreen(
-                focusId = entry.focusId,
-                onBackHandlerChange = backHandlerFor(Xc2Destination.Maps),
-                onHelpChange = helpFor(Xc2Destination.Maps),
-                onOpenLink = sheet::open
-            )
+        listOf(
+            Campaign.MAIN to Xc2Destination.Maps,
+            Campaign.TORNA to Xc2Destination.TornaMaps
+        ).forEach { (campaign, destination) ->
+            composable(focusPattern(destination.route), focusArguments) { entry ->
+                MapsScreen(
+                    campaign = campaign,
+                    focusId = entry.focusId,
+                    onBackHandlerChange = backHandlerFor(destination),
+                    onHelpChange = helpFor(destination),
+                    onOpenLink = sheet::open
+                )
+            }
         }
 
         composable(Xc2Destination.BladeCombos.route) {

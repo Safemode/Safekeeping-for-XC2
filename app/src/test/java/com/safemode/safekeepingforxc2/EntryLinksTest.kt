@@ -1,5 +1,6 @@
 package com.safemode.safekeepingforxc2
 
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
@@ -47,7 +48,7 @@ class EntryLinksTest {
     fun `every link leads to an entry`() = runBlocking {
         val ids = Categories.all.associate { category -> category.id to reference.items(category.id).map { it.id }.toSet() }
         val fromEntries = Categories.all.flatMap { category -> reference.items(category.id).flatMap { it.links } }
-        val fromCharts = reference.bladeCharts().flatMap { it.columns }.flatMap { it.nodes }.flatMap { it.links }
+        val fromCharts = Campaign.entries.flatMap { reference.bladeCharts(it) }.flatMap { it.columns }.flatMap { it.nodes }.flatMap { it.links }
         assertTrue(fromEntries.isNotEmpty() && fromCharts.isNotEmpty())
         val broken = (fromEntries + fromCharts).filter { it.itemId !in ids[it.categoryId].orEmpty() }
         assertEquals(emptyList<EntryLink>(), broken)
@@ -63,7 +64,7 @@ class EntryLinksTest {
                 assertTrue("${item.title} links to itself", item.links.none { it.categoryId == category.id && it.itemId == item.id })
             }
         }
-        reference.bladeCharts().flatMap { it.columns }.flatMap { it.nodes }.forEach { node ->
+        Campaign.entries.flatMap { reference.bladeCharts(it) }.flatMap { it.columns }.flatMap { it.nodes }.forEach { node ->
             assertEquals(node.links.toSet(), node.requirement.orEmpty().linkSpans(node.links).map { it.link }.toSet())
         }
     }
@@ -71,9 +72,9 @@ class EntryLinksTest {
     /** A quest that asks for a collectible, treasure or pouch item the app lists has to link to it. */
     @Test
     fun `items a quest collects are linked`() = runBlocking {
-        val items = listOf("collectibles", "treasures", "pouch_items", "accessories", "core_chips")
+        val items = listOf("collectibles", "treasures", "pouch_items", "accessories", "core_chips", "torna_collectibles", "torna_pouch_items")
             .flatMap { reference.items(it) }.map { it.title }.toSet()
-        val missing = listOf("quests_side", "quests_blade", "quests_dlc").flatMap { reference.items(it) }.flatMap { quest ->
+        val missing = listOf("quests_side", "quests_blade", "quests_dlc", "torna_quests").flatMap { reference.items(it) }.flatMap { quest ->
             quest.steps.mapNotNull { Regex("^Collect (?:\\d+x )?(.+?)(?: \\(from .+| in [A-Z].*| for [A-Z].*)?$").find(it)?.groupValues?.get(1) }
                 .filter { it in items && quest.links.none { link -> link.name == it } }
         }

@@ -1,57 +1,6 @@
 from core import *
-from charts import achtask
+from charts import *
 B=I('CHR_Bl')
-CO={}
-for l in open('hand/charts.txt',encoding='utf-8'):
-    k,v=l.rstrip('\n').split('|',1); CO[k]=v
-CAT={'25':'own {n} shop deeds','Insect':'Hold {n} insects','16':'Hold {n} Art pouch items','17':'Hold {n} Literature pouch items','12':'Hold {n} Seafood pouch items','11':'Hold {n} Meat pouch items'}
-MAPSHORT=[('Argentum Trade Guild','Argentum'),('Gormott Province','Gormott'),('Kingdom of Uraya','Uraya'),('Empire of Mor Ardain','Mor Ardain'),('Kingdom of Tantal','Tantal'),('Leftherian Archipelago','Leftheria'),('Indoline Praetorium','Indol')]
-UNC=[]
-def req(k,i,sp,bl):
-    log=clean(k[f'TaskLog{i}']); key=f"{k['ID']}.{i}"
-    if key in CO: return CO[key],1
-    m=re.search(r'Heart-to-Heart ["\'](.+?)["\'](?:[.,]| at|$)',log)
-    if m and k[f'TaskType{i}']=='QuestCondition':
-        inn=re.search(r"(?:at the inn in|Stay at the inn in|inn in) ([A-Z][A-Za-z ,]+?)(?: to| and|, then|\.|$)",log); c=re.search(r"at (Corr?inne's(?: House)?)",log)
-        w=''
-        if inn: w=f' (starts at the inn in {inn.group(1).strip(", ")})'
-        elif c: w=" (starts at Corinne's House)"
-        return f'Watch the heart-to-heart "{m.group(1)}"{w}',1
-    m=re.search(r'Merc Mission "(.+?)"',log)
-    if m and k[f'TaskType{i}']=='QuestCondition': return f'Finish the Merc Mission "{m.group(1)}"',1
-    if k[f'TaskType{i}']=='Collect':
-        r=get(k,f'TaskID{i}')
-        if r and r.get('Category') in CAT and not ok(clean(r.get('ItemID',''))):
-            c=int(r['Count']); s=CAT[r['Category']].format(n=c); s=s[0].upper()+s[1:]; return re.sub(r'^(Own 1 shop deed)s',r'\1',s),(c if c>1 else 1)
-    t,c=achtask(k,i,bl,sp)
-    if t is None: UNC.append((bl,key,log)); t='?'
-    t=re.sub(r'Defeat (\d+) of: ([^,]+)$',r'Defeat \1x \2',t)
-    t=re.sub(r'^Collect 1x ','Collect ',t)
-    for a,b in MAPSHORT: t=t.replace(a,b)
-    return t,c
-def tiers(setid,sp,bl):
-    st=I('FLD_AchievementSet').get(setid); out=[]
-    if not st: return out
-    for j in range(1,6):
-        aid=st.get(f'AchievementID{j}')
-        if not aid or aid not in I('FLD_AchievementList'): continue
-        q=get(I('FLD_AchievementList')[aid],'Task'); rq=[];cnt=1
-        if q:
-            for x in chain('FLD_QuestListAchievement',q):
-                k=I('FLD_QuestTaskAchievement').get(x['PurposeID'])
-                if not k: continue
-                for i in range(1,5):
-                    if k[f'TaskType{i}']:
-                        t,c=req(k,i,sp,bl)
-                        if t in rq: continue
-                        rq.append(t); cnt=c if len(rq)==1 else 1
-        out.append((j,'; '.join(rq),cnt))
-    return out
-def sp_eff(a,lv):
-    r=a.get(f'DmgMgn{lv}'); e=eref(a,f'Enhance{lv}'); o=[]
-    if r not in(None,'','0'): o.append(f'{r}% damage')
-    if e: o.append(e)
-    return ', '.join(o)
 KEEP=[str(i) for i in list(range(1001,1003))+list(range(1004,1012))+list(range(1014,1042))+list(range(1043,1051))+[1104,1105,1106,1107,1108,1109,1111]]
 STAT=[('HpMaxRev','Max HP'),('StrengthRev','Strength'),('PowEtherRev','Ether'),('DexRev','Dexterity'),('AgilityRev','Agility'),('LuckRev','Luck')]
 HOW={'Pyra':'Story, Chapter 1','Mythra':'Story, Chapter 4','Dromarch':'Story, joins with Nia in Chapter 2','Poppi α':'Story, Chapter 2','Poppi QT':'Story, Chapter 4','Poppi QTπ':'Quest "Powered-Up Poppi", after the heart-to-heart "Growing Up"','Roc':'Story, Chapter 4','Brighid':'Story, joins with Mòrag','Pandoria':'Story, joins with Zeke','Nia':'Story, Chapter 7','Aegaeon':'Story, Chapter 7','Wulfric':'Story, Chapter 4 (Beastly Core Crystal)','Kasandra':'Lucky Core Crystal, from the Greedy Monster at the Near Chansagh Wastes salvage point','Praxis':'Quest "Crystal Clear"','Theory':'Quest "Blade-Sharp Memory"','Vess':'Quest "Tranquility"','Sheba':'Inherited Core Crystal, sold in Torigoth','Herald':'Sealed Core Crystal, from Chapter 6: break the wall near the south exit of Theosoir (Superstrength, Earth Mastery) and make the offering','Mikhail':'New Game Plus: talk to him at Megaflote Base after Chapter 9','Poppibuster':'Quest "Shiny New Power"','Shulk':'Joins at the Land of Challenge. Usable elsewhere after "Dino Drama"','Fiora':'Joins at the Land of Challenge. Usable elsewhere after "Dino Drama"','Elma':'Challenge Battle "Otherworldly Fighter". Usable elsewhere after "Elma: Redux"','Corvin':'Divine Core Crystal','Crossette':'Ebullient Core Crystal','Dagas (awakened)':'Finish Dagas\'s quest "Lost Kingdom". His chart starts over and he gets new skills'}

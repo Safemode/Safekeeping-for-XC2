@@ -1,15 +1,13 @@
 package com.safemode.safekeepingforxc2.data.repository
 
-import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.BladeChart
 import com.safemode.safekeepingforxc2.data.reference.BladeInfo
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ComboRoute
 import com.safemode.safekeepingforxc2.data.reference.ComboStep
-import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.Drop
 import com.safemode.safekeepingforxc2.data.reference.DriverChart
-import com.safemode.safekeepingforxc2.data.reference.MAPS_ID
 import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
@@ -54,15 +52,19 @@ class ReferenceRepository(
         else -> list(categoryId, ReferenceItem::class.java)
     }
 
-    suspend fun blades(): List<BladeInfo> = list("blade_info", BladeInfo::class.java)
+    suspend fun blades(campaign: Campaign = Campaign.MAIN): List<BladeInfo> =
+        list(campaign.bladeInfoFile, BladeInfo::class.java)
 
-    suspend fun bladeCharts(): List<BladeChart> = list("charts", BladeChart::class.java)
+    suspend fun bladeCharts(campaign: Campaign = Campaign.MAIN): List<BladeChart> =
+        list(campaign.bladeChartsFile, BladeChart::class.java)
 
-    suspend fun driverCharts(): List<DriverChart> = list("driver_charts", DriverChart::class.java)
+    suspend fun driverCharts(campaign: Campaign = Campaign.MAIN): List<DriverChart> =
+        list(campaign.driverChartsId, DriverChart::class.java)
 
     suspend fun salvagePoints(): List<SalvagePoint> = list(SALVAGE_ID, SalvagePoint::class.java)
 
-    suspend fun maps(): MapData = parsed(MAPS_ID, MapData::class.java)
+    suspend fun maps(campaign: Campaign = Campaign.MAIN): MapData =
+        parsed(campaign.mapsId, MapData::class.java)
 
     suspend fun comboRoutes(): List<ComboRoute> {
         val steps = list("combos", ComboStep::class.java)
@@ -75,9 +77,10 @@ class ReferenceRepository(
 
     /** Every tickable entry behind [routeId], or an empty list for a screen that tracks nothing. */
     suspend fun trackedEntries(routeId: String): List<TrackedEntry> = when (routeId) {
-        AFFINITY_CHARTS_ID -> {
-            val blades = blades().associateBy { it.id }
-            bladeCharts().flatMap { chart ->
+        in affinityChartRoutes -> {
+            val campaign = Campaign.of(routeId)
+            val blades = blades(campaign).associateBy { it.id }
+            bladeCharts(campaign).flatMap { chart ->
                 val blade = blades[chart.id]
                 chart.nodeIds.map {
                     TrackedEntry(it, blade?.dlc ?: false, blade?.ng ?: false, blade?.sw2 ?: false)
@@ -85,8 +88,13 @@ class ReferenceRepository(
             }
         }
 
-        DRIVER_CHARTS_ID -> driverCharts().flatMap { chart ->
-            chart.skills.map { TrackedEntry(chart.skillId(it), dlc = false, ng = it.round > 1, sw2 = false) }
+        in driverChartRoutes -> {
+            val campaign = Campaign.of(routeId)
+            driverCharts(campaign).flatMap { chart ->
+                chart.skills.map {
+                    TrackedEntry(chart.skillId(it), dlc = campaign == Campaign.TORNA, ng = it.round > 1, sw2 = false)
+                }
+            }
         }
 
         else -> if (Categories.byId(routeId)?.trackProgress == true) {
@@ -115,6 +123,9 @@ class ReferenceRepository(
     private fun ConcurrentHashMap<String, Mutex>.lockFor(key: String): Mutex =
         this[key] ?: Mutex().let { putIfAbsent(key, it) ?: it }
 }
+
+private val affinityChartRoutes = Campaign.entries.map { it.affinityChartsId }
+private val driverChartRoutes = Campaign.entries.map { it.driverChartsId }
 
 /** A salvage point as a list entry, for Favorites and the global search. */
 private fun SalvagePoint.asItem() = ReferenceItem(

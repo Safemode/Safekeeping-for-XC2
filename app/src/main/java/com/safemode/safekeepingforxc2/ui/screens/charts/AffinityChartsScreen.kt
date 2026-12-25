@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.ElementChips
@@ -48,13 +50,17 @@ import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
 
-private val LIST_TIPS = listOf(
+private fun listTips(campaign: Campaign) = listOf(
     HelpTip(Icons.Outlined.TouchApp, "Pick a Blade to open its chart."),
     HelpTip(
         Icons.Outlined.Info,
         "Search by Blade, weapon or role, or by what you are about to do: \"tirkin\" finds every " +
-            "locked node that needs a Tirkin defeated. Awakened shows only the Blades you have " +
-            "ticked in Rare Blades."
+            "locked node that needs a Tirkin defeated." +
+            if (campaign == Campaign.TORNA) {
+                ""
+            } else {
+                " Awakened shows only the Blades you have ticked in Rare Blades."
+            }
     )
 )
 
@@ -74,13 +80,14 @@ private val CHART_TIPS = listOf(
 @Composable
 fun AffinityChartsScreen(
     modifier: Modifier = Modifier,
+    campaign: Campaign = Campaign.MAIN,
     /** The Blade whose chart a link asked for. */
     focusBladeId: String? = null,
     onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     /** Shows something a node's requirement names. */
     onOpenLink: (EntryLink) -> Unit = {},
-    viewModel: AffinityChartsViewModel = viewModel(factory = AffinityChartsViewModel.Factory)
+    viewModel: AffinityChartsViewModel = viewModel(factory = AffinityChartsViewModel.factory(campaign))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -90,7 +97,8 @@ fun AffinityChartsScreen(
     // Kept here rather than in the list, so it survives a chart being opened over it.
     val gridState = rememberLazyGridState()
 
-    ScreenHelpEffect(tips = if (chart != null) CHART_TIPS else LIST_TIPS, onHelpChange = onHelpChange)
+    val tips = remember(campaign, chart == null) { if (chart != null) CHART_TIPS else listTips(campaign) }
+    ScreenHelpEffect(tips = tips, onHelpChange = onHelpChange)
 
     // Back closes the node card, then a chart opened from this list, then clears the search. A chart opened by a link
     // is left to the normal back, which returns to wherever the link was.
@@ -152,11 +160,14 @@ fun AffinityChartsScreen(
                             selected = state.elements,
                             onToggle = viewModel::toggleElement,
                             leading = {
-                                FilterChip(
-                                    selected = state.awakenedOnly,
-                                    onClick = viewModel::toggleAwakenedOnly,
-                                    label = { Text("Awakened") }
-                                )
+                                // Torna's Blades are with you from the start.
+                                if (campaign == Campaign.MAIN) {
+                                    FilterChip(
+                                        selected = state.awakenedOnly,
+                                        onClick = viewModel::toggleAwakenedOnly,
+                                        label = { Text("Awakened") }
+                                    )
+                                }
                             },
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
@@ -165,10 +176,11 @@ fun AffinityChartsScreen(
                 if (state.rows.isEmpty()) {
                     item(key = "none", span = { GridItemSpan(maxLineSpan) }) {
                         Text(
-                            text = if (state.awakenedOnly) {
-                                "No awakened Blade matches. Tick the Blades you have in the Rare Blades list."
-                            } else {
-                                "No Blade matches."
+                            text = when {
+                                state.total.total == 0 -> Campaign.SWITCHED_OFF
+                                state.awakenedOnly ->
+                                    "No awakened Blade matches. Tick the Blades you have in the Rare Blades list."
+                                else -> "No Blade matches."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -200,7 +212,11 @@ private fun BladeCard(row: BladeRow, onClick: () -> Unit, modifier: Modifier = M
                 ElementDot(row.blade.element, modifier = Modifier.padding(end = 10.dp))
                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(text = row.blade.name, style = MaterialTheme.typography.titleMedium)
-                    RequirementBadges(dlc = row.blade.dlc, ng = row.blade.ng, sw2 = row.blade.sw2)
+                    RequirementBadges(
+                        dlc = row.blade.dlc && Campaign.of(row.blade.id).showsExpansionBadge,
+                        ng = row.blade.ng,
+                        sw2 = row.blade.sw2
+                    )
                 }
                 if (row.progress.total > 0 && row.progress.found == row.progress.total) {
                     Icon(

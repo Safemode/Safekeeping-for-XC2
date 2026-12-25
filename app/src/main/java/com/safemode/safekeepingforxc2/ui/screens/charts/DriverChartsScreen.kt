@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
@@ -55,8 +56,9 @@ internal fun formatSp(sp: Int): String = "%,d SP".format(Locale.US, sp)
 @Composable
 fun DriverChartsScreen(
     modifier: Modifier = Modifier,
+    campaign: Campaign = Campaign.MAIN,
     onHelpChange: (List<HelpTip>?) -> Unit = {},
-    viewModel: DriverChartsViewModel = viewModel(factory = DriverChartsViewModel.Factory)
+    viewModel: DriverChartsViewModel = viewModel(factory = DriverChartsViewModel.factory(campaign))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -66,7 +68,16 @@ fun DriverChartsScreen(
 
     if (driver == null) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (state.isLoading) CircularProgressIndicator()
+            if (state.isLoading) {
+                CircularProgressIndicator()
+            } else {
+                Text(
+                    text = Campaign.SWITCHED_OFF,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
         }
         return
     }

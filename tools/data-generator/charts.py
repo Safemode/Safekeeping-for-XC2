@@ -1,4 +1,4 @@
-from quests import *
+from core import *
 E_=I('BTL_Enhance')
 STAT={ '19':'Put an item in a pouch','20':'Finish {n} Merc Missions','21':'Fall {n} peds from a height','22':'Talk to people {n} times','23':'Talk to {n} different people','24':'Speak to a Gormotti {n} times','26':'Speak to an Ardainian {n} times','28':'Speak to a Tantalese {n} times','29':'Speak to a Nopon {n} times','31':'Speak to women {n} times',
 '1':'Finish {n} quests (total)','2':'Jump {n} times (total)','4':'Salvage {n} times (total)','5':'Get {n} collectibles (total)','6':'Collect {n} wood items','7':'Collect {n} flowers','8':'Collect {n} vegetables','9':'Collect {n} insects','10':'Collect {n} fish','11':'Collect {n} ore','13':'Collect {n} mechanical items','15':'Salvage {n} treasures',
@@ -54,6 +54,58 @@ def blade_chart(b,un):
     for i in(1,2,3): col.append((f'bs{i}',get(b,f'BSkill{i}'),tiers(b[f'SkillAchievement{i}'],None)))
     for i in(1,2,3): col.append((f'fs{i}',get(b,f'FSkill{i}'),tiers(b[f'FskillAchivement{i}'],None)))
     return col
+# What a node needs, in full: the tables, then the hand-written lines for what they leave out.
+CO={}
+for l in open('hand/charts.txt',encoding='utf-8'):
+    k,v=l.rstrip('\n').split('|',1); CO[k]=v
+CAT={'25':'own {n} shop deeds','Insect':'Hold {n} insects','16':'Hold {n} Art pouch items','17':'Hold {n} Literature pouch items','12':'Hold {n} Seafood pouch items','11':'Hold {n} Meat pouch items'}
+MAPSHORT=[('Argentum Trade Guild','Argentum'),('Gormott Province','Gormott'),('Kingdom of Uraya','Uraya'),('Empire of Mor Ardain','Mor Ardain'),('Kingdom of Tantal','Tantal'),('Leftherian Archipelago','Leftheria'),('Indoline Praetorium','Indol')]
+UNC=[]
+def req(k,i,sp,bl):
+    log=clean(k[f'TaskLog{i}']); key=f"{k['ID']}.{i}"
+    if key in CO: t,_,c=CO[key].partition('|'); return t,int(c or 1)     # with how many times, when a line ends in |15
+    m=re.search(r'Heart-to-Heart ["\'](.+?)["\'](?:[.,]| at|$)',log)
+    if m and k[f'TaskType{i}']=='QuestCondition':
+        inn=re.search(r"(?:at the inn in|Stay at the inn in|inn in) ([A-Z][A-Za-z ,]+?)(?: to| and|, then|\.|$)",log); c=re.search(r"at (Corr?inne's(?: House)?)",log)
+        w=''
+        if inn: w=f' (starts at the inn in {inn.group(1).strip(", ")})'
+        elif c: w=" (starts at Corinne's House)"
+        return f'Watch the heart-to-heart "{m.group(1)}"{w}',1
+    m=re.search(r'Merc Mission "(.+?)"',log)
+    if m and k[f'TaskType{i}']=='QuestCondition': return f'Finish the Merc Mission "{m.group(1)}"',1
+    if k[f'TaskType{i}']=='Collect':
+        r=get(k,f'TaskID{i}')
+        if r and r.get('Category') in CAT and not ok(clean(r.get('ItemID',''))):
+            c=int(r['Count']); s=CAT[r['Category']].format(n=c); s=s[0].upper()+s[1:]; return re.sub(r'^(Own 1 shop deed)s',r'\1',s),(c if c>1 else 1)
+    t,c=achtask(k,i,bl,sp)
+    if t is None: UNC.append((bl,key,log)); t='?'
+    t=re.sub(r'Defeat (\d+) of: ([^,]+)$',r'Defeat \1x \2',t)
+    t=re.sub(r'^Collect 1x ','Collect ',t)
+    for a,b in MAPSHORT: t=t.replace(a,b)
+    return t,c
+def tiers(setid,sp,bl):
+    st=I('FLD_AchievementSet').get(setid); out=[]
+    if not st: return out
+    for j in range(1,6):
+        aid=st.get(f'AchievementID{j}')
+        if not aid or aid not in I('FLD_AchievementList'): continue
+        q=get(I('FLD_AchievementList')[aid],'Task'); rq=[];cnt=1
+        if q:
+            for x in chain('FLD_QuestListAchievement',q):
+                k=I('FLD_QuestTaskAchievement').get(x['PurposeID'])
+                if not k: continue
+                for i in range(1,5):
+                    if k[f'TaskType{i}']:
+                        t,c=req(k,i,sp,bl)
+                        if t in rq: continue
+                        rq.append(t); cnt=c if len(rq)==1 else 1
+        out.append((j,'; '.join(rq),cnt))
+    return out
+def sp_eff(a,lv):
+    r=a.get(f'DmgMgn{lv}'); e=eref(a,f'Enhance{lv}'); o=[]
+    if r not in(None,'','0'): o.append(f'{r}% damage')
+    if e: o.append(e)
+    return ', '.join(o)
 if __name__=='__main__':
     un=[]; tot=0
     ids=[r['ID'] for r in T('CHR_Bl') if r['KeyAchievement'] not in('','0') and ok(clean(r['Name']))]

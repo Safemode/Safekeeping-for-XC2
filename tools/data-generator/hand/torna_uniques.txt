@@ -1,0 +1,21 @@
+# Torna's unique monsters: name | region | place | where to look or what brings it out ("-" for nothing to add)
+Everdark Erg | Lasaria Region | Lasaria Woodland | Flies around the woodland once the story has moved on to Aletta.
+Harbinger Cavill | Lasaria Region | Haradd Hills | Far stronger than what lives around it when you first pass through.
+Ionospheric Mitchell | Lasaria Region | Uccar's Trail | Floats just off the side of the trail.
+Overaffectionate Murph | Gormott | Lascham Cove | Just outside the cove.
+Handwringing Bigelow | Gormott | Serene Springside | -
+Erratic Goliante | Gormott | Saints' Practice Grounds | Among the Tirkin.
+Ravine Bunnit | Gormott | Hoary Weald Camp | On a ledge above the camp, with several Foray Bunnits.
+Gourmand Galgan | Aletta Region | Ancient Lakebed | Can heal itself in full and grow to Lv. 41 during the fight, so keep it toppled.
+Scowling Quincy | Aletta Region | Tirkin Cliff Colony | On the lowest level of the colony, with two others beside it.
+Lunar Amaruq | Aletta Region | Hyber Village | Just outside the village.
+Nomadic Rusholme | Aletta Region | Behemoth's Roost | Takes over the den once the Grafton Feris has been defeated in "Robbed of Repast".
+Flying Fortress Desmor | Aletta Region | Dannagh Region, Aletta Region | Flies over both regions. Easiest to reach from the south-eastern edge of the Turqos Plateau.
+Interceptor Grace | Dannagh Region | The Great Breaksand | In a cave below the sand.
+Sleepwalker Mork | Dannagh Region | Peln, Pilgrims' Springland | -
+Beatific Ophelia | Dannagh Region | Loftin Nature Preserve | Takes 50% more to break.
+Sequestered Ludd | Tornan Titan Interior | Pulsating Passage | -
+Sentinel Carpathia | Lasaria Region | Great Crater | Appears after buying its location from Golden Beast Info for 50,000 G.
+Herculean Gibson | Aletta Region | Wrackham Moor | Appears after buying its location from Golden Beast Info for 200,000 G. Runs along the path from the Militia Garrison.
+Mesmer Tlaloc | Dannagh Region | Streamsand Corridor | Appears after buying its location from Golden Beast Info for 400,000 G.
+Hurricane Anise | Tornan Titan Interior | Pedestal of Stargazing | Appears after buying its location from Golden Beast Info for 700,000 G. The strongest enemy in Torna.
