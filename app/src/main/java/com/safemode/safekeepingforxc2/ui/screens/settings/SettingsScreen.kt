@@ -411,9 +411,16 @@ private fun AboutSection() {
             )
         }
     )
+    LinkRow(
+        label = "Maps",
+        value = "FrontierNav (frontiernav.net)",
+        onClick = { uriHandler.openUri("https://frontiernav.net/wiki/xenoblade-chronicles-2") }
+    )
     Text(
         text = "Lists and numbers come from the game's own data tables, as published by " +
             "xenobladedata.github.io, and were checked against the two community spreadsheets above. " +
+            "The map pictures and where things are on them come from the FrontierNav community, " +
+            "shared under CC BY-SA 4.0. The pictures were trimmed and resized for the app. " +
             "The descriptions and tips are this app's own. Corrections are welcome through Send " +
             "feedback.",
         style = MaterialTheme.typography.bodySmall,
@@ -422,7 +429,8 @@ private fun AboutSection() {
     )
     Text(
         text = "Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made " +
-            "guide and is not affiliated with or endorsed by Nintendo or Monolith Soft.",
+            "guide and is not affiliated with or endorsed by Nintendo or Monolith Soft. The map " +
+            "artwork is theirs.",
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp)

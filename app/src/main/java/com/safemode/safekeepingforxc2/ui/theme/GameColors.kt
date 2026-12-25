@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.safemode.safekeepingforxc2.data.reference.Element
+import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
 
 /*
@@ -49,3 +50,23 @@ val ChartBandBottom = Color(0xFF7A45A8)
 /** Dark or light text, whichever reads on [background]. For the fixed colors above only. */
 fun contentColorOn(background: Color): Color =
     if (background.luminance() > 0.4f) Color.Black.copy(alpha = 0.87f) else Color.White
+
+/** A marker on a map. Every collection point is a shovel, so its color is what tells the type. */
+val MapKind.color: Color
+    get() = when (this) {
+        MapKind.TRAVEL -> Color(0xFFF2F2F2)
+        MapKind.PLACE -> Color(0xFFA9B4C6)
+        MapKind.SECRET -> Color(0xFF6B5CA5)
+        MapKind.TREASURE -> Color(0xFFF0C341)
+        MapKind.UNIQUE -> Color(0xFFC93B3B)
+        MapKind.SALVAGE -> Color(0xFF167E8C)
+        MapKind.QUEST -> Color(0xFF2F5FC4)
+        MapKind.HEART -> Color(0xFFE77FA8)
+        MapKind.CLIMB -> Color(0xFF7A5230)
+        MapKind.AGRONOMY -> Color(0xFFE08A2E)
+        MapKind.BOTANY -> Color(0xFF3FA04B)
+        MapKind.ENTOMOLOGY -> Color(0xFFA24FC0)
+        MapKind.FORESTRY -> Color(0xFFB88A55)
+        MapKind.ICHTHYOLOGY -> Color(0xFF46A8E6)
+        MapKind.MINERALOGY -> Color(0xFF7C8794)
+    }

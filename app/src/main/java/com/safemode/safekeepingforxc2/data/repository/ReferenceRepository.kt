@@ -9,6 +9,8 @@ import com.safemode.safekeepingforxc2.data.reference.ComboStep
 import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.Drop
 import com.safemode.safekeepingforxc2.data.reference.DriverChart
+import com.safemode.safekeepingforxc2.data.reference.MAPS_ID
+import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
@@ -59,6 +61,8 @@ class ReferenceRepository(
     suspend fun driverCharts(): List<DriverChart> = list("driver_charts", DriverChart::class.java)
 
     suspend fun salvagePoints(): List<SalvagePoint> = list(SALVAGE_ID, SalvagePoint::class.java)
+
+    suspend fun maps(): MapData = parsed(MAPS_ID, MapData::class.java)
 
     suspend fun comboRoutes(): List<ComboRoute> {
         val steps = list("combos", ComboStep::class.java)
@@ -123,7 +127,8 @@ private fun SalvagePoint.asItem() = ReferenceItem(
     // Searchable, so a treasure's name on Home finds the points that give it.
     steps = variants.flatMap { it.cylinders }
         .flatMap { table -> (table.treasure + table.items).map { it.name } }
-        .distinct()
+        .distinct(),
+    maps = maps
 )
 
 private object DropAdapter {

@@ -10,7 +10,8 @@ data class SalvagePoint(
     val note: String? = null,
     val dlc: Boolean = false,
     /** Usually one. A point the story changes has a before and an after. */
-    val variants: List<SalvageVariant>
+    val variants: List<SalvageVariant>,
+    val maps: List<MapSpot> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)

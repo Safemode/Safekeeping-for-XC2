@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.MapSpot
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 
 /** The panel under an expanded row: its facts, then its steps, then where else it leads. */
@@ -30,7 +31,9 @@ fun ItemDetails(
     /** Opens the entry's affinity chart. Only used for an entry that has one. */
     onOpenChart: (() -> Unit)? = null,
     /** Opens something the entry needs. Without it the names stay plain text. */
-    onOpenLink: ((EntryLink) -> Unit)? = null
+    onOpenLink: ((EntryLink) -> Unit)? = null,
+    /** Opens a map the entry is on. */
+    onOpenMap: ((MapSpot) -> Unit)? = null
 ) {
     DetailPanel(modifier) {
         item.facts.forEach { fact ->
@@ -79,6 +82,7 @@ fun ItemDetails(
                 }
             }
         }
+        if (onOpenMap != null) MapSpots(item.maps, onOpenMap)
         if (item.chart && onOpenChart != null) {
             FilledTonalButton(onClick = onOpenChart, modifier = Modifier.padding(top = 4.dp)) {
                 Text("Open affinity chart")

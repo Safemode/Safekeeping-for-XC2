@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.ui.components.ItemDetails
 import com.safemode.safekeepingforxc2.ui.components.NEW_GAME_PLUS_BADGE
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
@@ -45,7 +46,8 @@ fun EntrySheet(
     onBack: () -> Unit,
     onClose: () -> Unit,
     onOpenInList: (SheetEntry) -> Unit,
-    onOpenChart: (bladeId: String) -> Unit
+    onOpenChart: (bladeId: String) -> Unit,
+    onOpenMap: (MapFocus) -> Unit
 ) {
     val entry = trail.lastOrNull() ?: return
     val item = entry.item
@@ -121,7 +123,8 @@ fun EntrySheet(
                         stepsLabel = entry.category.stepsLabel,
                         stepsOrdered = entry.category.stepsOrdered,
                         onOpenChart = { onOpenChart(item.id) },
-                        onOpenLink = onOpenLink
+                        onOpenLink = onOpenLink,
+                        onOpenMap = { onOpenMap(MapFocus(it.mapId, entry.category.id, item.id)) }
                     )
                 }
                 if (entry.isInList) {

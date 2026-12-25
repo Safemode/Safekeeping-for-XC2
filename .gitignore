@@ -11,6 +11,7 @@
 /captures
 .externalNativeBuild
 .cxx
+/maps
 
 /app/release/
 

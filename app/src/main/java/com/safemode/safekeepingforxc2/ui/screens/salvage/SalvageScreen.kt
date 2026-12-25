@@ -38,6 +38,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.data.reference.CylinderTable
 import com.safemode.safekeepingforxc2.data.reference.Drop
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
+import com.safemode.safekeepingforxc2.data.reference.MapSpot
+import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
 import com.safemode.safekeepingforxc2.data.reference.asPercent
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
@@ -48,6 +51,7 @@ import com.safemode.safekeepingforxc2.ui.components.FactRow
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.HiddenFoundNote
 import com.safemode.safekeepingforxc2.ui.components.HideFoundToggle
+import com.safemode.safekeepingforxc2.ui.components.MapSpots
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
@@ -96,6 +100,8 @@ fun SalvageScreen(
     focusPointId: String? = null,
     onSearchDismissChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
+    /** Shows a point's place on a map. */
+    onOpenMap: (MapFocus) -> Unit = {},
     viewModel: SalvageViewModel = viewModel(factory = SalvageViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -205,7 +211,8 @@ fun SalvageScreen(
                                 SalvageDetails(
                                     point = row.row.point,
                                     cylinder = cylinder,
-                                    onCylinderChange = { cylinder = it }
+                                    onCylinderChange = { cylinder = it },
+                                    onOpenMap = { onOpenMap(MapFocus(it.mapId, SALVAGE_ID, id)) }
                                 )
                             }
                         )
@@ -254,7 +261,12 @@ fun SalvageScreen(
 /** A point's odds with one cylinder, and with one side of the story where the story changes it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SalvageDetails(point: SalvagePoint, cylinder: String, onCylinderChange: (String) -> Unit) {
+private fun SalvageDetails(
+    point: SalvagePoint,
+    cylinder: String,
+    onCylinderChange: (String) -> Unit,
+    onOpenMap: (MapSpot) -> Unit
+) {
     var variantIndex by rememberSaveable(point.id) { mutableIntStateOf(0) }
     val variant = point.variants.getOrElse(variantIndex) { point.variants.first() }
     // A point that doesn't take the chosen cylinder shows its first one instead of nothing.
@@ -282,6 +294,7 @@ private fun SalvageDetails(point: SalvagePoint, cylinder: String, onCylinderChan
             }
         }
         CylinderOdds(table)
+        MapSpots(point.maps, onOpenMap)
     }
 }
 
