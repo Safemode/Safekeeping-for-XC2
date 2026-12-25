@@ -162,6 +162,13 @@ object Categories {
         trackProgress = false,
         sorts = setOf(NAME)
     )
+    val expansionGifts = ChecklistCategory(
+        id = "dlc_gifts",
+        label = "Expansion Pass Gifts",
+        expansionOnly = true,
+        sorts = setOf(NAME),
+        note = "Claim these from Expansion Pass in the main menu. Tick them as you collect them."
+    )
     val shops = ChecklistCategory(
         id = "shops",
         label = "Shops",
@@ -209,7 +216,8 @@ object Categories {
         sideQuests, bladeQuests, expansionQuests, heartToHearts, mercMissions, challengeBattles,
         rareBlades, driverArts, favoriteItems,
         salvagePoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
-        treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems, shops,
+        treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems,
+        expansionGifts, shops,
         bestiary, fieldSkills, poppiParts, combatGuide
     )
 

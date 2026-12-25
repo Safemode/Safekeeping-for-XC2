@@ -1,0 +1,65 @@
+# Mission|difficulty|bonus crystal, from the Xeno Series Wiki
+Crane Repairs|2|Common
+Nopon Veggie Stir-Fry|4|Common
+Avoiding Heavy Losses|4|Common
+Money, Money, Money|6|Common
+Flying Monsters|6|Common
+Big Catch Opportunity|8|Rare
+Nopon News|8|Rare
+Big Ship Escort|10|Rare
+Cooking Up a Feast|10|Rare
+Lifesaving|10|Rare
+Woodworking|2|Common
+Modeling Work|2|Common
+Landslide Prevention|2|Common
+Field Devastation|4|Common
+Wood Gathering|4|Common
+Armu Retrieval|4|Common
+Test of Courage|6|Common
+Forest Fire Prevention|6|Common
+Stranded Merchant|6|Common
+Gormott Secret Area|8|Rare
+Mock Maneuvers|8|Rare
+Arrest Warrant|8|Rare
+Wine Delivery|10|Rare
+Phantom Fruit|10|Rare
+Weird Water|10|Rare
+Goods Transport|2|Common
+Water Quality Check|4|Common
+Wonderful Stage|4|Common
+Road Repairs|6|Common
+Rare Goods Repairs|8|Common
+Source Security|10|Common
+Cooking Spices|2|Common
+Lunch of Love|2|Common
+Titan Weaponry|4|Common
+VIP Escort|4|Common
+Pest Extermination|4|Common
+Nopon Letter|6|Common
+Burned Wanted Posters|6|Common
+Mining Machine|6|Common
+Titan Research|8|Common
+Illegal Dumper|8|Rare
+Acquiring Rare Parts|8|Rare
+Street Patrols|10|Rare
+Hot Nopon|10|Rare
+Smuggler Arrest|10|Rare
+Lost Property|2|Common
+Parisax Extermination|4|Common
+Shellfish Savior|6|Common
+Memory Bracelet|6|Common
+Rex's Condition|8|Common
+Suspicious Ship|8|Common
+Yashima Festival|10|Common
+Energy Investigation|10|Common
+Elpys Investigation|10|Common
+Snow Removal|2|Common
+Exiting Tantal|4|Common
+Snow Flower|4|Common
+Carnivorous Beast|6|Common
+The Black Market|8|Rare
+Dandes Salt Cave|8|Rare
+Snow Survey|10|Rare
+Book Writing|10|Rare
+World in a Book|10|Rare
+Mysterious Lifeform|10|Rare

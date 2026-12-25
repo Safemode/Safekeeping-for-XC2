@@ -33,6 +33,8 @@ data class ReferenceItem(
     val dlc: Boolean = false,
     /** Needs New Game Plus. */
     val ng: Boolean = false,
+    /** Only in the Nintendo Switch 2 Edition. */
+    val sw2: Boolean = false,
     /** A rare Blade whose affinity chart can be opened from here. */
     val chart: Boolean = false
 ) {

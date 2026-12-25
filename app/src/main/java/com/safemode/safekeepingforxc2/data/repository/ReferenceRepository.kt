@@ -28,7 +28,7 @@ import java.lang.reflect.Type
 import java.util.concurrent.ConcurrentHashMap
 
 /** A tickable entry reduced to what counting needs. */
-data class TrackedEntry(val id: String, val dlc: Boolean, val ng: Boolean)
+data class TrackedEntry(val id: String, val dlc: Boolean, val ng: Boolean, val sw2: Boolean)
 
 /**
  * The bundled game data, parsed from `assets/data` the first time something asks for it and kept
@@ -75,16 +75,18 @@ class ReferenceRepository(
             val blades = blades().associateBy { it.id }
             bladeCharts().flatMap { chart ->
                 val blade = blades[chart.id]
-                chart.nodeIds.map { TrackedEntry(it, blade?.dlc ?: false, blade?.ng ?: false) }
+                chart.nodeIds.map {
+                    TrackedEntry(it, blade?.dlc ?: false, blade?.ng ?: false, blade?.sw2 ?: false)
+                }
             }
         }
 
         DRIVER_CHARTS_ID -> driverCharts().flatMap { chart ->
-            chart.skills.map { TrackedEntry(chart.skillId(it), dlc = false, ng = it.round > 1) }
+            chart.skills.map { TrackedEntry(chart.skillId(it), dlc = false, ng = it.round > 1, sw2 = false) }
         }
 
         else -> if (Categories.byId(routeId)?.trackProgress == true) {
-            items(routeId).map { TrackedEntry(it.id, it.dlc, it.ng) }
+            items(routeId).map { TrackedEntry(it.id, it.dlc, it.ng, it.sw2) }
         } else {
             emptyList()
         }

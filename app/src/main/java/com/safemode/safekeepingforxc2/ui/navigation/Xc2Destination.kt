@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Diversity3
@@ -170,7 +171,8 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.coreChips, Icons.Filled.Hexagon),
             Xc2Destination.Checklist(Categories.pouchItems, Icons.Filled.LocalCafe),
             Xc2Destination.Checklist(Categories.collectibles, Icons.Filled.LocalFlorist),
-            Xc2Destination.Checklist(Categories.miscItems, Icons.Filled.Diamond)
+            Xc2Destination.Checklist(Categories.miscItems, Icons.Filled.Diamond),
+            Xc2Destination.Checklist(Categories.expansionGifts, Icons.Filled.CardGiftcard)
         )
     ),
     DrawerEntry.Group(

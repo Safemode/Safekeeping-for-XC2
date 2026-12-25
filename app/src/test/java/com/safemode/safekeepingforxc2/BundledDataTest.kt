@@ -29,8 +29,9 @@ class BundledDataTest {
     fun `lists have the number of entries the game has`() = runBlocking {
         val expected = mapOf(
             "uniques" to 85, "heart_to_hearts" to 73, "deeds" to 52, "secret_areas" to 17,
-            "treasures" to 62, "salvage" to 41, "rare_blades" to 53, "quests_side" to 96,
-            "quests_blade" to 32, "quests_dlc" to 24, "challenge_battles" to 27
+            "treasures" to 62, "salvage" to 41, "rare_blades" to 55, "quests_side" to 98,
+            "quests_blade" to 33, "quests_dlc" to 24, "challenge_battles" to 27,
+            "dlc_gifts" to 26
         )
         assertEquals(expected, expected.mapValues { reference.items(it.key).size })
     }

@@ -68,6 +68,7 @@ fun SettingsScreen(
 ) {
     val expansionPass by viewModel.expansionPass.collectAsStateWithLifecycle()
     val newGamePlus by viewModel.newGamePlus.collectAsStateWithLifecycle()
+    val switch2 by viewModel.switch2.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
     val resetConfirmed by viewModel.resetConfirmed.collectAsStateWithLifecycle()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
@@ -134,6 +135,13 @@ fun SettingsScreen(
                 "off they are hidden and left out of every count.",
             checked = newGamePlus,
             onCheckedChange = viewModel::setNewGamePlus
+        )
+        SwitchRow(
+            label = "Switch 2 Edition",
+            description = "MOMO and the quests added by the Nintendo Switch 2 Edition. When off they " +
+                "are hidden and left out of every count.",
+            checked = switch2,
+            onCheckedChange = viewModel::setSwitch2
         )
         HorizontalDivider()
         SettingsSectionHeader("Appearance")

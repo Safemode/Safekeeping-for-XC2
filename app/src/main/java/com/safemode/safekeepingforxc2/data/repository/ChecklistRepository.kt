@@ -46,7 +46,7 @@ class ChecklistRepository(
         contentFilter
     ) { entries, checked, filter ->
         routeIds.mapIndexed { index, routeId ->
-            val counted = entries[index].filter { filter.includes(it.dlc, it.ng) }
+            val counted = entries[index].filter { filter.includes(it.dlc, it.ng, it.sw2) }
             val ticked = checked[routeId].orEmpty()
             ProgressCount(found = counted.count { it.id in ticked }, total = counted.size)
         }

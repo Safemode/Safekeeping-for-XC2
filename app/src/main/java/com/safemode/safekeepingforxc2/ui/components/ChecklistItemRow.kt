@@ -155,7 +155,8 @@ fun ChecklistItemRow(
                     RequirementBadges(
                         dlc = item.reference.dlc && showExpansionBadge,
                         // Some entries already say so in their tag.
-                        ng = item.reference.ng && item.tag != NEW_GAME_PLUS_BADGE
+                        ng = item.reference.ng && item.tag != NEW_GAME_PLUS_BADGE,
+                        sw2 = item.reference.sw2
                     )
                 }
                 if (item.reference.location.isNotBlank()) {
@@ -233,10 +234,18 @@ fun ExpandButton(
 
 const val NEW_GAME_PLUS_BADGE = "NG+"
 const val EXPANSION_BADGE = "Expansion Pass"
+const val SWITCH_2_BADGE = "Switch 2"
 
 /** What an entry needs beyond the base game, in the color the app keeps for things to watch for. */
 @Composable
-fun RequirementBadges(dlc: Boolean, ng: Boolean) {
+fun RequirementBadges(dlc: Boolean, ng: Boolean, sw2: Boolean) {
+    if (sw2) {
+        TagBadge(
+            text = SWITCH_2_BADGE,
+            container = MaterialTheme.colorScheme.primaryContainer,
+            content = MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    }
     if (ng) {
         TagBadge(
             text = NEW_GAME_PLUS_BADGE,

@@ -58,7 +58,10 @@ private val LIST_TIPS = listOf(
 )
 
 private val CHART_TIPS = listOf(
-    HelpTip(Icons.Outlined.TouchApp, "Tap a node to see what it does and what unlocks it."),
+    HelpTip(
+        Icons.Outlined.TouchApp,
+        "Tap a node to see what it does and what unlocks it. Tap it again, or the X, to close it."
+    ),
     HelpTip(
         Icons.Outlined.Info,
         "Use the plus and minus to count towards a requirement. The node unlocks itself at the " +
@@ -79,17 +82,24 @@ fun AffinityChartsScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     var openBladeId by rememberSaveable(focusBladeId) { mutableStateOf(focusBladeId) }
     val chart = openBladeId?.let { state.charts[it] }
+    var selectedNodeId by rememberSaveable(openBladeId) { mutableStateOf<String?>(null) }
     // Kept here rather than in the list, so it survives a chart being opened over it.
     val gridState = rememberLazyGridState()
 
     ScreenHelpEffect(tips = if (chart != null) CHART_TIPS else LIST_TIPS, onHelpChange = onHelpChange)
 
-    // Back closes a chart opened from this list, then clears the search. A chart opened by a link
+    // Back closes the node card, then a chart opened from this list, then clears the search. A chart opened by a link
     // is left to the normal back, which returns to wherever the link was.
     val closesChart = openBladeId != null && openBladeId != focusBladeId
     SearchDismissEffect(
-        active = closesChart || (openBladeId == null && query.isNotBlank()),
-        onDismiss = { if (openBladeId != null) openBladeId = null else viewModel.setQuery("") },
+        active = (chart != null && selectedNodeId != null) || closesChart || (openBladeId == null && query.isNotBlank()),
+        onDismiss = {
+            when {
+                selectedNodeId != null -> selectedNodeId = null
+                openBladeId != null -> openBladeId = null
+                else -> viewModel.setQuery("")
+            }
+        },
         onDismissChange = onBackHandlerChange
     )
 
@@ -102,6 +112,8 @@ fun AffinityChartsScreen(
             chart = chart,
             order = state.order,
             onOrderChange = viewModel::setOrder,
+            selectedId = selectedNodeId,
+            onSelectedChange = { selectedNodeId = it },
             onShowAll = { openBladeId = null },
             onUnlockedChange = viewModel::setUnlocked,
             onCountChange = viewModel::setCount,
@@ -183,7 +195,7 @@ private fun BladeCard(row: BladeRow, onClick: () -> Unit, modifier: Modifier = M
                 ElementDot(row.blade.element, modifier = Modifier.padding(end = 10.dp))
                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Text(text = row.blade.name, style = MaterialTheme.typography.titleMedium)
-                    RequirementBadges(dlc = row.blade.dlc, ng = row.blade.ng)
+                    RequirementBadges(dlc = row.blade.dlc, ng = row.blade.ng, sw2 = row.blade.sw2)
                 }
                 if (row.progress.total > 0 && row.progress.found == row.progress.total) {
                     Icon(

@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -68,6 +69,9 @@ internal fun BladeChartPane(
     chart: ChartState,
     order: NodeOrder,
     onOrderChange: (NodeOrder) -> Unit,
+    /** The node whose card is open. Held by the screen, so back can close it. */
+    selectedId: String?,
+    onSelectedChange: (String?) -> Unit,
     onShowAll: () -> Unit,
     onUnlockedChange: (NodeState, Boolean) -> Unit,
     onCountChange: (NodeState, Int) -> Unit,
@@ -75,7 +79,6 @@ internal fun BladeChartPane(
     onReset: (ChartState) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var selectedId by rememberSaveable(chart.blade.id) { mutableStateOf<String?>(null) }
     val selected = chart.nodes.firstOrNull { it.id == selectedId }
     var showReset by rememberSaveable { mutableStateOf(false) }
 
@@ -102,7 +105,7 @@ internal fun BladeChartPane(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = chart.blade.name, style = MaterialTheme.typography.titleLarge)
-                    RequirementBadges(dlc = chart.blade.dlc, ng = chart.blade.ng)
+                    RequirementBadges(dlc = chart.blade.dlc, ng = chart.blade.ng, sw2 = chart.blade.sw2)
                 }
                 Text(
                     text = "${chart.blade.element} - ${chart.blade.weapon} - ${chart.blade.role}",
@@ -126,6 +129,7 @@ internal fun BladeChartPane(
     val nodeCard: @Composable () -> Unit = {
         SelectedNodeCard(
             state = selected,
+            onClose = { onSelectedChange(null) },
             onUnlockedChange = onUnlockedChange,
             onCountChange = onCountChange,
             onUnlockUpTo = { node ->
@@ -137,7 +141,8 @@ internal fun BladeChartPane(
         ChartCanvas(
             chart = chart,
             selectedId = selectedId,
-            onSelect = { selectedId = it.id },
+            // A second tap on the same node, or a tap away from every node, closes the card.
+            onTap = { node -> onSelectedChange(node?.id?.takeIf { it != selectedId }) },
             modifier = Modifier
                 .padding(horizontal = 12.dp, vertical = 8.dp)
                 .widthIn(max = maxSize)
@@ -279,6 +284,7 @@ private fun ChartLegend() {
 @Composable
 private fun SelectedNodeCard(
     state: NodeState?,
+    onClose: () -> Unit,
     onUnlockedChange: (NodeState, Boolean) -> Unit,
     onCountChange: (NodeState, Int) -> Unit,
     onUnlockUpTo: (NodeState) -> Unit
@@ -297,13 +303,26 @@ private fun SelectedNodeCard(
             )
             return@Card
         }
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(text = state.column.name, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = "${state.column.kind}, ring ${state.node.ring}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+        Row {
+            Column(
+                modifier = Modifier.weight(1f).padding(start = 16.dp, top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(text = state.column.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${state.column.kind}, ring ${state.node.ring}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            IconButton(onClick = onClose, modifier = Modifier.padding(4.dp)) {
+                Icon(Icons.Filled.Close, contentDescription = "Close node details")
+            }
+        }
+        Column(
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             Text(text = state.node.effect, style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = state.node.requirement?.let { "To unlock: $it" } ?: "Open as soon as its ring is.",

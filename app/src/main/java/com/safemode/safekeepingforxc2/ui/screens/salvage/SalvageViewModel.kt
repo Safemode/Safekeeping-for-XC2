@@ -60,7 +60,7 @@ class SalvageViewModel(
         favoritesRepository.observeCategory(SALVAGE_ID),
         settingsRepository.contentFilter
     ) { points, checked, favorites, content ->
-        points.filter { (point, _) -> content.includes(point.dlc, ng = false) }.map { (point, item) ->
+        points.filter { (point, _) -> content.includes(point.dlc, ng = false, sw2 = false) }.map { (point, item) ->
             SalvageRow(point, ChecklistItem(item, item.id in checked, item.id in favorites))
         }
     }

@@ -67,7 +67,7 @@ class ChecklistViewModel(
         favoritesRepository.observeCategory(category.id),
         settingsRepository.contentFilter
     ) { items, checked, favorites, filter ->
-        items.filter { filter.includes(it.dlc, it.ng) }
+        items.filter { filter.includes(it.dlc, it.ng, it.sw2) }
             .map { ChecklistItem(it, isChecked = it.id in checked, isFavorite = it.id in favorites) }
     }
 

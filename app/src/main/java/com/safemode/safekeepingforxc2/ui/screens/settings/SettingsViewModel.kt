@@ -35,6 +35,12 @@ class SettingsViewModel(
         initialValue = true
     )
 
+    val switch2 = settingsRepository.switch2.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = true
+    )
+
     private val _resetConfirmed = MutableStateFlow(false)
 
     /** Flips true once a reset finishes, so the screen can acknowledge it. */
@@ -52,6 +58,10 @@ class SettingsViewModel(
 
     fun setNewGamePlus(on: Boolean) {
         viewModelScope.launch { settingsRepository.setNewGamePlus(on) }
+    }
+
+    fun setSwitch2(on: Boolean) {
+        viewModelScope.launch { settingsRepository.setSwitch2(on) }
     }
 
     val showHelp = settingsRepository.showHelp.stateIn(

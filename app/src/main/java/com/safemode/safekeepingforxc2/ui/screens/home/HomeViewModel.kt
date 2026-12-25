@@ -93,7 +93,7 @@ class HomeViewModel(
         val perCategory = LinkedHashMap<String, Int>()
         lists.forEach { (category, items) ->
             val hits = items
-                .filter { filter.includes(it.dlc, it.ng) && it.matches(needle) }
+                .filter { filter.includes(it.dlc, it.ng, it.sw2) && it.matches(needle) }
                 .titleFirst(needle)
             if (hits.isEmpty()) return@forEach
             perCategory[category.label] = hits.size

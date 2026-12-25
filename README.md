@@ -5,8 +5,8 @@ affinity charts, salvage and everything else in one place, and look up the detai
 app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/Safekeeping-for-FFX).
 
 - No ads, no account, no internet permission
-- Covers the base game, the Expansion Pass and New Game Plus. Turn either extra off in Settings to hide
-  it and leave it out of every count.
+- Covers the base game, the Expansion Pass, New Game Plus and the Switch 2 Edition. Turn any extra off in
+  Settings to hide it and leave it out of every count.
 - Contains story spoilers
 
 ## What's inside
@@ -18,8 +18,8 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Heart-to-hearts, Merc Missions and Challenge Battles
 
 **Blades and Drivers**
-- Rare Blades with how to get them, stats, skills and favorite items
-- Affinity Charts - all 53 charts, laid out like the game's. Tap a node to see what it does and how to unlock
+- Rare Blades with how to get them, their odds, stats, skills and favorite items
+- Affinity Charts - all 55 charts, laid out like the game's. Tap a node to see what it does and how to unlock
   it, tick it off, or count toward its goal.
 - Driver Skill Charts with SP costs, Driver Arts, Favorite Items, Field Skills and Poppi Parts
 
@@ -28,7 +28,8 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - Salvage Treasure, Unique Monsters, Locations & Landmarks, Secret Areas and Hidden Collectibles
 
 **Items and tools**
-- Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles, Shops and Shop Deeds
+- Accessories, Aux Cores, Core Chips, Pouch Items, Collectibles, Shops, Shop Deeds and
+  Expansion Pass Gifts
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish
 - Bestiary and a Combat & System Guide
 

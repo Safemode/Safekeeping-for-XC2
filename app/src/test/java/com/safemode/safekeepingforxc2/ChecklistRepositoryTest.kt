@@ -40,6 +40,14 @@ class ChecklistRepositoryTest {
     }
 
     @Test
+    fun `switch 2 content can be left out`() = runTest {
+        assertEquals(ProgressCount(0, 55), repository.observeProgress(listOf("rare_blades")).first().single())
+
+        filter.value = ContentFilter(switch2 = false)
+        assertEquals(ProgressCount(0, 53), repository.observeProgress(listOf("rare_blades")).first().single())
+    }
+
+    @Test
     fun `new game plus switch leaves out the second page of driver skills`() = runTest {
         filter.value = ContentFilter(newGamePlus = false)
         assertEquals(ProgressCount(0, 90), repository.observeProgress(listOf("driver_charts")).first().single())

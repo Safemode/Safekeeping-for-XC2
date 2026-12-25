@@ -1,9 +1,11 @@
 package com.safemode.safekeepingforxc2
 
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -20,12 +22,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.safemode.safekeepingforxc2.ui.navigation.DrawerEntry
 import com.safemode.safekeepingforxc2.ui.navigation.drawerLayout
 import com.safemode.safekeepingforxc2.ui.navigation.drawerTag
+import com.safemode.safekeepingforxc2.ui.screens.charts.ChartGeometry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -103,6 +107,30 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("1 / 44 unlocked"))
         compose.onNode(firstRing).performClick()
         compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"))
+
+        // The node card closes by its X, by a second tap on the node, and by back.
+        val chart = hasContentDescription("Affinity chart of Pyra", substring = true)
+        val close = hasContentDescription("Close node details")
+        fun tapFirstNode() = compose.onNode(chart).performTouchInput {
+            click(ChartGeometry(Size(width.toFloat(), height.toFloat())).nodeCenter(spoke = 0, ring = 1))
+        }
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+        tapFirstNode()
+        compose.waitUntilAtLeastOneExists(close)
+        picture("chart_pyra_node")
+        compose.onNode(close).performScrollTo().performClick()
+        compose.waitUntilDoesNotExist(close)
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+        tapFirstNode()
+        compose.waitUntilAtLeastOneExists(close)
+        tapFirstNode()
+        compose.waitUntilDoesNotExist(close)
+        tapFirstNode()
+        compose.waitUntilAtLeastOneExists(close)
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(close)
+        compose.onNode(chart).assertExists()
+
         // Back closes the chart and stays on the list of charts.
         Espresso.pressBack()
         compose.waitUntilAtLeastOneExists(hasText("Search Blades or requirements"))

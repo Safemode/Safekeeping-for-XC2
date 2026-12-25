@@ -25,9 +25,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     val newGamePlus: Flow<Boolean> = dataStore.data.map { it[NEW_GAME_PLUS] ?: true }
 
-    /** Both content switches together. DataStore republishes on every write, hence the distinct. */
+    val switch2: Flow<Boolean> = dataStore.data.map { it[SWITCH_2] ?: true }
+
+    /** Every content switch together. DataStore republishes on every write, hence the distinct. */
     val contentFilter: Flow<ContentFilter> = dataStore.data
-        .map { ContentFilter(it[EXPANSION_PASS] ?: true, it[NEW_GAME_PLUS] ?: true) }
+        .map { ContentFilter(it[EXPANSION_PASS] ?: true, it[NEW_GAME_PLUS] ?: true, it[SWITCH_2] ?: true) }
         .distinctUntilChanged()
 
     suspend fun setTheme(theme: ThemePreference) {
@@ -44,6 +46,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setNewGamePlus(on: Boolean) {
         dataStore.edit { it[NEW_GAME_PLUS] = on }
+    }
+
+    suspend fun setSwitch2(on: Boolean) {
+        dataStore.edit { it[SWITCH_2] = on }
     }
 
     /** The saved order of one list, as the name of the order. Null until the player picks one. */
@@ -81,6 +87,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             showHelp = preferences[SHOW_HELP],
             expansionPass = preferences[EXPANSION_PASS],
             newGamePlus = preferences[NEW_GAME_PLUS],
+            switch2 = preferences[SWITCH_2],
             homeOrder = preferences[HOME_ORDER]?.toIdList(),
             homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
@@ -97,6 +104,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.showHelp?.let { preferences[SHOW_HELP] = it }
             snapshot.expansionPass?.let { preferences[EXPANSION_PASS] = it }
             snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
+            snapshot.switch2?.let { preferences[SWITCH_2] = it }
             snapshot.homeOrder?.let { preferences[HOME_ORDER] = it.joinToString(ID_DELIMITER) }
             snapshot.homeHidden?.let { preferences[HOME_HIDDEN] = it.joinToString(ID_DELIMITER) }
             snapshot.checklistSorts.forEach { (id, sort) ->
@@ -113,6 +121,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val showHelp: Boolean? = null,
         val expansionPass: Boolean? = null,
         val newGamePlus: Boolean? = null,
+        val switch2: Boolean? = null,
         val homeOrder: List<String>? = null,
         val homeHidden: List<String>? = null,
         val checklistSorts: Map<String, String> = emptyMap(),
@@ -124,6 +133,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val SHOW_HELP = booleanPreferencesKey("show_help")
         val EXPANSION_PASS = booleanPreferencesKey("expansion_pass")
         val NEW_GAME_PLUS = booleanPreferencesKey("new_game_plus")
+        val SWITCH_2 = booleanPreferencesKey("switch_2")
         val HOME_ORDER = stringPreferencesKey("home_order")
         val HOME_HIDDEN = stringPreferencesKey("home_hidden")
 

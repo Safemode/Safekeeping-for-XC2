@@ -108,7 +108,7 @@ class AffinityChartsViewModel(
         order
     ) { charts, awakened, content, filters, order ->
         val needle = filters.query.foldForSearch()
-        val included = charts.filter { content.includes(it.blade.dlc, it.blade.ng) }
+        val included = charts.filter { content.includes(it.blade.dlc, it.blade.ng, it.blade.sw2) }
         val rows = included
             .filter { filters.elements.isEmpty() || it.blade.element in filters.elements }
             .filter { !filters.awakenedOnly || it.blade.id in awakened }

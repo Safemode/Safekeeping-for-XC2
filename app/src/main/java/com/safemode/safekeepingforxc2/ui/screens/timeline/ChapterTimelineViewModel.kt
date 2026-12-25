@@ -76,7 +76,7 @@ class ChapterTimelineViewModel(
     ) { lists, checked, filter, (hide, kept) ->
         val all = lists.flatMap { (category, items) ->
             val ticked = checked[category.id].orEmpty()
-            items.filter { StoryChapter.of(it.chapter) != null && filter.includes(it.dlc, it.ng) }
+            items.filter { StoryChapter.of(it.chapter) != null && filter.includes(it.dlc, it.ng, it.sw2) }
                 .map {
                     TimelineItem(
                         categoryId = category.id,

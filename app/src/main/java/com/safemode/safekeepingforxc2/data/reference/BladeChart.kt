@@ -13,7 +13,8 @@ data class BladeInfo(
     val weapon: String,
     val role: String,
     val ng: Boolean = false,
-    val dlc: Boolean = false
+    val dlc: Boolean = false,
+    val sw2: Boolean = false
 )
 
 /** One Blade's affinity chart: up to ten spokes of up to five nodes, one per ring. */

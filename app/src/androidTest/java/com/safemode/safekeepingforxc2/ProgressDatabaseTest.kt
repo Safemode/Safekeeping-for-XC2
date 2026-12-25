@@ -71,10 +71,12 @@ class ProgressDatabaseTest {
         checklists.setCount("affinity_charts", "bl_1018/sp1_2", 3, target = 5)
         favorites.setFavorite("deeds", "deed_82", true)
         settings.setNewGamePlus(false)
+        settings.setSwitch2(false)
         val file = backup.exportJson()
 
         backup.clearAllProgress()
         settings.setNewGamePlus(true)
+        settings.setSwitch2(true)
         assertTrue(checklists.observeChecked("uniques").first().isEmpty())
 
         val counts = backup.restoreJson(file).getOrThrow()
@@ -83,5 +85,6 @@ class ProgressDatabaseTest {
         assertEquals(mapOf("bl_1018/sp1_2" to 3), checklists.observeCounts("affinity_charts").first())
         assertEquals(setOf("deed_82"), favorites.observeCategory("deeds").first())
         assertEquals(false, settings.newGamePlus.first())
+        assertEquals(false, settings.switch2.first())
     }
 }

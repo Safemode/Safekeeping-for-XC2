@@ -103,12 +103,13 @@ internal val NodeGroup.icon: ImageVector
 fun ChartCanvas(
     chart: ChartState,
     selectedId: String?,
-    onSelect: (NodeState) -> Unit,
+    /** The node tapped, or null for a tap away from all of them. */
+    onTap: (NodeState?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val spokes = remember(chart) { chart.nodes.map { it.column }.distinct() }
     val currentChart by rememberUpdatedState(chart)
-    val currentOnSelect by rememberUpdatedState(onSelect)
+    val currentOnTap by rememberUpdatedState(onTap)
     val selection = MaterialTheme.colorScheme.onSurface
     val lock = rememberVectorPainter(Icons.Filled.Lock)
     val icons = NodeGroup.entries.associateWith { rememberVectorPainter(it.icon) }
@@ -130,7 +131,7 @@ fun ChartCanvas(
                         (geometry.nodeCenter(spokes.indexOf(state.column), state.node.ring) - tap).getDistance()
 
                     val nearest = currentChart.nodes.minByOrNull(::distanceTo) ?: return@detectTapGestures
-                    if (distanceTo(nearest) <= geometry.nodeRadius * TAP_REACH) currentOnSelect(nearest)
+                    currentOnTap(nearest.takeIf { distanceTo(it) <= geometry.nodeRadius * TAP_REACH })
                 }
             }
     ) {
