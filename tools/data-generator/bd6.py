@@ -53,6 +53,9 @@ for q in QUESTS:
     for s_ in q.get('steps',[]):
         m=re.match(r'Collect (?:\d+x )?(.+?) \(from (.+?)\)',s_)
         if m and m.group(2) not in carrier[m.group(1)]: carrier[m.group(1)].append(m.group(2))
+    for k_,v_ in q.get('facts',[]):
+        for it_,foe_ in re.findall(r"([A-Z][A-Za-z' ]+) \(from ([^)]+)\)",v_) if k_.startswith('Answer') else []:
+            if foe_ not in carrier[it_]: carrier[it_].append(foe_)
 for x in D['collectibles']:
     if x['title'] in carrier and not any(k in('Collection points','Salvage') for k,_ in x.get('facts',[])): x.setdefault('facts',[]).insert(0,['Dropped by',', '.join(carrier[x['title']])])
 # Others come only from Merc Missions.

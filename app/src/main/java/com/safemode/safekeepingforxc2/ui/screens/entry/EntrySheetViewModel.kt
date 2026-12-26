@@ -40,7 +40,7 @@ class EntrySheetViewModel(
     fun open(link: EntryLink) {
         viewModelScope.launch {
             val category = Categories.byId(link.categoryId) ?: return@launch
-            val item = reference.items(category.id).firstOrNull { it.id == link.itemId } ?: return@launch
+            val item = reference.observeItems(category.id).first().firstOrNull { it.id == link.itemId } ?: return@launch
             val filter = contentFilter.first()
             val entry = SheetEntry(category, item, isInList = filter.includes(item.dlc, item.ng, item.sw2))
             // A double tap opens it once.

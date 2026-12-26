@@ -12,6 +12,8 @@ import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
+import com.safemode.safekeepingforxc2.data.reference.SpoilerData
+import com.safemode.safekeepingforxc2.data.reference.SpoilerGuard
 import com.safemode.safekeepingforxc2.data.reference.comboRoutes
 import com.squareup.moshi.FromJson
 import com.squareup.moshi.JsonReader
@@ -21,6 +23,11 @@ import com.squareup.moshi.ToJson
 import com.squareup.moshi.Types
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,17 +41,68 @@ data class TrackedEntry(val id: String, val dlc: Boolean, val ng: Boolean, val s
  * The bundled game data, parsed from `assets/data` the first time something asks for it and kept
  * for the life of the process. Nothing here is player data.
  *
+ * The `observe` functions are what screens read: they leave out the spoilers past the chapter [storyReached] gives,
+ * and publish again when it changes. The rest return everything, for counting and for looking up ids.
+ *
  * [readAsset] is a plain function so the tests can read the same files straight off disk.
  */
 class ReferenceRepository(
     private val readAsset: (name: String) -> String,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Default
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    /** The chapter the player has reached, or null to hide nothing. */
+    storyReached: Flow<Int?> = flowOf(null)
 ) {
     private val moshi = Moshi.Builder().add(DropAdapter).build()
     private val cache = ConcurrentHashMap<String, Any>()
 
     /** One lock per file, so opening two lists at once parses them side by side but never twice. */
     private val locks = ConcurrentHashMap<String, Mutex>()
+
+    /** A chapter's copies are dropped once another is picked, so only one set is kept beside the whole data. */
+    private val reached = storyReached.distinctUntilChanged().onEach { chapter ->
+        cache.keys.removeAll { HIDDEN in it && !it.endsWith("$HIDDEN$chapter") }
+    }
+
+    fun observeItems(categoryId: String): Flow<List<ReferenceItem>> =
+        observe(categoryId, { items(categoryId) }) { items(categoryId, it) }
+
+    /** Several lists at once, in the order asked for. */
+    fun observeItems(categoryIds: List<String>): Flow<List<List<ReferenceItem>>> = reached.map { chapter ->
+        categoryIds.map { id -> guarded(id, chapter, { items(id) }) { items(id, it) } }
+    }
+
+    fun observeBlades(campaign: Campaign): Flow<List<BladeInfo>> =
+        observe(campaign.bladeInfoFile, { blades(campaign) }) { blades(campaign.bladesId, it) }
+
+    fun observeBladeCharts(campaign: Campaign): Flow<List<BladeChart>> =
+        observe(campaign.bladeChartsFile, { bladeCharts(campaign) }) { bladeCharts(campaign.bladeChartsFile, it) }
+
+    fun observeDriverCharts(campaign: Campaign): Flow<List<DriverChart>> =
+        observe(campaign.driverChartsId, { driverCharts(campaign) }) { driverCharts(campaign.driverChartsId, it) }
+
+    /** Each point beside its entry in the list, which is what a search and a star go by. */
+    fun observeSalvage(): Flow<List<Pair<SalvagePoint, ReferenceItem>>> =
+        observe("$SALVAGE_ID#rows", { salvagePoints().zip(items(SALVAGE_ID)) }) { rows ->
+            salvage(rows.map { it.first }).map { it to it.asItem() }
+        }
+
+    fun observeMaps(campaign: Campaign): Flow<MapData> =
+        observe(campaign.mapsId, { maps(campaign) }) { maps(campaign.mapsId, it) }
+
+    private fun <T : Any> observe(key: String, load: suspend () -> T, hide: SpoilerGuard.(T) -> T): Flow<T> =
+        reached.map { guarded(key, it, load, hide) }
+
+    private suspend fun <T : Any> guarded(
+        key: String,
+        chapter: Int?,
+        load: suspend () -> T,
+        hide: SpoilerGuard.(T) -> T
+    ): T {
+        val whole = load()
+        if (chapter == null) return whole
+        val guard = SpoilerGuard(parsed("spoilers", SpoilerData::class.java), chapter)
+        return cached("$key$HIDDEN$chapter") { guard.hide(whole) }
+    }
 
     /** A list's entries, in the order its screen shows them. */
     suspend fun items(categoryId: String): List<ReferenceItem> = when (categoryId) {
@@ -123,6 +181,9 @@ class ReferenceRepository(
     private fun ConcurrentHashMap<String, Mutex>.lockFor(key: String): Mutex =
         this[key] ?: Mutex().let { putIfAbsent(key, it) ?: it }
 }
+
+/** Marks a cache key as a copy with the spoilers taken out. The chapter follows it. */
+private const val HIDDEN = "#hidden#"
 
 private val affinityChartRoutes = Campaign.entries.map { it.affinityChartsId }
 private val driverChartRoutes = Campaign.entries.map { it.driverChartsId }

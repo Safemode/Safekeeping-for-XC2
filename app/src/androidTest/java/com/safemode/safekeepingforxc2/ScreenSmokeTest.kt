@@ -18,6 +18,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -270,6 +271,64 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("Answer 2: Say it would suit Brighid"))
         compose.onNodeWithText("Trust: Sheba +900, Brighid +100").assertIsDisplayed()
         picture("heart_to_heart_open")
+    }
+
+    @Test
+    fun questShowsItsAnswersAndEndings() {
+        open("quests_side", "quests")
+        // Story order is what a list with chapters starts in.
+        compose.waitUntilAtLeastOneExists(hasTextExactly("Chapter"), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("whereabouts unknown")
+        val quest = hasContentDescription("Show details of Whereabouts Unknown")
+        compose.waitUntilAtLeastOneExists(quest, 10_000)
+        compose.onNode(quest).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Ending 2: Retreat first"))
+        compose.onNodeWithText("Rewards for ending 2").performScrollTo().assertIsDisplayed()
+        picture("quest_endings")
+    }
+
+    @Test
+    fun hidingSpoilersBlanksThemOutUntilItIsTurnedOff() {
+        fun pick(from: String, to: String) {
+            open("settings")
+            compose.onNodeWithText("Hide story spoilers").performScrollTo()
+            compose.waitUntilAtLeastOneExists(hasText(from), 5_000)
+            compose.onNodeWithText("Hide story spoilers").performClick()
+            compose.waitUntilAtLeastOneExists(hasTextExactly(to))
+            compose.onAllNodesWithText(to).onLast().performScrollTo().performClick()
+            compose.waitForIdle()
+        }
+        try {
+            pick("Off", "Chapter 3")
+            picture("spoilers_setting")
+            open("rare_blades", "blades_drivers")
+            compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+            compose.onNode(hasSetTextAction()).performTextInput("story spoiler")
+            compose.waitUntilAtLeastOneExists(hasText("Story spoiler, hidden until Chapter 7"), 10_000)
+            picture("spoilers_blades")
+            open("story")
+            compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+            compose.onNode(hasSetTextAction()).performTextInput("hidden until chapter 4")
+            compose.waitUntilAtLeastOneExists(hasText("Story spoiler, hidden until Chapter 4"), 10_000)
+            picture("spoilers_story")
+            open("maps", "exploration")
+            compose.waitUntilAtLeastOneExists(hasText("Argentum Trade Guild"), 10_000)
+            picture("spoilers_maps")
+            open("affinity_charts", "blades_drivers")
+            compose.waitUntilAtLeastOneExists(hasText("\u2588", substring = true), 10_000)
+            picture("spoilers_charts")
+            open("heart_to_hearts", "quests")
+            compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+            compose.onNode(hasSetTextAction()).performTextInput("\u2588")
+            compose.waitUntilAtLeastOneExists(hasContentDescription("Show details of", substring = true), 10_000)
+            compose.onAllNodes(hasContentDescription("Show details of", substring = true)).onFirst().performClick()
+            picture("spoilers_talks")
+        } finally {
+            pick("Chapter 3", "Off")
+        }
+        open("story")
+        compose.onNode(hasSetTextAction()).performTextInput("elysium")
+        compose.waitUntilAtLeastOneExists(hasText("Ride to Elysium"), 10_000)
     }
 
     /** Torna shares its screens with the main game, so its links have to stay on its own charts and maps. */

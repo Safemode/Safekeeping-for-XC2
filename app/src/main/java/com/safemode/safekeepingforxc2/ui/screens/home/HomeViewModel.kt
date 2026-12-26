@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -75,7 +75,7 @@ class HomeViewModel(
     val query = _query.asStateFlow()
 
     /** Every list with its entries, loaded once. Only collected while the search is on screen. */
-    private val searchable = flow { emit(listCategories.map { it to reference.items(it.id) }) }
+    private val searchable = reference.observeItems(listCategories.map { it.id }).map { listCategories.zip(it) }
 
     /**
      * Searches every list, then marks what has been done, so "where is this thing" also answers

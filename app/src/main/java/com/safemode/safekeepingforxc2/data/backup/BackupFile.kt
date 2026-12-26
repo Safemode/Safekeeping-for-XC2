@@ -37,6 +37,7 @@ data class BackupSettings(
     val expansionPass: Boolean? = null,
     val newGamePlus: Boolean? = null,
     val switch2: Boolean? = null,
+    val storyReached: Int? = null,
     val homeOrder: List<String>? = null,
     val homeHidden: List<String>? = null,
     val checklistSorts: Map<String, String> = emptyMap(),

@@ -1,0 +1,174 @@
+# What each choice in a quest leads to, in our own words. From the Xeno Series Wiki's quest pages, checked against the
+# game's scripts. Prompts to pay, rest or get going are left out unless they decide something.
+#
+# "# id | title" starts a quest, and the title is checked. Then:
+#   question = what to answer, or what it changes
+#   @1 name = how to get the first ending      (the rewards come from the quest's own table)
+#   @2 name = how to get the second ending
+
+# q_2001 | Big Job Preparations
+How much to send = All 90,000 G. The quest waits until you do.
+What Rurui's cylinder was like = Any. Only the reply changes.
+# q_2085 | Fame and Family
+Falala's singing = Either. Honest or kind, Falala wants another potion.
+What will help Solala remember = Either. Both get tried, and neither works on its own.
+# q_2100 | Bana's Secret Treasure
+Opening the door = Any that your field skills allow. Prying needs Lockpicking 4 and Ancient Wisdom 2, smashing needs Superstrength 7 and Focus 5, burning needs Fire Mastery 8 and Wind Mastery 4.
+Making Bana talk = Flatter, then threaten. Threatening and then scolding works too.
+# q_1001 | Cargo Escort
+What to ask Ysolde = Either. Only the reply changes.
+# q_2030 | Stop, Thief!
+Following the tracks = Ask for help to be shown them. Going it alone needs a Blade that can follow tracks, and you can still ask later.
+# q_2113 | One Step Ahead
+Calming the two of them down = Either. Only the reply changes.
+# q_2152 | Whereabouts Unknown
+@1 Fight the monster now = Say you can take it at Sauros's Bed and beat Rampaging Sauros at full strength.
+@2 Retreat first = Say you should retreat, then get out of its reach. Ask Tishk in Beraf Industry Ward, Mor Ardain, for advice, get a Benoît Nut at Turbine Tower, leave it outside Sauros's Bed and beat the weakened monster.
+# q_2174 | Umon Bounces Back
+How to tame the Titan = Give it a Green Pollen Orb
+# q_1015 | Star-Crossed Lovers
+@1 Say nothing about the parents = Keep it from Rhiannon that you met them. The couple leave for Mor Ardain.
+@2 Tell Rhiannon = Say that you met them. The couple go back to Torigoth to win them over.
+# q_1023 | A Young Man's Prize
+What you think of it = Either. Eluned wants the beetle anyway.
+# q_1090 | Fresh and Fruity
+What to give Glyn = Either 3,000 G or a Chain of Keys. The stove gets fixed both ways.
+# q_2024 | Vandham's Last Wish
+Taking over the mercenaries = Yes. Saying no only brings the question back.
+# q_2210 | Sniff out the Spy
+What to ask Juddit and Damida = Either. Only the reply changes.
+How many were beaten = Either. Raloo works out that Juddit got fewer than expected and Arthem more.
+Who the spy is = Damida, hiding in the Fusty Fungus Caves
+How to handle the spy = Either. It comes down to money both ways, and Raloo pays.
+# q_2218 | Difficult Decisions
+@1 Nicc stays in Garfont = Say that Nicc should stay with the mercenaries. Jelved is left angry.
+@2 Leave it to them = Say they should do as they wish. Nicc leaves, and Jelved sets out to become a Driver for revenge.
+# q_2278 | A Secret Cure
+Which ingredient to ask about = Any, one after another. Each answer says where to look for that one.
+# q_2583 | The Supply Situation
+@1 Dried Scented Salmon = Hand in rations worth 30 to 99 points and leave. Mimaira then gives you what you need to cook Dried Scented Salmon. The smell brings Dobus Ansels to fight.
+@2 100 points of rations = Reach 100 points without making Dried Scented Salmon. There is no fight.
+# q_2594 | A Test of Strength
+What to say to Vorden = Either. The fight follows.
+# q_2604 | Leadership Qualities
+What to ask the candidates = At least one question each. Reading the answers takes Keen Eye and Focus, but isn't needed.
+Who to hire = Anyone. Alicia, Popoh or Zengrid, with the same reward.
+# q_2609 | Marvelous Mercenaries
+What to ask Saffran = Either. Only the reply changes.
+# q_1039 | Would-Be Mercs
+Jelved's revenge = Either. Jelved's mind is made up.
+# q_1049 | True Colors
+What to ask Dobran = Either. Only the reply changes.
+# q_2045 | Bana the Schemer
+Where the summit is = On the Ardainian Titan battleship
+How the attack will be made = Poison
+What will be poisoned = The main meal at the banquet
+Who will do it = The Tirkin
+A wrong answer = Costs nothing. The question comes back.
+# q_2339 | We Meet Again
+Whether you remember Jac, and trust Cruim = Either. Only the replies change.
+@1 Let the culprit go = Banish the culprit from Mor Ardain, or let them do as they like. Both send them home to their children in Torigoth.
+@2 Hand the culprit over = Give them to the army.
+# q_2371 | Farewell, Good Friend
+Whether you remember = Either. Only the reply changes.
+# q_1062 | Hard to Stomach
+Where the papers are hidden = Any. They are in a monster's stomach, the Noog Skeeter's.
+@1 Without the Merc Mission = Beat the Noog Skeeter and report to Alistair without having finished the Merc Mission "Stolen Data".
+@2 After the Merc Mission = Finish the Merc Mission "Stolen Data" first, then beat the Noog Skeeter and report to Alistair.
+# q_1131 | Judicium's Legacy
+@1 Anyone but Mòrag in the lead = Hand over the Black Steel Circlers with another Driver leading the party.
+@2 Mòrag in the lead = Mòrag shames Ismet out of paying. You get Trust and nothing else, so switch leaders before you hand them over.
+# q_2481 | The Writer's Assistant
+What to tell Mesulia = Either, both times. Friendship twice changes the title of the finished book.
+# q_1076 | Partners
+What to say about Mylak = Either. Humhum goes back both ways.
+# q_1083 | Cannadea's Troubles
+What to ask Cannadea = Either. Only the reply changes.
+# q_2400 | Time is Money
+Where to get a ship = Umon's costs 2,000 G once "Umon Bounces Back" is finished. Pookapoo's costs 300,500 G.
+# q_1107 | Maiden Voyage
+What to say to Olua and Reid = Either. Only the replies change.
+# q_1124 | Stolen Keepsake
+Whose collar it was = Either. It belonged to Dragand's dog.
+# q_1171 | Language Teacher
+Who to hire = Mesulia, for the second ending of "School is in Session". Lapupu and Lidello do the job too, for 7,500 G each.
+# q_1174 | Science Teacher
+Who to hire = Quiqui, for the second ending of "School is in Session". Smaia does the job too, after a search in Spirit Crucible Elpys.
+# q_1179 | History Teacher
+Who to hire = Tortor, for the second ending of "School is in Session". Alisdeigh does the job too.
+# q_2422 | School is in Session
+@1 Any other teachers = Hire at least one teacher who isn't Mesulia, Quiqui or Tortor.
+@2 The three oddballs = Hire Mesulia for language, Quiqui for science and Tortor for history.
+# q_1086 | Souvenirs from Morytha
+@1 Only Dibidi's items = Give Dibidi enough of the listed items without carrying Linka Honey.
+@2 Linka Honey as well = Carry Linka Honey when Dibidi has enough, and give Bidibi 100 points of it, which takes 7.
+# q_2565 | Powered-Up Poppi
+Which Nopon is the merchant = Kalukalu
+Who struck a pose = Beltran
+A wrong answer = Costs nothing. You can try again.
+# q_5001 | Flames of Justice
+Krujah = With a passionate soul (Passionate Soul 1)
+Adella = With a kind soul (Kind Soul 1)
+Jaruru = With a soul of justice (Justice-Loving Soul 2)
+Harghal, first = With a soul of justice (Justice-Loving Soul 2)
+Harghal, after that = With a passionate soul (Passionate Soul 3)
+# q_5070 | Hero of the Nopon
+Who fetches the feather = Boreas, with Fleet of Foot 2, to skip a fight with 4 Shika Rhogul. Otherwise the party fights its way there.
+Who fetches the underwear = Either. If Boreas can't, Mòrag gets everyone in.
+# q_5122 | Blade-Sharp Memory
+Telling Praxis about the past = Either. Praxis insists, and hears it anyway.
+# q_5179 | Bearing Her Soul
+What to say before the show = Either. Ursula calms down both ways.
+# q_5231 | Fool's Gold
+Sheba's 10,000 G = Hand it over. Badile won't talk without it.
+# q_5261 | Limits of Awareness
+The password = XE36E46S19A3
+A wrong password = Starts the quest "Adenine's Password". Entering it right the first time skips that quest for good, so miss on purpose if you want both.
+# q_1213 | Adenine's Password
+The password it leads to = XE36E46S19A3
+# q_5286 | Birds of a Feather
+The Tirkin's offer = Either. Finch stays with you.
+# q_5317 | The Ties that Bind
+Which switches to press = Any. You were told blue, white, blue, but that was a trick and nothing stops the machine.
+# q_5335 | Fly in the Ointment
+The Nopon Sage = Give the offering: Juicy Ray Fin (from Manda Moramora), Benign Cricket and Soft Sea Cucumber. Threatening skips it, but needs Ice Mastery 9 and Focus 3.
+# q_2805 | Hot Spring Bonanza
+The 100 G raffle = Play it with Kasandra, whose Sudden Misfortune wins first prize.
+# q_2719 | Passion of the Artisan
+Who was looking over the site = The Tirkin
+# q_2748 | Cleared of All Charges
+Who did the best job = Any. Only the reply changes.
+# q_2753 | Beneath the Aurora
+Who to ask, and who gets to watch = Anyone. Only the replies change.
+# q_2770 | A Hat Fit for a Lady
+What you think of the hat = Either. Only the reply changes.
+@1 Vale makes the hat = Talk to Lhagen with Vale in the party and Weaving 1, then go to Meske's house in Leftheria.
+@2 Hatatat makes the hat = Talk to Hatatat in Argentum Bazaar, pass on what Lhagen wants and bring the materials.
+
+# ---------- Torna
+
+# torna_quest_2205 | Barmy Tale of Barney
+Whether you liked the story = Yes. A yawn ends the talk without starting the quest.
+# torna_quest_2057 | What Matters Most
+What to do about the Grafton Feris = Either. Bait takes 2 Armu Carcasses and skips the fight. Beating it lets the unique monster Nomadic Rusholme appear.
+# torna_quest_2152 | The Secret of Dannagh
+@1 Hugo's or Gideon's device = Have Hugo craft it at a camp, or trust Gideon with it. The gold it digs up is a letdown.
+@2 Marcus's device = Finish "Homegrown Inventor", then trust Marcus with it. It digs up prized insects.
+# torna_quest_2101 | Bolstering Sales
+Which hat to sell = Either. The reward is the same.
+# torna_quest_2113 | Lighting the Way
+Whether the lantern bothers you = Either. The quest starts anyway.
+# torna_quest_2183 | The Bard Factor
+Rikoko's special skills = Plays excellent flute
+Shy or a show-off = Usually shy, but a confident performer
+Leaving Torna = Keen to visit far-off towns
+A wrong answer = Costs nothing. Talk to Azzarn again.
+# torna_quest_2064 | Planning for the Future
+How to hire Maquilla = Mention Arb's name, and it's free. Paying costs 200,000 G.
+# torna_quest_2147 | What Goes Around
+Who to help = Either. Gio and Jerry both lead to the same reward.
+# torna_quest_2169 | Community Spirit
+Who leads the team = Gio, to bring back the better incense. Anyone else gets the job done too.
+# torna_quest_2165 | Great Tornan Cook-Off
+@1 Wingberry Cake = Jin wins the contest.
+@2 Fried Tartari à la Jin = Sorrel wins the contest, and you get ten times the gold.

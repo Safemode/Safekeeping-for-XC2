@@ -1,3 +1,4 @@
+import choices
 from core import *
 HAND={}
 for l in open('hand/steps.txt',encoding='utf-8'):
@@ -43,7 +44,7 @@ for r in sheet('A_quests'):
     if r[0] in('TRUE','FALSE'): SEC[norm(r[1].replace('Langauge','Language'))]=(cur,r)
     elif 'Quests' in r[0]: cur='dlc' if 'DLC' in r[0] else 'blade' if 'Blade' in r[0] else 'side'
 qs,_=quests(); seen=set(); out={'side':[],'blade':[],'dlc':[]}; un=[]
-BY={}
+BY={}; REWARDS={}
 for q in qs:
     if q['id']=='2248' or q['title']=='Viltsbine Mercs': continue
     k=norm(q['title']); 
@@ -84,6 +85,7 @@ for q in qs:
     facts=[('Given by' if cat!='blade' else 'Blade',who),('Requires','' if re.fullmatch(r'Chapter \d+',pre) else pre),('Available from',CH.get(chapter,'')),('Rewards',', '.join(rs))]
     it=item('q_'+q['id'],q['title'],location=loc or area,section=area if cat!='blade' else '',facts=facts,steps=steps,chapter=chapter,dlc=cat=='dlc' or 'DLC Blade' in pre,tag={'story':'Story-linked'}.get(cat,''))
     if cat=='blade': it['section']=who; it['location']=f'{loc}, {area}'; 
+    REWARDS[it['id']]=(rs,[a for x in q['rows'] for a in reward(x.get('RewardSetB@','#').split('#')[1])])
     BY[k]=it; out['side' if cat=='story' else cat].append(it)
 for k,(c,r) in SEC.items():
     if k not in BY: warn('quest not built',r[1])
@@ -93,6 +95,7 @@ def zkey(i):
 for c in out: out[c].sort(key=(lambda i:(i.get('section',''),)) if c=='blade' else zkey)
 for i in out['side']+out['dlc']:
     if i.get('section') not in zo: warn('quest section',i['title'],i.get('section'))
+choices.add(choices.load('q_'),out['side']+out['blade']+out['dlc'],REWARDS.get)
 write('quests_side',out['side']); write('quests_blade',out['blade']); write('quests_dlc',out['dlc'])
 print('unresolved steps',len(un)); 
 for u in un: print('  ',u)

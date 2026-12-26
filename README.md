@@ -7,14 +7,15 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
 - No ads, no account, no internet permission
 - Covers the base game, the Expansion Pass, New Game Plus and the Switch 2 Edition. Turn any extra off in
   Settings to hide it and leave it out of every count.
-- Contains story spoilers
+- Contains story spoilers. Settings can cover up the ones past the chapter you are in.
 
 ## What's inside
 
 **Walkthrough and quests**
 - Story Walkthrough - every chapter in order, with steps, tips and boss levels
 - Chapter Timeline - quests, heart-to-hearts, Merc Missions and unique monsters by the chapter they open in
-- Side, Blade and Expansion Pass quests with requirements, objectives and rewards
+- Side, Blade and Expansion Pass quests with requirements, objectives and rewards, what to
+  answer when a quest gives a choice, and what each ending pays
 - Heart-to-hearts, Merc Missions and Challenge Battles
 
 **Blades and Drivers**

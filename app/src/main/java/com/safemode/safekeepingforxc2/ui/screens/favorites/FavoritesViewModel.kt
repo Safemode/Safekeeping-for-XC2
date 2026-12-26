@@ -16,6 +16,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -59,12 +60,14 @@ class FavoritesViewModel(
     val uiState = combine(
         favoritesRepository.observeAll(),
         checklistRepository.observeCheckedByCategory(),
-        sort
-    ) { favorites, checked, sort ->
+        sort,
+        // Which spoilers are hidden decides what the entries say, so a change has to run this again.
+        settingsRepository.storyReached
+    ) { favorites, checked, sort, _ ->
         val byCategory = favorites.groupBy { it.categoryId }
         val entries = listCategories.flatMap { category ->
             val starred = byCategory[category.id] ?: return@flatMap emptyList()
-            val items = reference.items(category.id).associateBy { it.id }
+            val items = reference.observeItems(category.id).first().associateBy { it.id }
             val ticked = checked[category.id].orEmpty()
             starred.mapNotNull { favorite ->
                 items[favorite.itemId]?.let { item ->

@@ -5,6 +5,7 @@ through the other steps. What the tables leave out (how quests open, who joins t
 recipes come from, the story in plain steps) is in hand/torna_*.txt. Positions come from FrontierNav.
 Writes straight into the finished folder and doesn't touch the main game's files.
 """
+import choices
 from core import *
 from charts import tiers, sp_eff
 from linker import Names, texts, unique
@@ -111,8 +112,8 @@ for m, r in gmk('TboxPop'):
 
 # ---------- quests
 QUEST = I('FLD_QuestListNormalIra'); JOIN = {}; quests = []; cur = None
-def rewards(row):
-    r = get(row, 'RewardSetA') or I('FLD_QuestReward').get(row.get('RewardSetA', '')); out = []
+def rewards(row, key='RewardSetA'):
+    r = get(row, key) or I('FLD_QuestReward').get(row.get(key, '')); out = []
     if not r: return out
     out += [money(r['Gold'])] if money(r.get('Gold')) else []
     out += [f"{int(r[k]):,} {l}" for k, l in (('EXP', 'EXP'), ('Sp', 'SP')) if r.get(k) not in ('', '0', None)]
@@ -132,6 +133,7 @@ for l in lines('torna_quests'):
     elif l.startswith('! '): cur['detail'] = dash(l[2:])
     elif l.startswith('> '): cur['steps'].append(dash(l[2:]))
 titled = {i for i, r in QUEST.items() if ok(clean(r['QuestTitle']))}; assert titled == {q['id'][12:] for q in quests}, titled ^ {q['id'][12:] for q in quests}
+choices.add(choices.load('torna_quest_'), quests, lambda i: (rewards(QUEST[i[12:]]), rewards(QUEST[i[12:]], 'RewardSetB')))
 quests.sort(key=lambda q: REGIONS.index(q['section'])); add('quests', quests)
 
 # ---------- story
@@ -470,6 +472,7 @@ NAMES.index['crafting'] = {x['title'].lower(): ('crafting', x['id']) for x in cr
 RULES = {
     'story': lambda x: [l for s in x.get('steps', []) for l in quoted(s) + scan(s, 'item')] + [l for s in x.get('steps', []) if s.startswith(('Defeat', 'Beat')) for l in scan(s, 'enemy', sentence=False)],
     'quests': lambda x: [l for s in x['steps'] for l in objective(s)] + quoted(x.get('detail', '')) + scan(x.get('detail', ''), 'person', 'enemy') + [l for v in facts(x, 'Requires') for l in quoted(v)]
+        + [l for v in facts(x, 'Answer', 'Ending') for l in quoted(v) + scan(v, 'item', 'enemy')]
         + [l for v in facts(x, 'Rewards') for l in parts(v, 'item') + ranked(v)] + [l for v in facts(x, 'Given by', 'Joins the Community') for l in parts(v, 'person')],
     'community': lambda x: quoted(x['detail']),
     'characters': lambda x: [l for v in facts(x, 'Favorite items') for l in parts(v, 'item')],

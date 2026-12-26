@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,7 +69,7 @@ class ChapterTimelineViewModel(
     )
 
     val uiState = combine(
-        flow { emit(timelineCategories.map { it to reference.items(it.id) }) },
+        reference.observeItems(timelineCategories.map { it.id }).map { timelineCategories.zip(it) },
         repository.observeCheckedByCategory(),
         settingsRepository.contentFilter,
         display

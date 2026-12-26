@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -38,7 +37,7 @@ data class ChecklistUiState(
     val query: String = "",
     val foundCount: Int = 0,
     val totalCount: Int = 0,
-    val sort: ChecklistSort = ChecklistSort.DEFAULT,
+    val sort: ChecklistSort = ChecklistSort.GROUPED,
     /** Whether any entry names something that can be opened from it. */
     val hasLinks: Boolean = false,
     val isLoading: Boolean = true
@@ -64,7 +63,7 @@ class ChecklistViewModel(
     private val query = MutableStateFlow("")
 
     private val listing: Flow<List<ChecklistItem>> = combine(
-        flow { emit(reference.items(category.id)) },
+        reference.observeItems(category.id),
         repository.observeChecked(category.id),
         favoritesRepository.observeCategory(category.id),
         settingsRepository.contentFilter
@@ -118,7 +117,7 @@ class ChecklistViewModel(
     }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ChecklistUiState()
+        initialValue = ChecklistUiState(sort = ChecklistSort.defaultFor(category))
     )
 
     /** The typed text itself, which the field shows without waiting for the list to be filtered. */

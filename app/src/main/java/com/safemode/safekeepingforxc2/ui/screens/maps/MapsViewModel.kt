@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -49,7 +48,7 @@ class MapsViewModel(
     private val _hidden = MutableStateFlow(emptySet<MapKind>())
     val hidden: StateFlow<Set<MapKind>> = _hidden.asStateFlow()
 
-    private val data = combine(flow { emit(reference.maps(campaign)) }, contentFilter) { all, content ->
+    private val data = combine(reference.observeMaps(campaign), contentFilter) { all, content ->
         all.copy(
             maps = all.maps.map { map ->
                 map.copy(points = map.points.filter { content.includes(it.dlc, it.ng, it.sw2) })
