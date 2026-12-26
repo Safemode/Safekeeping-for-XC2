@@ -90,7 +90,7 @@ def spots(x):
 RULES = {
     'story': lambda x: [l for s in x.get('steps', []) for l in step(s)] + quoted(x.get('detail', '')),
     'quests_side': quest, 'quests_blade': quest, 'quests_dlc': quest,
-    'heart_to_hearts': lambda x: scan(x.get('detail', ''), 'blade') + [l for v in facts(x, 'Before it appears') for l in quoted(v) + scan(v, 'blade', 'skill')],
+    'heart_to_hearts': lambda x: scan(x.get('detail', ''), 'blade') + [l for v in facts(x, 'Before it appears', 'Field skills on the way') for l in quoted(v) + scan(v, 'blade', 'skill')],
     'merc_missions': lambda x: [l for v in facts(x, 'Unlocked by') for l in quoted(v)] + [l for v in facts(x, 'Blades needed') for l in scan(v.replace(' + ', ', '), 'blade', 'skill')],
     'challenge_battles': lambda x: [l for v in facts(x, 'Available', 'Opens in') for l in quoted(v, 'battle') + scan(v, 'enemy')],
     'deeds': lambda x: [l for v in facts(x, 'Unlocks its full stock') for l in scan(re.sub(r'([^,]+) \(Quest\)', '', v), 'mission') + parts(re.sub(r' \(Quest\)', '', v), 'quest')],

@@ -102,23 +102,41 @@ kt={}
 for r in T('common_gmk/FLD_KizunaTalk'):
     if r['ConditionID'] in('','0'): continue
     kt[norm(clean(r['Title']))]=r
+ANSWERS={}
+for l in open('hand/heart_answers.txt',encoding='utf-8'):
+    if l[0]!='#' and '|' in l: k,t_,*a_=[x.strip() for x in l.split('|')]; ANSWERS[k]=(t_,[x.rsplit(' = ',1) for x in a_])
+def answers(g):
+    t_,a_=ANSWERS.pop(g['ID']); assert t_==clean(g['Title']),(t_,g['Title'])
+    if not a_: return [('Answers','None to pick')]
+    return [(f'Answer {i}: {say}','No Trust' if trust=='none' else 'Trust: '+re.sub(r' (\d+)(?=,|$)',r' +\1',trust)) for i,(say,trust) in enumerate(a_,1)]
+NEEDS={}
+for l in open('hand/heart_needs.txt',encoding='utf-8'):
+    if l[0]!='#' and '|' in l: k,*n_=[x.strip() for x in l.split('|')]; NEEDS[k]=(n_+['','',''])[:3]
+KEYSET={}
+for r in T('CHR_Bl'): KEYSET.setdefault(r['KeyAchievement'],clean(r['Name']))
+def conds(cid,kind):
+    r=I('FLD_ConditionList').get(cid) or {}
+    return [r[f'Condition{i}'] for i in range(1,9) if r.get(f'ConditionType{i}')==kind]
+def there(g):
+    """Who the talk needs in the party: a rare Blade's own talk names that Blade first, as its Driver has to be there."""
+    pt=[I('FLD_ConditionPT')[c] for c in conds(g['EVCondition'],'Party')]
+    return list(dict.fromkeys(clean(p['PCID1']) for p in sorted(pt,key=lambda p:p['Category']!='DriverInParty')))
+def level(g):
+    out=[]
+    for a in conds(g['ConditionID'],'Achievement'):
+        a=I('FLD_ConditionAchievement')[a]; out.append(f"{KEYSET[a['AchievementSetID']]} Affinity Lv. {a['Value']}")
+    return out
 h=[]
-FIX={'thepurestbeauty':'thepurestbeauty','thegroundbeneathourfeet':'thegroundbeneathourfeet'}
-NAMES=['Poppi QTπ','Poppi QT','Poppi','KOS-MOS','T-elos','Everybody']
 for r in sheet('A_h2h')[2:]:
-    k={'jackofalltrades':'classofhisown','fivecenturiesofmemories':'fivecenturiesofmemory'}.get(norm(r[1]),norm(r[1])); g=kt.pop(k,None)
-    if not g: warn('h2h not in table',r[1]); 
-    s=r[4]; party=[]
-    for nm in NAMES:
-        if nm in s: party.append(nm); s=s.replace(nm,'',1)
-    party+=s.split()
-    party=[p.replace('Morag','Mòrag') for p in party]
-    c=scen(g['ConditionID']) if g else 0
-    ng='New Game Plus' in r[5]
-    notes=re.sub(r'\s*\(even in NG\+\)','',r[5].replace('New Game Plus',''))
-    title=clean(g['Title']) if g else r[1]
-    m=re.match(r'(.*?)\s*\((.*)\)$',r[3]); place=r[3].replace('Colbalt','Cobalt').replace(':',': ')
-    h.append(item('h2h_'+(g['ID'] if g else k),title,location=place,section=r[2],detail='Needs '+', '.join(party) if party!=['Everybody'] else 'Needs the whole party',facts=[('Before it appears',notes),('Available from',CH.get(c,''))],chapter=c,ng=ng))
+    k={'jackofalltrades':'classofhisown','fivecenturiesofmemories':'fivecenturiesofmemory'}.get(norm(r[1]),norm(r[1])); g=kt.pop(k)
+    needs,skills,ch_=NEEDS.pop(g['ID'],('','','')); c=scen(g['ConditionID']) or int(ch_ or 0); party=there(g)
+    # The inn scene comes first only where its flag has to be set already. Elsewhere it is an extra.
+    inn=any(I('FLD_ConditionFlag')[f]['FlagMin']=='1' for f in conds(g['ConditionID'],'Flag'))
+    assert inn==('Sleep' in needs) or g['ID']=='42',(g['Title'],inn,needs)
+    place=r[3].replace('Colbalt','Cobalt').replace(':',': ')
+    h.append(item('h2h_'+g['ID'],clean(g['Title']),location=place,section=r[2],detail='Needs '+', '.join(party) if party else 'Nobody in particular has to be there',facts=[('Before it appears',', '.join(level(g)+[needs]*bool(needs))),('Field skills on the way',skills),('Available from',CH.get(c,''))]+answers(g),chapter=c,ng='New Game Plus' in r[5]))
+assert not NEEDS,NEEDS
+assert not ANSWERS,ANSWERS
 print('h2h left over in tables',[clean(r['Title']) for r in kt.values()])
 write('heart_to_hearts',h)
 # ---------- merc missions

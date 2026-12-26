@@ -1,0 +1,75 @@
+# What the answers in a heart-to-heart give. Id | title | first answer = Trust | second answer = Trust
+# The answers are in the order the game has them, described and not quoted. "none" is no Trust.
+2 | By the Graveside | Ask whether Rex misses his parents = Pyra 200 | Ask whether Rex has always sent money home = Pyra 300
+3 | Mòrag the Chef | Say you don't cook very well = Pyra 200, Brighid 100 | Agree to cook = Brighid 200, Pyra 100
+4 | Before the Storm
+5 | Dromarch's Wisdom | Ask Nia how Torna was run = Dromarch 200, Nia (as a Blade) 100 | Ask Dromarch for more sayings = Dromarch 300
+6 | Burgeoning Curiosity | Tell Poppi not to bother Rex so much = Nia (as a Blade) 200 | Send Poppi to Dromarch = Dromarch 200
+7 | The Real Gramps | Say the big Gramps was better = Pyra 100, Nia (as a Blade) 100, Poppi α 100 | Say the small Gramps is better = Pyra 100, Nia (as a Blade) 100, Poppi α 100
+9 | Quantum Technochampion π | Ask whether Poppi can look into it = Poppi QTπ 200 | Ask whether Poppi doesn't know either = Poppi QTπ 200
+10 | Poppi's Remodel? | Try to explain = Brighid 200, Pyra 100, Poppi α 100 | Be defiant = Poppi α 200, Pyra 100, Brighid 100
+11 | Hard Life | Say the town is big and lively = Pyra 100, Pandoria 100 | Say you like Fonsett better = Pyra 200, Pandoria 200
+13 | Ardainian Technology | Say it isn't that bad = Nia (as a Blade) 100, Poppi α 100 | Ask why Tora is so proud of himself = Poppi α 200
+14 | Tora's Angst | Ask why Tora wanted to be a Driver = Nia (as a Blade) 200 | Ask what matters most for a Driver = Poppi α 300
+16 | Pandoria's Troubles | Say Pandoria is fine as she is = Pandoria 100 | Ask whether Pandoria is flirting = Pandoria 200
+18 | Blushy-Crushy | Say yes = Pyra 100 | Say yes, if Rex would like it = Poppi α 100
+19 | Life Goes On | Offer to talk about Vandham = Roc 900 | Ask whether Roc wishes to stay here = Roc 900
+20 | Reconciliation | Ask whether Uraya gets a big payment too = Poppi QT 100, Brighid 100 | Ask whether Uraya gets Tasty Sausages = Poppi QT 100, Brighid 100
+21 | A Tora and Poppi Production | Go to war = Nia (as a Blade) 100, Poppi α 100 | Wait a little longer = Nia (as a Blade) 100, Poppi α 100
+22 | Bold Adventures | Offer to teach what you have learned in life = Poppi α 200 | Suggest Nia as the teacher = Nia (as a Blade) 200
+24 | The Ground Beneath Our Feet | Say there was a better way = Nia (as a Blade) 200 | Blame foolish pride = Nia (as a Blade) 200
+25 | Five Centuries of Memory | Thank Gramps for it = Nia (as a Blade) 200 | Ask what outsiders would think = Nia (as a Blade) 200
+26 | Family Ties | Say Niall would be glad to see his sister = Mythra 200 | Say it sounds like Mòrag doesn't want to see him = Pyra 200
+27 | Mythra Vs. Brighid | Ask whether the journal is wrong = Brighid 200 | Ask whether you are being called a liar = Mythra 200
+28 | Rub-A-Dub-Dub | Say it's all men, so nobody needs to be shy = Pyra 100, Mythra 100, Poppi QT 100, Brighid 100, Pandoria 100 | Offer to wash everyone's back = Pyra 100, Mythra 100, Poppi QT 100, Brighid 100, Pandoria 100
+29 | Tora's Tribe | Ask about Soosoo = Poppi QTπ 100 | Ask about Tatazo = Poppi QTπ 200
+31 | Growing Up | Agree = Pyra 200, Poppi QT 100 | Ask about Poppi's third mode = Poppi QT 200, Pyra 100
+32 | Unforgiving Terrain | Offer to lend the salvager suits = Nia (as a Blade) 200 | Say you'll have to rough it = Pyra 100, Poppi α 100
+33 | Addam's Appetite | Ask whether Addam disliked the Embercakes = Mythra 300 | Ask whether the slogan is a lie = Mythra 200
+34 | Little Rex | Tell them to wait = Nia (as a Blade) 200, Pyra 100 | Say you have nothing to hide = Pyra 200, Nia (as a Blade) 100
+35 | A Moment's Peace | Say it's because Rex grew up here = Brighid 200 | Say it's because nowhere else is like it = Pandoria 200
+37 | Eternal Rest | Ask Rex where his grave will be = Pandoria 200 | Ask Mòrag where her grave will be = Brighid 200
+38 | Curse of the Zekenator | Say Pandoria loves him anyway = Brighid 200, Pandoria 200 | Say Pandoria sounds like his mother = Dromarch 200, Brighid 100, Pandoria 100
+40 | Top of the World | Say it's only a cloud = Brighid 300 | Say you don't care = Pandoria 200
+41 | Tending to Turters | Offer to let Turters sleep in your bed = Pandoria 300 | Look at the problem the other way around = Nia (as a Blade) 100, Pandoria 100
+42 | Good Habits | Say you don't want to lose yourself = Brighid 200, Poppi QT 100 | Say you want to stay the same person = Poppi QT 300, Brighid 100
+43 | Open Your Eyes | Say there is no doubt = Brighid 100, Pandoria 100 | Ask whether Zeke would do any different = Brighid 100, Pandoria 100
+44 | Legendary Land
+45 | What's in a Name? | Say the name is great = Pyra 200 | Say the name is a bit silly = Pandoria 200
+46 | Constants | Ask what he was like back then = Pandoria 200 | Ask whether Mòrag had no interest = Brighid 200
+48 | Morytha the Unknown | Put it down to the Cloud Sea = Nia (as a Blade) 200 | Say there must have been a war = Nia (as a Blade) 200
+49 | A Thespian's Life | Say Mikhail is a good man = Mikhail 1000 | Say he isn't = Mikhail 900
+50 | The Literary Life | Ask what Akhos can cook = Akhos 900 | Say you are more interested in the scripts = Akhos 1000
+51 | Patroka's Predilections | Ask whether dinner is only rice = Patroka 1000 | Ask about Patroka being good at tidying up = Patroka 900
+52 | Free as a Bird | Ask whether Obrona can really fly = Obrona 1000 | Say Obrona is a free spirit = Obrona 900
+53 | Lone Wolf | Ask whether Sever hates worrying about others = Sever 900 | Ask why Sever prefers to be alone = Sever 1000
+54 | Muscle Power | Say Cressidus must be good at carrying things = none | Ask whether Cressidus is good with his hands = Cressidus 900, Mikhail 100
+55 | Class of His Own | Ask which weapon Perdido likes best = Perdido 900 | Ask whether Perdido uses projectiles = Perdido 1000
+56 | At the Seat of Power | Say it was a demotion = Aegaeon 900 | Say it was so you'd save the world, not the Empire = Aegaeon 1000
+57 | Servant of Justice | Say someone punched the ground = Godfrey 1000 | Say the Titan moved = Godfrey 900
+58 | The Kindness of Blades | Suggest helping the crying child = Wulfric 900 | Suggest helping the old woman = Wulfric 1000
+59 | Poetic License | Ask why Perceval doesn't kill = Perceval 1000 | Ask why Perceval helps people = Perceval 900
+60 | Sweet Strategy | Ask whether the woman is a distraction = Gorg 1000 | Ask whether the teamwork is that bad = Gorg 900
+61 | Blue Blood | Say Dagas acts like a king = Dagas 1000 | Say you don't want to be Driver to Dagas = Dagas 900
+62 | Forward-Looking Woman | Say Kasandra always sees the bright side = Kasandra 900 | Suggest having the thing on Kasandra's back looked at = Kasandra 1000
+63 | Boreas the Gourmand | Ask about breakfast preferences = Boreas 900 | Ask what is wrong with this place = Boreas 1000
+64 | Desolate Land | Ask how to bring the greenery back = Floren 1000 | Say it's sad that the land may be dead for good = Floren 900
+65 | Sisterly Love | Say they are like real sisters = Theory 1000 | Say they understand each other now = Theory 900
+66 | Rough Diamond | Ask Theory to think of how Praxis feels = Praxis 900 | Say the two of them are alike = Praxis 1000
+67 | Indomitable Will | Ask about wanting to meet Addam = Perun 900 | Ask about enjoying pain = Perun 1000
+68 | Girl Power | Ask for quiet to enjoy the view = Kora 900 | Confess your love = Kora 1000
+69 | A Love Too Deep | Say you want everyone together = Azami 900 | Say you can spend time with Azami = Azami 1500
+70 | Not Quite Comfortable Yet | Ask whether you make her nervous too = Ursula 900 | Ask whether she plays an instrument = Ursula 1000
+71 | Mad About Titan Weapons | Say Newt really likes battleships = Newt 1000 | Say Newt really likes the Ardainian army = Newt 900
+72 | Nim-Speak | Tell Nim to give it a try = Nim 1000 | Say feelings matter more than words = Nim 900
+73 | Sheba's Dream | Say it would suit Pyra = Sheba 900, Pyra 100 | Say it would suit Brighid = Sheba 900, Brighid 100
+74 | Reunion | Ask whether they are from this household = Vess 900 | Ask whether they knew you before = Vess 1000
+75 | Walking Encyclopedia | Pick the history of Argentum = Adenine 1000 | Pick the history of Uraya = Adenine 1000
+76 | Self-Confidence | Praise Electra's work = Electra 900 | Warn Electra about getting carried away = Electra 1000
+77 | Stronger Than Light | Ask about fighting against Mythra = Zenobia 900 | Ask about being Mythra's ally = Zenobia 1000
+78 | Bird's-Eye View | Ask what Finch wants to see next = Finch 1000 | Say Finch really likes adventures = Finch 900
+79 | Daybreak | Wonder what happens if the World Tree falls = KOS-MOS 900 | Wonder how the World Tree was built = KOS-MOS 1000
+80 | Atonement | Say you'll respect the decision = Herald 900 | Say you'll keep Herald in check = Herald 1000
+81 | Vale's Weakness | Ask why Vale is so bad at getting up = Vale 1000 | Ask why Vale was up so late = Vale 900
+82 | Impassioned Thoughts | Say it all sounds exciting = Agate 1000 | Say there don't seem to be any bugs here = Agate 900
+83 | The Purest Beauty? | Say Dahlia is beautiful either way = Dahlia 900 | Ask why nature matters so much to Dahlia = Dahlia 1000
