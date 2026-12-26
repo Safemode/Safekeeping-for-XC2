@@ -4,7 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,6 +33,15 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     val contentFilter: Flow<ContentFilter> = dataStore.data
         .map { ContentFilter(it[EXPANSION_PASS] ?: true, it[NEW_GAME_PLUS] ?: true, it[SWITCH_2] ?: true) }
         .distinctUntilChanged()
+
+    /** The chapter the player has reached, past which spoilers are hidden. Null hides nothing. */
+    val storyReached: Flow<Int?> = dataStore.data
+        .map { StoryChapter.of(it[STORY_REACHED])?.number }
+        .distinctUntilChanged()
+
+    suspend fun setStoryReached(chapter: StoryChapter?) {
+        dataStore.edit { it[STORY_REACHED] = chapter?.number ?: NOTHING_HIDDEN }
+    }
 
     suspend fun setTheme(theme: ThemePreference) {
         dataStore.edit { it[THEME] = theme.name }
@@ -88,6 +99,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             expansionPass = preferences[EXPANSION_PASS],
             newGamePlus = preferences[NEW_GAME_PLUS],
             switch2 = preferences[SWITCH_2],
+            storyReached = preferences[STORY_REACHED],
             homeOrder = preferences[HOME_ORDER]?.toIdList(),
             homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
@@ -105,6 +117,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.expansionPass?.let { preferences[EXPANSION_PASS] = it }
             snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
             snapshot.switch2?.let { preferences[SWITCH_2] = it }
+            snapshot.storyReached?.let { preferences[STORY_REACHED] = it }
             snapshot.homeOrder?.let { preferences[HOME_ORDER] = it.joinToString(ID_DELIMITER) }
             snapshot.homeHidden?.let { preferences[HOME_HIDDEN] = it.joinToString(ID_DELIMITER) }
             snapshot.checklistSorts.forEach { (id, sort) ->
@@ -122,6 +135,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val expansionPass: Boolean? = null,
         val newGamePlus: Boolean? = null,
         val switch2: Boolean? = null,
+        val storyReached: Int? = null,
         val homeOrder: List<String>? = null,
         val homeHidden: List<String>? = null,
         val checklistSorts: Map<String, String> = emptyMap(),
@@ -134,6 +148,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val EXPANSION_PASS = booleanPreferencesKey("expansion_pass")
         val NEW_GAME_PLUS = booleanPreferencesKey("new_game_plus")
         val SWITCH_2 = booleanPreferencesKey("switch_2")
+        val STORY_REACHED = intPreferencesKey("story_reached")
+
+        /** Kept apart from "never set", so a backup made with it off turns it off. */
+        const val NOTHING_HIDDEN = 0
+
         val HOME_ORDER = stringPreferencesKey("home_order")
         val HOME_HIDDEN = stringPreferencesKey("home_hidden")
 

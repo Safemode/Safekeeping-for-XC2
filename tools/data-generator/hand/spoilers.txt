@@ -1,0 +1,56 @@
+# What "Hide story spoilers" in Settings blanks out. Read by spoilers.py.
+#
+# The number is the first chapter it is safe in: 4 means it stays hidden until the player says they are in
+# Chapter 4. 10 is the final chapter and 99 is only shown with the setting off.
+#
+# Lists whose entries give away their own chapter, so each one waits for it.
+chapters | story, event_theater
+
+# Names and phrases, blanked wherever they turn up in the lists given ("all", "main" for everything but Torna, or
+# the names of the lists).
+term | 4 | all | Mythra
+term | 4 | main | Vandham's Last Wish
+term | 4 | main | Visit Vandham's grave
+term | 4 | main | Iona is kidnapped
+term | 4 | all | Minoth
+term | 7 | main | Nia (as a Blade)
+term | 7 | main | Nia's Blade form
+term | 7 | main | Catalyst Scimitar
+term | 7 | merc_missions, field_skills, bestiary, uniques | Nia
+term | 7 | main | learning that Pyra is at the Cliffs of Morytha
+term | 8 | main | Rex becomes the Master Driver
+term | 8 | main | Land of Morytha
+term | 8 | main | Decaying Titan
+term | 8 | main | Megaflote Base
+term | 8 | main | Indoline Loyalist
+term | 10 | main | the Indoline Praetorium falls below the Cloud Sea
+term | 10 | main | First Low Orbit Station
+term | 10 | main | Low Orbit Station
+term | 10 | main | Rhadamanthus Portal
+term | 10 | main | Elysium
+term | 10 | main | Artifice Aion
+term | 10 | main | Aion Hangar
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Akhos
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Patroka
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Mikhail
+term | 99 | all | Artifice Colossus
+
+# Single entries, blanked whole. Blades are blanked in the affinity charts as well.
+entry | 4 | rare_blades | Roc
+entry | 4 | rare_blades | Mythra
+entry | 4 | event_theater | Roc's Awakening
+entry | 7 | rare_blades | Nia
+entry | 9 | bestiary | Amalthus
+entry | 10 | rare_blades | Akhos
+entry | 10 | rare_blades | Patroka
+entry | 10 | rare_blades | Mikhail
+entry | 10 | favorite_items | Akhos
+entry | 10 | favorite_items | Patroka
+entry | 10 | favorite_items | Mikhail
+entry | 10 | event_theater | Akhos's Awakening
+entry | 10 | event_theater | Patroka's Awakening
+entry | 10 | combat_guide | Torna Blades
+
+# The last stretch of Torna.
+from | 99 | torna_story | Through the Tornan Titan
+from | 99 | torna_event_theater | Auresco Under Fire

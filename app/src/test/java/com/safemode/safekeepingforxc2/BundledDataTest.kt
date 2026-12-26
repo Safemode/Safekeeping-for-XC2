@@ -47,6 +47,24 @@ class BundledDataTest {
     }
 
     @Test
+    fun `a quest says what to answer and what each ending gives`() = runBlocking {
+        val quests = listOf("quests_side", "quests_blade", "quests_dlc", "torna_quests").flatMap { reference.items(it) }
+        fun facts(title: String) = quests.single { it.title == title }.facts.associate { (label, value) -> label to value }
+
+        assertEquals("Poison", facts("Bana the Schemer")["Answer: How the attack will be made"])
+        assertEquals("XE36E46S19A3", facts("Limits of Awareness")["Answer: The password"])
+        // Both sets of rewards, where the quest can end two ways.
+        val twoEndings = quests.filter { quest -> quest.facts.any { it.first().startsWith("Ending 2") } }
+        assertEquals(12, twoEndings.size)
+        twoEndings.forEach { quest ->
+            val labels = quest.facts.map { it.first() }
+            assertTrue(quest.title, "Rewards for ending 1" in labels && "Rewards for ending 2" in labels && "Rewards" !in labels)
+        }
+        assertTrue("50,000 G" in facts("Great Tornan Cook-Off").getValue("Rewards for ending 2"))
+        assertEquals("Trust only", facts("Judicium's Legacy")["Rewards for ending 2"])
+    }
+
+    @Test
     fun `every entry has a title and well formed facts`() = runBlocking {
         Categories.all.forEach { category ->
             reference.items(category.id).forEach { item ->

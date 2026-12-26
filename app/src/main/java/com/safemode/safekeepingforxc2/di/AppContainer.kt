@@ -38,7 +38,7 @@ class AppContainer(context: Context) {
     val referenceRepository by lazy {
         ReferenceRepository(readAsset = { name ->
             appContext.assets.open("data/$name.json").bufferedReader().use { it.readText() }
-        })
+        }, storyReached = settingsRepository.storyReached)
     }
 
     val checklistRepository by lazy {

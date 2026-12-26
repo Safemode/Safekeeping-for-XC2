@@ -15,7 +15,6 @@ import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -43,7 +42,7 @@ class DriverChartsViewModel(
     private val routeId = campaign.driverChartsId
 
     val uiState = combine(
-        flow { emit(reference.driverCharts(campaign)) },
+        reference.observeDriverCharts(campaign),
         repository.observeChecked(routeId),
         settingsRepository.contentFilter
     ) { charts, learned, content ->

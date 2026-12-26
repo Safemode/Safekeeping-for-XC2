@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -94,9 +93,9 @@ class AffinityChartsViewModel(
         .distinctUntilChanged()
 
     private val charts = combine(
-        flow {
-            val charts = reference.bladeCharts(campaign).associateBy { it.id }
-            emit(reference.blades(campaign).mapNotNull { blade -> charts[blade.id]?.let { blade to it } })
+        combine(reference.observeBlades(campaign), reference.observeBladeCharts(campaign)) { blades, charts ->
+            val byId = charts.associateBy { it.id }
+            blades.mapNotNull { blade -> byId[blade.id]?.let { blade to it } }
         },
         repository.observeChecked(routeId),
         repository.observeCounts(routeId)

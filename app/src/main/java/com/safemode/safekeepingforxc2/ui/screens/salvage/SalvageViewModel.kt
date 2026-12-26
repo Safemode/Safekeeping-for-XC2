@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -55,7 +54,7 @@ class SalvageViewModel(
     private val keptVisible = MutableStateFlow<Set<String>>(emptySet())
 
     private val listing = combine(
-        flow { emit(reference.salvagePoints().zip(reference.items(SALVAGE_ID))) },
+        reference.observeSalvage(),
         repository.observeChecked(SALVAGE_ID),
         favoritesRepository.observeCategory(SALVAGE_ID),
         settingsRepository.contentFilter

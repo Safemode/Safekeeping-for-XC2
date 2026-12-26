@@ -10,8 +10,8 @@ Sources:
 - Game tables from https://xenobladedata.github.io/ (names, numbers, conditions, rewards)
 - [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs) and
   [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc) (chapters, cross-checks)
-- [Xeno Series Wiki](https://www.xenoserieswiki.org/) for what the tables leave out, such as the Traveling Bards and the Trust
-  each heart-to-heart answer gives (checked against [Underbuffed](https://underbuffed.com/xenoblade-chronicles-2/heart-to-hearts/)).
+- [Xeno Series Wiki](https://www.xenoserieswiki.org/) for what the tables leave out, such as the Traveling Bards, what the
+  choices in quests lead to, and the Trust each heart-to-heart answer gives (checked against [Underbuffed](https://underbuffed.com/xenoblade-chronicles-2/heart-to-hearts/)).
   These facts are written into the scripts and `hand/`, not downloaded.
 - [FrontierNav](https://frontiernav.net/wiki/xenoblade-chronicles-2) for where things are on the maps, which the tables
   don't have. Only positions are used, not its texts.
@@ -34,6 +34,8 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
 | `maps.py` | Maps: points, pictures (WebP in `assets/maps`), and the maps each entry is on |
 | `torna.py` | Everything for Torna ~ The Golden Country, maps included. Its files all start with `torna_`. |
+| `spoilers.py` | What "Hide story spoilers" blanks out, from `hand/spoilers.txt` |
+| `choices.py` | Quest answers and endings from `hand/quest_choices.txt`, for both games |
 | `linker.py`, `navmap.py` | Shared by both games: finding names in a text, and reading positions and pictures |
 | `check_steps.py` | Lists names in the story steps that appear nowhere in the data |
 

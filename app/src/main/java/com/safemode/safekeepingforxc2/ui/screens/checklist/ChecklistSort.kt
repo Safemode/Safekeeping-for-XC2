@@ -24,17 +24,19 @@ enum class ChecklistSort(
     NAME("A-Z", "By name", ListOrder.NAME);
 
     companion object {
-        val DEFAULT = GROUPED
+        /** Story order wherever the entries have a chapter, since that is the order they are played in. */
+        fun defaultFor(category: ChecklistCategory): ChecklistSort =
+            if (ListOrder.CHAPTER in category.sorts) CHAPTER else GROUPED
 
         fun optionsFor(category: ChecklistCategory): List<ChecklistSort> =
             entries.filter { it.needs == null || it.needs in category.sorts }
 
         /**
          * Resolves what was saved. Stored by name so reordering this enum can't change what an
-         * existing install reads, and anything the list doesn't offer falls back to [DEFAULT].
+         * existing install reads, and anything the list doesn't offer falls back to its default.
          */
         fun fromStored(name: String?, category: ChecklistCategory): ChecklistSort =
-            optionsFor(category).firstOrNull { it.name == name } ?: DEFAULT
+            optionsFor(category).firstOrNull { it.name == name } ?: defaultFor(category)
     }
 }
 

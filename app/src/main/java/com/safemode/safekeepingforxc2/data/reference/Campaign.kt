@@ -16,6 +16,9 @@ enum class Campaign(private val prefix: String) {
     val bladeChartsFile: String get() = "${prefix}charts"
     val bladeInfoFile: String get() = "${prefix}blade_info"
 
+    /** The list that says which Blades are a spoiler. */
+    val bladesId: String get() = "${prefix}rare_blades"
+
     /** Whether an entry of this game that needs the Expansion Pass has to say so. All of Torna does. */
     val showsExpansionBadge: Boolean get() = this == MAIN
 

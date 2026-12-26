@@ -92,6 +92,9 @@ class ListBehaviourTest {
             if (ChecklistSort.LEVEL in options) assertTrue(category.id, items.any { it.level != null })
         }
         assertEquals(ChecklistSort.GROUPED, ChecklistSort.fromStored("LEVEL", Categories.deedsForTest))
+        // A list with chapters starts in story order, and keeps an order the player picked.
+        assertEquals(ChecklistSort.CHAPTER, ChecklistSort.fromStored(null, Categories.sideQuests))
+        assertEquals(ChecklistSort.GROUPED, ChecklistSort.fromStored("GROUPED", Categories.sideQuests))
     }
 
     @Test

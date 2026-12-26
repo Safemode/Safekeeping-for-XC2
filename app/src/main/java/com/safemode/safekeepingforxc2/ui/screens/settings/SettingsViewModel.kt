@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
 import com.safemode.safekeepingforxc2.data.backup.BackupCounts
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import com.safemode.safekeepingforxc2.data.repository.BackupRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
@@ -14,6 +15,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +42,15 @@ class SettingsViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = true
     )
+
+    /** Null while nothing is hidden. */
+    val storyReached = settingsRepository.storyReached
+        .map { StoryChapter.of(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setStoryReached(chapter: StoryChapter?) {
+        viewModelScope.launch { settingsRepository.setStoryReached(chapter) }
+    }
 
     private val _resetConfirmed = MutableStateFlow(false)
 

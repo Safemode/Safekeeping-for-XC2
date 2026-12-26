@@ -5,6 +5,7 @@ import com.safemode.safekeepingforxc2.data.backup.BackupFile
 import com.safemode.safekeepingforxc2.data.local.ChecklistProgressEntity
 import com.safemode.safekeepingforxc2.data.local.CounterEntity
 import com.safemode.safekeepingforxc2.data.local.FavoriteEntity
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import com.safemode.safekeepingforxc2.data.repository.BackupRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
@@ -45,6 +46,7 @@ class BackupTest {
             settings.setExpansionPass(false)
             settings.setHomeOrder(listOf("uniques", "story"))
             settings.setHideFound("uniques", true)
+            settings.setStoryReached(StoryChapter.FIVE)
             settings.setChecklistSort("uniques", "LEVEL")
         }
         val new = Install().apply {

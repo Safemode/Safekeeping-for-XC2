@@ -54,7 +54,7 @@ for m in MAPS:
 for f in('quests_side','quests_blade','quests_dlc'):
     for q in json.load(open(f'out/{f}.json',encoding='utf-8')):
         for a,b in q.get('facts',[]):
-            if a=='Rewards':
+            if a.startswith('Rewards'):
                 for x in b.split(', '): add(re.sub(r'^\d+x ','',x),'Quest',q['title'])
 for q in json.load(open('out/merc_missions.json',encoding='utf-8')):
     for a,b in q.get('facts',[]):

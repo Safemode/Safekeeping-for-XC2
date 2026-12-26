@@ -68,6 +68,9 @@ def facts(x, *labels): return [v for k, v in x.get('facts', []) if any(k.startsw
 def quest(x):
     out = [l for s in x.get('steps', []) for l in step(s) + scan(s, 'skill')]
     out += [l for v in facts(x, 'Requires', 'Party needed', 'In the party') for l in requires(v)]
+    for v in facts(x, 'Answer', 'Ending'):
+        out += quoted(v, 'mission' if 'Merc Mission' in v else 'quest') + scan(re.sub(r'"[^"]+"', '""', v), 'item', 'skill', 'blade')
+        out += [l for f in re.findall(r'\(from ([^)]+)\)', v) for l in parts(f, 'enemy')]
     return out + [l for v in facts(x, 'Blade') for l in scan(v.replace('/', ', '), 'blade')]
 def shop(x):
     out = []

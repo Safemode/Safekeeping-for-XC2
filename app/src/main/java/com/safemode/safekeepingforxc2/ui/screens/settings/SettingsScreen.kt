@@ -56,6 +56,7 @@ import com.safemode.safekeepingforxc2.R
 import com.safemode.safekeepingforxc2.data.backup.BACKUP_MIME
 import com.safemode.safekeepingforxc2.data.backup.BackupCounts
 import com.safemode.safekeepingforxc2.data.backup.backupFileName
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import com.safemode.safekeepingforxc2.ui.feedback.FeedbackDialog
 import com.safemode.safekeepingforxc2.ui.feedback.GITHUB_REPO_URL
@@ -69,6 +70,7 @@ fun SettingsScreen(
     val expansionPass by viewModel.expansionPass.collectAsStateWithLifecycle()
     val newGamePlus by viewModel.newGamePlus.collectAsStateWithLifecycle()
     val switch2 by viewModel.switch2.collectAsStateWithLifecycle()
+    val storyReached by viewModel.storyReached.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
     val resetConfirmed by viewModel.resetConfirmed.collectAsStateWithLifecycle()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
@@ -144,11 +146,25 @@ fun SettingsScreen(
             checked = switch2,
             onCheckedChange = viewModel::setSwitch2
         )
+        DropdownRow(
+            title = "Hide story spoilers",
+            description = "Pick the chapter you are in. Names, places and story steps that give away later " +
+                "chapters are covered with a bar in every list and search, and maps of later places are left out.",
+            options = listOf(null) + StoryChapter.entries,
+            selected = storyReached,
+            label = { it?.label ?: "Off" },
+            onSelect = viewModel::setStoryReached
+        )
         HorizontalDivider()
         SettingsSectionHeader("Appearance")
-        ThemeDropdownRow(
+        DropdownRow(
+            title = "Theme",
+            description = theme.description,
+            options = ThemePreference.entries,
             selected = theme,
-            onSelect = { viewModel.setTheme(it) }
+            label = { it.label },
+            optionDescription = { it.description },
+            onSelect = viewModel::setTheme
         )
         SwitchRow(
             label = "Show help button",
@@ -511,13 +527,18 @@ private fun LinkRow(
 }
 
 /**
- * One row instead of four. The selected option's description stays visible underneath, so the
- * useful part (what "Midnight" actually does) isn't hidden behind the menu.
+ * One row for a choice of several, with a menu behind it. [description] stays visible underneath, so
+ * what the choice does isn't hidden behind the menu.
  */
 @Composable
-private fun ThemeDropdownRow(
-    selected: ThemePreference,
-    onSelect: (ThemePreference) -> Unit
+private fun <T> DropdownRow(
+    title: String,
+    description: String,
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
+    optionDescription: (T) -> String? = { null }
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -534,15 +555,15 @@ private fun ThemeDropdownRow(
                     .weight(1f)
                     .padding(end = 12.dp)
             ) {
-                Text(text = "Theme", style = MaterialTheme.typography.titleMedium)
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = selected.description,
+                    text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Text(
-                text = selected.label,
+                text = label(selected),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -557,16 +578,18 @@ private fun ThemeDropdownRow(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            ThemePreference.entries.forEach { option ->
+            options.forEach { option ->
                 DropdownMenuItem(
                     text = {
                         Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                            Text(option.label, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                text = option.description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            Text(label(option), style = MaterialTheme.typography.bodyLarge)
+                            optionDescription(option)?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     },
                     trailingIcon = {
