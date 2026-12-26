@@ -58,6 +58,30 @@ class BundledDataTest {
     }
 
     @Test
+    fun `heart to hearts say what each answer gives`() = runBlocking {
+        val gain = """[^,+]+ \+\d{2,4}"""
+        val trust = Regex("No Trust|Trust: $gain(, $gain)*")
+        val withoutAnswers = reference.items("heart_to_hearts").filter { talk ->
+            val answers = talk.facts.filter { it.first().startsWith("Answer ") }
+            assertTrue(talk.title, answers.all { trust.matches(it[1]) })
+            assertTrue(talk.title, answers.isEmpty() || answers.size == 2)
+            answers.isEmpty()
+        }
+        assertEquals(setOf("Before the Storm", "Legendary Land"), withoutAnswers.map { it.title }.toSet())
+    }
+
+    @Test
+    fun `heart to hearts of rare blades say which affinity level they need`() = runBlocking {
+        // A rare Blade's own talk is the kind that gives 900 Trust or more.
+        val big = Regex("\\+(9\\d{2}|\\d{4})")
+        val without = reference.items("heart_to_hearts").filter { talk ->
+            talk.facts.any { big.containsMatchIn(it[1]) } &&
+                talk.facts.none { it.first() == "Before it appears" && "Affinity Lv. " in it[1] }
+        }
+        assertEquals(listOf("Atonement"), without.map { it.title })
+    }
+
+    @Test
     fun `every chapter is one the app knows`() = runBlocking {
         val unknown = Categories.all.flatMap { reference.items(it.id) }
             .filter { it.chapter != null && StoryChapter.of(it.chapter) == null }

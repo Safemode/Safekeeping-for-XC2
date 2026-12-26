@@ -47,7 +47,8 @@ object Categories {
         id = "heart_to_hearts",
         label = "Heart-to-Hearts",
         sorts = setOf(CHAPTER, NAME),
-        note = "Conversations at marked spots. Everyone named has to be in the party or engaged."
+        note = "Conversations at marked spots. Everyone named has to be in the party or engaged. Open one for the Trust " +
+            "each answer gives. The wording depends on the Driver, so answers are described and not quoted."
     )
     val mercMissions = ChecklistCategory(
         id = "merc_missions",

@@ -259,6 +259,19 @@ class ScreenSmokeTest {
         picture("map_point_entry")
     }
 
+    @Test
+    fun heartToHeartShowsWhatEachAnswerGives() {
+        open("heart_to_hearts", "quests")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("sheba's dream")
+        val talk = hasContentDescription("Show details of Sheba's Dream")
+        compose.waitUntilAtLeastOneExists(talk, 10_000)
+        compose.onNode(talk).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Answer 2: Say it would suit Brighid"))
+        compose.onNodeWithText("Trust: Sheba +900, Brighid +100").assertIsDisplayed()
+        picture("heart_to_heart_open")
+    }
+
     /** Torna shares its screens with the main game, so its links have to stay on its own charts and maps. */
     @Test
     fun tornaKeepsToItsOwnChartsAndMaps() {
