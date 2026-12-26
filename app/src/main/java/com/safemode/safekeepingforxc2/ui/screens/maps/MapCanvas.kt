@@ -163,7 +163,11 @@ internal fun MapCanvas(
     val names = remember(map, style, measurer) {
         map.points.filter { it.kind in NAMED }.associateWith { measurer.measure(it.title, style) }
     }
-    val icons = MapKind.entries.associateWith { rememberVectorPainter(it.icon) }
+    // One set for each size of marker. A painter keeps a single picture of its icon and draws over it at every
+    // new size, so sharing one would put the picked marker's larger icon on all the others of its kind.
+    val icons = rememberIcons()
+    val highlightedIcons = rememberIcons()
+    val selectedIcons = rememberIcons()
     val picture = rememberMapPicture(map.id)
 
     Canvas(
@@ -198,7 +202,7 @@ internal fun MapCanvas(
         // Markers grow a little on the way in, but far less than the map does, so a crowd comes apart.
         val smallest = if (points.size > CROWD) 6f else 7.5f
         val radius = (smallest + (11.5f - smallest) * ((viewport.zoom - 1f) / 4f).coerceIn(0f, 1f)).dp.toPx()
-        fun marker(point: MapPoint, size: Float = radius, alpha: Float = 1f) {
+        fun marker(point: MapPoint, icons: Map<MapKind, Painter>, size: Float, alpha: Float = 1f) {
             val at = viewport.toScreen(point.x, point.y, this.size)
             if (at.x < -size || at.y < -size || at.x > this.size.width + size || at.y > this.size.height + size) return
             val fill = point.kind.color
@@ -207,15 +211,18 @@ internal fun MapCanvas(
             drawIcon(icons.getValue(point.kind), at, size * 1.45f, ColorFilter.tint(contentColorOn(fill)), alpha)
         }
         val fade = if (highlighted == null) 1f else 0.25f
-        points.forEach { if (it != selected && (highlighted == null || it !in highlighted)) marker(it, alpha = fade) }
-        highlighted?.forEach { if (it != selected) marker(it, radius * 1.2f) }
+        points.forEach { if (it != selected && (highlighted == null || it !in highlighted)) marker(it, icons, radius, fade) }
+        highlighted?.forEach { if (it != selected) marker(it, highlightedIcons, radius * 1.2f) }
         selected?.let {
-            marker(it, radius * 1.4f)
+            marker(it, selectedIcons, radius * 1.4f)
             drawCircle(text, radius * 1.4f + 3.dp.toPx(), viewport.toScreen(it.x, it.y, size), style = Stroke(2.5.dp.toPx()))
         }
         drawNames(viewport, names, points, selected, radius, text, rim)
     }
 }
+
+@Composable
+private fun rememberIcons(): Map<MapKind, Painter> = MapKind.entries.associateWith { rememberVectorPainter(it.icon) }
 
 /** The picture of a map, or null until it is read. Without one the points still stand on their own. */
 @Composable
