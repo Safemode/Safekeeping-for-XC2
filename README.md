@@ -9,6 +9,23 @@ app. It follows the design of [Safekeeping for FFX](https://github.com/Safemode/
   Settings to hide it and leave it out of every count.
 - Contains story spoilers. Settings can cover up the ones past the chapter you are in.
 
+## AI Code Disclosure
+
+Basically all done via Claude Code. I don't really plan to release this on the Play Store at the 
+moment (that was a whole ordeal in itself dealing with their alpha/production process in general), 
+but wanted to post it here at least.
+
+## Purpose
+
+I'd recently finished replaying Xenoblade Chronicles DE with the Switch 2 updates. While the 
+100% Completion/Tracking Google Sheets workbook was nice from a completionist standpoint, it was 
+difficult to go between tabs for quest items, collectibles, etc. And then if I needed to kill 
+specific enemies, the materials tab just told the enemy but not the location. Which then required a 
+search online to try and get more specifics. So I wanted to have something easier to navigate with 
+and keep track of what's going on with an app-first approach, while utilizing data from existing 
+sheets and sources. Once I finish XC2, I will probably put together an app for Xenoblade Chronicles 
+3, and then for Xenoblade Chronicles X DE.
+
 ## What's inside
 
 **Walkthrough and quests**
