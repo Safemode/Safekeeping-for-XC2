@@ -343,7 +343,7 @@ fun ChecklistScreen(
                                             stepsOrdered = category.stepsOrdered,
                                             onOpenChart = { onOpenChart(entry.id) },
                                             onOpenLink = onOpenLink,
-                                            onOpenMap = { onOpenMap(MapFocus(it.mapId, category.id, entry.id)) }
+                                            onOpenMap = { onOpenMap(it.focus(category.id, entry.id)) }
                                         )
                                     }
                                 } else {

@@ -92,3 +92,46 @@ def doors(feats):
         with_ = spots[by]['tgtMSG_ID'] if by else ''; title = spot_name(r['tgtMSG_ID'])
         out.append((f, dict(k='door', t='' if title == 'Door' else title, s=[f'Opens with: {with_}'] if any(w in with_ for w in WORKED) else [])))
     return out
+
+# What the first line of a chest can say about when it is there, as opposed to what is in it.
+WHEN = re.compile(r'Only during|From Chapter|Only in|Until|After the story|At night|Once ')
+def chest_entry(i, lines, region, name, dlc=False):
+    """The list entry for a chest. Its title comes later, from what is near it."""
+    needs = [s.split('needs ')[1] for s in lines if ': needs ' in s]; when = [s for s in lines if WHEN.match(s)]
+    gold = [s for s in lines if s.endswith(' G')]; inside = [s for s in lines if s not in gold and s not in when and ': needs ' not in s]
+    x = {'id': i, 'title': '', 'section': region, 'location': name, 'detail': '. '.join([f'Needs {n}' for n in needs] + when), 'tag': 'Field skill' if needs else '',
+        'facts': [['Gold', gold[0]]] if gold else [], 'steps': inside or ['Gold only'], 'dlc': dlc}
+    return {k: v for k, v in x.items() if v}
+def name_chests(entries, maps, category):
+    """Calls each chest after the nearest named place on its map, numbered from the closest one out."""
+    near_ = {}
+    for m in maps:
+        marks = [p for p in m['points'] if p['k'] in ('travel', 'place', 'secret', 'camp') and p.get('t')]
+        for p in m['points']:
+            if p['k'] != 'treasure' or p.get('c') != category or p['i'] in near_: continue
+            d, t = min(((math.hypot(p['x'] - q['x'], p['y'] - q['y']), q['t']) for q in marks), default=(0, m['name'])); near_[p['i']] = (m['region'], t, d)
+    groups = {}
+    for x in entries: r, t, d = near_[x['id']]; groups.setdefault((r, t), []).append((d, x['id'], x))
+    for (r, t), group in groups.items():
+        for n, (_, _, x) in enumerate(sorted(group, key=lambda g: g[:2]), 1): x['title'] = f'Near {t}' + (f' - {n}' if len(group) > 1 else '')
+    order = {m['region']: j for j, m in reversed(list(enumerate(maps)))}
+    entries.sort(key=lambda x: (order[x['section']], x['location'], [int(v) if v.isdigit() else v for v in re.split(r'(\d+)', x['title'])]))
+
+def place_spots(entries, places, texts, limit=6):
+    """Map buttons for the places an entry names, for one that is not on a map itself. They pick out the place."""
+    from linker import Names
+    by_name = {}
+    for n, rows in places.items():
+        for x in rows:
+            if x.get('maps'): by_name.setdefault(x['title'].lower(), []).append((n, x))
+    names = Names({'place': ['p']}, {'p': [{'title': t, 'id': t} for t in by_name]}); done = 0
+    for x in entries:
+        if x.get('maps'): continue
+        said = texts(x); whole = ' '.join(said); spots = []
+        for t in dict.fromkeys(m[0].lower() for s in said for m in names.scan(s, 'place')):
+            hits = by_name[t]
+            # Some rooms share a name, so the region has to settle it.
+            if len(hits) > 1: hits = [h for h in hits if h[1]['section'] in whole or h[1]['section'] == x.get('section')]
+            if len(hits) == 1: n, at = hits[0]; where, _, inner = at['maps'][0]['n'].partition(': '); spots.append(dict(m=at['maps'][0]['m'], n=f"{at['title']} ({where})" if inner and where not in at['title'] else at['title'], p=at['maps'][0]['p'], c=n, i=at['id']))
+        if spots: x['maps'] = spots[:limit]; done += 1
+    return done

@@ -160,7 +160,7 @@ class MapsTest {
             reference.items(category.id).forEach { item ->
                 item.maps.forEach { spot ->
                     val map = maps.getValue(spot.mapId)
-                    assertEquals("${item.title} on ${map.id}", spot.points, (if (map in torna.maps) torna else data).pointsAbout(map, category.id, item.id).size)
+                    assertEquals("${item.title} on ${map.id}", spot.points, spot.focus(category.id, item.id).let { (if (map in torna.maps) torna else data).pointsAbout(map, it.categoryId, it.itemId).size })
                     spots++
                 }
             }
@@ -169,6 +169,31 @@ class MapsTest {
         val unplaced = listOf("locations", "secret_areas", "uniques", "salvage", "heart_to_hearts", "collection_points")
             .flatMap { reference.items(it) }.filter { it.maps.isEmpty() }
         assertEquals(emptyList<String>(), unplaced.map { it.title })
+    }
+
+    @Test
+    fun `every chest on a map has an entry that says what is in it`() = runBlocking {
+        listOf(points to "chests", tornaPoints to "torna_chests").forEach { (points, list) ->
+            val chests = points.filter { it.kind == MapKind.TREASURE }
+            assertTrue(chests.all { it.categoryId == list && it.canTick })
+            val entries = reference.items(list)
+            assertEquals(entries.map { it.id }.toSet(), chests.map { it.itemId }.toSet())
+            assertTrue(entries.all { it.steps.isNotEmpty() && it.maps.isNotEmpty() })
+            assertEquals("two chests share a name", entries.size, entries.map { it.section to it.title }.toSet().size)
+        }
+    }
+
+    /** These say where in words, so their buttons lead to the place they name. */
+    @Test
+    fun `entries that name a place lead to it`() = runBlocking {
+        suspend fun placed(list: String) = reference.items(list).count { it.maps.isNotEmpty() }
+        assertEquals(40, placed("hidden"))
+        assertEquals(89, placed("torna_community"))
+        assertEquals(58, placed("torna_quests"))
+        assertTrue(placed("story") > 50)
+        val spot = reference.items("hidden").first { it.title == "Foorara 3" }.maps.single()
+        assertEquals("Fusty Fungus Caves (Uraya)", spot.name)
+        assertEquals("locations", spot.focus("hidden", "any").categoryId)
     }
 
     @Test
@@ -235,7 +260,7 @@ class MapsTest {
     @Test
     fun `only points with an entry to tick can be done`() {
         assertTrue(points.filter { it.kind == MapKind.UNIQUE || it.kind == MapKind.SALVAGE }.all { it.canTick })
-        assertTrue(points.filter { it.kind in listOf(MapKind.SHOP, MapKind.CLIMB, MapKind.TREASURE) }.none { it.canTick })
+        assertTrue(points.filter { it.kind in listOf(MapKind.SHOP, MapKind.CLIMB, MapKind.DOOR) }.none { it.canTick })
     }
 
     @Test

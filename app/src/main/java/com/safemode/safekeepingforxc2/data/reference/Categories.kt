@@ -118,6 +118,14 @@ object Categories {
             "travel to. Secret areas have a list of their own."
     )
     val secretAreas = ChecklistCategory(id = "secret_areas", label = "Secret Areas", sorts = setOf(NAME))
+    val chests = ChecklistCategory(
+        id = "chests",
+        label = "Treasure Chests",
+        stepsLabel = "Contents",
+        sorts = setOf(NAME),
+        note = "Named after the nearest place on its map, counted outward from it. The map button shows the spot. " +
+            "Chests don't refill, so tick each one as you open it. Search \"field skill\" for the locked ones."
+    )
     val hiddenCollectibles = ChecklistCategory(
         id = "hidden",
         label = "Hidden Collectibles",
@@ -310,6 +318,15 @@ object Categories {
         note = "Discovering a place gives EXP and SP. Search \"Travel point\" for the places you can skip " +
             "travel to, or \"Camp\" for the camps."
     )
+    val tornaChests = ChecklistCategory(
+        id = "torna_chests",
+        label = "Torna Treasure Chests",
+        expansionOnly = true,
+        stepsLabel = "Contents",
+        sorts = setOf(NAME),
+        note = "Named after the nearest place on its map, counted outward from it. The map button shows the spot. " +
+            "The barrels are left out, as they belong to \"A Rare Sense of Justice\"."
+    )
     val tornaSecrets = ChecklistCategory(
         id = "torna_secrets",
         label = "Torna Secrets",
@@ -405,11 +422,11 @@ object Categories {
         story,
         sideQuests, bladeQuests, expansionQuests, heartToHearts, mercMissions, challengeBattles,
         rareBlades, driverArts, favoriteItems, outfits,
-        salvagePoints, collectionPoints, uniqueMonsters, locations, secretAreas, hiddenCollectibles, shopDeeds,
+        salvagePoints, collectionPoints, uniqueMonsters, locations, secretAreas, chests, hiddenCollectibles, shopDeeds,
         treasures, accessories, auxCores, coreChips, pouchItems, collectibles, miscItems,
         expansionGifts, shops,
         bestiary, fieldSkills, poppiParts, eventTheater, combatGuide,
-        tornaStory, tornaQuests, tornaCommunity, tornaCharacters, tornaArts, tornaCrafting, tornaCollectionPoints, tornaUniques, tornaLocations, tornaSecrets,
+        tornaStory, tornaQuests, tornaCommunity, tornaCharacters, tornaArts, tornaCrafting, tornaCollectionPoints, tornaUniques, tornaLocations, tornaChests, tornaSecrets,
         tornaShops, tornaAccessories, tornaAuxCores, tornaCoreChips, tornaPouchItems, tornaCollectibles, tornaBestiary, tornaEventTheater, tornaGuide
     )
 

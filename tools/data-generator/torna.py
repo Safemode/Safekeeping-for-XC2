@@ -534,7 +534,7 @@ def chest(t):
     lo, hi = int(r['goldMin'] or 0), int(r['goldMax'] or 0)
     if hi and int(r['goldPopMax'] or 0): lines_.append(f'{lo:,} G' if lo == hi else f'{lo:,}-{hi:,} G')
     if barrel: return dict(k='barrel', e=QUEST_ID['A Rare Sense of Justice'], s=lines_)
-    return dict(k='treasure', s=lines_)
+    return dict(k='treasure', e=('torna_chests', t['data']['game_name'].replace('tbox_', 'torna_box_')), s=lines_)
 def place(t):
     nm = next((x for x in PLACE_ID if norm(x) == norm(t['data']['name'])), None)
     if not nm: print('place without an entry', t['data']['name']); return None
@@ -547,6 +547,7 @@ def gimmick(t):
     need = opens(r)
     if 'shouki' in r['name'] or 'kikai' in r['name'] or not need or 'qst' in r['name']: return None       # miasma and machines are drawn as what they give
     name_, _, needs = need[0].partition(': '); return dict(k='gate', t=name_, s=[needs[0].upper() + needs[1:]])
+CHESTS = {}
 maps, used, seen_on, skipped = [], {}, collections.defaultdict(collections.OrderedDict), collections.Counter()
 for m in sorted(NAV.maps(), key=lambda m: (region(m['data']['game_name']) == GORMOTT, region(m['data']['game_name']) == INSIDE, REGIONS.index(region(m['data']['game_name'])), m['data']['game_name'])):
     code = m['data']['game_name']; area = region(code); points_ = []
@@ -579,6 +580,7 @@ for m in sorted(NAV.maps(), key=lambda m: (region(m['data']['game_name']) == GOR
     for p in points_:
         here = set(); p['dlc'] = True
         if 'e' in p: c, i = p.pop('e'); p.update(c=c, i=i); here.add((c, i))
+        if p['k'] == 'treasure' and i not in CHESTS: CHESTS[i] = chest_entry(i, p.get('s', []), head, name, True)
         for s in p.get('s', []):
             q = re.match(r'Only during "(.+)"$', s)
             if q: used[q.group(1)] = QUEST_ID[q.group(1)]
@@ -589,10 +591,19 @@ for m in sorted(NAV.maps(), key=lambda m: (region(m['data']['game_name']) == GOR
         for e in here: seen_on[e].setdefault(mid, [where, 0])[1] += 1
     maps.append(dict(id=mid, name=name, region=head, url=SITE + m['id'], art=m['id'], points=points_))
 for m, box in zip(maps, pictures([('torna/' + m['art'], os.path.join(ART, m['id'] + '.webp')) for m in maps])): m['art'] = box
+L['torna_chests'] = list(CHESTS.values()); name_chests(L['torna_chests'], maps, 'torna_chests')
+for x in L['torna_chests']:
+    found = []
+    for s in x['steps']:
+        t_ = re.sub(r'^\d+x |: \d+%$', '', s); b_ = re.sub(r' (I{1,3}|IV|V|VI)$', '', t_); found += [(t_, *ITEMS[t_])] if t_ in ITEMS else [(b_, *CORES[b_])] if b_ in CORES else []
+    links = unique(found, x['id'], x['steps'])
+    if links: x['links'] = links
 for n_, rows in L.items():
     for x in rows:
         on = seen_on.get((n_, x['id']))
         if on: x['maps'] = [dict(m=c, n=v[0], p=v[1]) for c, v in on.items()]
+PLACES = {k: L[k] for k in ('torna_locations', 'torna_secrets')}
+print('maps by name', {k: place_spots(L[k], PLACES, texts) for k in ('torna_story', 'torna_quests', 'torna_community', 'torna_shops')})
 L['torna_maps'] = {'links': [dict(n=k, c=c, i=i) for k, (c, i) in sorted(used.items())], 'maps': maps}
 print('maps', [(m['name'], m['region'], len(m['points'])) for m in maps]); print(collections.Counter(p['k'] for m in maps for p in m['points']), 'left out', dict(skipped))
 

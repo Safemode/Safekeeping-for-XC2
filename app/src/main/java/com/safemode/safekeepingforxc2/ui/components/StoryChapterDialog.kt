@@ -27,7 +27,12 @@ val LocalChapterPicker = staticCompositionLocalOf<() -> Unit> { {} }
 
 /** Sets how far the player is, for the spoilers past it. Picking a chapter closes it. */
 @Composable
-fun StoryChapterDialog(current: StoryChapter, onPick: (StoryChapter) -> Unit, onDismiss: () -> Unit) {
+fun StoryChapterDialog(
+    current: StoryChapter,
+    onPick: (StoryChapter) -> Unit,
+    onDismiss: () -> Unit,
+    message: String = "Story spoilers past it stay hidden."
+) {
     val next = StoryChapter.of(current.number + 1)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -35,7 +40,7 @@ fun StoryChapterDialog(current: StoryChapter, onPick: (StoryChapter) -> Unit, on
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 Text(
-                    text = "Story spoilers past it stay hidden.",
+                    text = message,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )

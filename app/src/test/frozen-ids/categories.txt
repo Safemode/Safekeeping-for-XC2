@@ -3,6 +3,7 @@ affinity_charts
 aux_cores
 bestiary
 challenge_battles
+chests
 collectibles
 collection_points
 combat_guide
@@ -36,6 +37,7 @@ torna_arts
 torna_aux_cores
 torna_bestiary
 torna_characters
+torna_chests
 torna_collectibles
 torna_collection_points
 torna_community

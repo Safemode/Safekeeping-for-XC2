@@ -44,6 +44,15 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[STORY_REACHED] = chapter?.number ?: NOTHING_HIDDEN }
     }
 
+    /** The chapter picked on What's Next, for a player who keeps spoilers on. Null until one is. */
+    val playChapter: Flow<Int?> = dataStore.data
+        .map { StoryChapter.of(it[PLAY_CHAPTER])?.number }
+        .distinctUntilChanged()
+
+    suspend fun setPlayChapter(chapter: StoryChapter) {
+        dataStore.edit { it[PLAY_CHAPTER] = chapter.number }
+    }
+
     suspend fun setTheme(theme: ThemePreference) {
         dataStore.edit { it[THEME] = theme.name }
     }
@@ -131,6 +140,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             newGamePlus = preferences[NEW_GAME_PLUS],
             switch2 = preferences[SWITCH_2],
             storyReached = preferences[STORY_REACHED],
+            playChapter = preferences[PLAY_CHAPTER],
             homeOrder = preferences[HOME_ORDER]?.toIdList(),
             homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
@@ -151,6 +161,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
             snapshot.switch2?.let { preferences[SWITCH_2] = it }
             snapshot.storyReached?.let { preferences[STORY_REACHED] = it }
+            snapshot.playChapter?.let { preferences[PLAY_CHAPTER] = it }
             snapshot.homeOrder?.let { preferences[HOME_ORDER] = it.joinToString(ID_DELIMITER) }
             snapshot.homeHidden?.let { preferences[HOME_HIDDEN] = it.joinToString(ID_DELIMITER) }
             snapshot.checklistSorts.forEach { (id, sort) ->
@@ -175,6 +186,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val newGamePlus: Boolean? = null,
         val switch2: Boolean? = null,
         val storyReached: Int? = null,
+        val playChapter: Int? = null,
         val homeOrder: List<String>? = null,
         val homeHidden: List<String>? = null,
         val checklistSorts: Map<String, String> = emptyMap(),
@@ -190,6 +202,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val NEW_GAME_PLUS = booleanPreferencesKey("new_game_plus")
         val SWITCH_2 = booleanPreferencesKey("switch_2")
         val STORY_REACHED = intPreferencesKey("story_reached")
+        val PLAY_CHAPTER = intPreferencesKey("play_chapter")
 
         /** Kept apart from "never set", so a backup made with it off turns it off. */
         const val NOTHING_HIDDEN = 0

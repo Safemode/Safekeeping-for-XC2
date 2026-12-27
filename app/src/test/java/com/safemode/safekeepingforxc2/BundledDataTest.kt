@@ -33,7 +33,7 @@ class BundledDataTest {
             "treasures" to 62, "salvage" to 41, "rare_blades" to 55, "quests_side" to 98,
             "quests_blade" to 33, "quests_dlc" to 24, "challenge_battles" to 27,
             "dlc_gifts" to 26, "outfits" to 37, "event_theater" to 372,
-            "collection_points" to 62, "torna_quests" to 58, "torna_community" to 89,
+            "collection_points" to 62, "chests" to 426, "torna_chests" to 154, "torna_quests" to 58, "torna_community" to 89,
             "torna_uniques" to 20, "torna_characters" to 9, "torna_arts" to 72, "torna_secrets" to 24
         )
         assertEquals(expected, expected.mapValues { reference.items(it.key).size })
@@ -199,7 +199,7 @@ class BundledDataTest {
     @Test
     fun `everything in Torna is marked as Torna's`() = runBlocking {
         val lists = Categories.all.filter { Campaign.of(it.id) == Campaign.TORNA }
-        assertEquals(19, lists.size)
+        assertEquals(20, lists.size)
         lists.forEach { category ->
             assertTrue(category.id, category.expansionOnly && category.label.startsWith("Torna "))
             reference.items(category.id).forEach { item ->
