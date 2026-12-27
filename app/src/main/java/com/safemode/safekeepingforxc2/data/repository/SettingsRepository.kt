@@ -122,19 +122,30 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[PLANNER_FULLY_GROWN] = on }
     }
 
-    /** How many of each item on the Shopping List the player said they have, by list and id. */
-    val gotItems: Flow<Map<String, Int>> = dataStore.data.map { it.gotItems() }.distinctUntilChanged()
+    /**
+     * What the player has items for on the Shopping List: the item's list and id, to what needed it when it was ticked.
+     * Kept by need, so an item handed in for one quest isn't taken as still there for the next. Up to 1.12.2 it was a
+     * count, which is read as one more need made of digits. This is progress, though it is kept here.
+     */
+    val gotItems: Flow<Map<String, Set<String>>> = dataStore.data.map { it.gotItems() }.distinctUntilChanged()
 
-    suspend fun setGotItem(key: String, count: Int) {
+    suspend fun setGotItem(key: String, needs: Set<String>, got: Boolean) {
         dataStore.edit {
-            val items = if (count > 0) it.gotItems() + (key to count) else it.gotItems() - key
-            it[GOT_ITEMS] = items.entries.map { (item, had) -> "$item$COUNT_MARK$had" }.joinToString(ID_DELIMITER)
+            val before = it.gotItems()
+            val kept = before[key].orEmpty().filter { need -> need.toIntOrNull() == null }.toSet()
+            val items = before + (key to if (got) kept + needs else kept - needs)
+            it[GOT_ITEMS] = items.flatMap { (item, all) -> all.map { need -> "$item$GOT_FOR$need" } }.joinToString(ID_DELIMITER)
         }
     }
 
-    private fun Preferences.gotItems(): Map<String, Int> = this[GOT_ITEMS].orEmpty().toIdList()
-        .mapNotNull { stored -> stored.substringAfterLast(COUNT_MARK).toIntOrNull()?.let { stored.substringBeforeLast(COUNT_MARK) to it } }
-        .toMap()
+    suspend fun clearGotItems() {
+        dataStore.edit { it.remove(GOT_ITEMS) }
+    }
+
+    private fun Preferences.gotItems(): Map<String, Set<String>> = this[GOT_ITEMS].toIdList()
+        .filter { GOT_FOR in it }
+        .groupBy({ it.substringBefore(GOT_FOR) }, { it.substringAfter(GOT_FOR) })
+        .mapValues { it.value.toSet() }
 
     /** The sections of one list the player has closed, by title. */
     fun closedSections(listId: String): Flow<Set<String>> =
@@ -184,9 +195,15 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         )
     }
 
-    /** Writes a backup's settings in one edit. Values this version doesn't know are skipped. */
+    /**
+     * Replaces the settings with a backup's in one edit. What the backup doesn't have goes back to its default, and
+     * values this version doesn't know are skipped. Only hidden spoilers stay hidden unless the backup says otherwise,
+     * as showing them can't be undone.
+     */
     suspend fun restore(snapshot: Snapshot) {
         dataStore.edit { preferences ->
+            val storyReached = snapshot.storyReached ?: preferences[STORY_REACHED]
+            preferences.clear()
             snapshot.theme
                 ?.takeIf { stored -> ThemePreference.entries.any { it.name == stored } }
                 ?.let { preferences[THEME] = it }
@@ -194,7 +211,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.expansionPass?.let { preferences[EXPANSION_PASS] = it }
             snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
             snapshot.switch2?.let { preferences[SWITCH_2] = it }
-            snapshot.storyReached?.let { preferences[STORY_REACHED] = it }
+            storyReached?.let { preferences[STORY_REACHED] = it }
             snapshot.playChapter?.let { preferences[PLAY_CHAPTER] = it }
             snapshot.homeOrder?.let { preferences[HOME_ORDER] = it.joinToString(ID_DELIMITER) }
             snapshot.homeHidden?.let { preferences[HOME_HIDDEN] = it.joinToString(ID_DELIMITER) }
@@ -263,8 +280,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val PLANNER_FULLY_GROWN = booleanPreferencesKey("planner_fully_grown")
         val GOT_ITEMS = stringPreferencesKey("shopping_got")
 
-        /** Between an item and how many of it the player has. */
-        const val COUNT_MARK = "="
+        /** Between an item and what it is for. */
+        const val GOT_FOR = "="
 
         const val MAP_HIDDEN_PREFIX = "map_hidden_"
         fun mapHiddenKey(mapsId: String) = stringPreferencesKey("$MAP_HIDDEN_PREFIX$mapsId")

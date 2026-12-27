@@ -47,6 +47,8 @@ data class ShoppingUiState(
     val sources: Set<ShoppingSource> = setOf(ShoppingSource.QUESTS, ShoppingSource.STARRED),
     val chapter: StoryChapter = StoryChapter.ONE,
     val entries: List<ShoppingEntry> = emptyList(),
+    /** Torna, with the Expansion Pass turned off in Settings. */
+    val isSwitchedOff: Boolean = false,
     val isLoading: Boolean = true
 ) {
     val leftCount: Int get() = entries.count { !it.isGot }
@@ -144,7 +146,8 @@ class ShoppingListViewModel(
         val charts = if (ShoppingSource.CHARTS !in choice.sources) emptyList() else {
             val charts = books.charts.associateBy { it.id }
             // Torna's Blades are with you from the start.
-            books.blades.filter { it.name != SPOILER_BAR && (campaign == Campaign.TORNA || it.id in done[Categories.rareBlades.id].orEmpty()) }
+            books.blades.filter { it.name != SPOILER_BAR && filter.includes(it.dlc, it.ng, it.sw2) }
+                .filter { campaign == Campaign.TORNA || it.id in done[Categories.rareBlades.id].orEmpty() }
                 .flatMap { blade ->
                     charts[blade.id]?.nodeNeeds(blade.name, campaign.affinityChartsId, done[campaign.affinityChartsId].orEmpty(), progress.counts).orEmpty()
                 }
@@ -154,6 +157,7 @@ class ShoppingListViewModel(
             sources = choice.sources,
             chapter = now,
             entries = shoppingList(quests + recipes + charts, item = { books.item(it.categoryId, it.itemId) }, got = got),
+            isSwitchedOff = choice.campaign == Campaign.TORNA && !filter.expansionPass,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default)
@@ -165,7 +169,7 @@ class ShoppingListViewModel(
         choice.update { it.copy(sources = if (source in it.sources) it.sources - source else it.sources + source) }
 
     fun setGot(entry: ShoppingEntry, got: Boolean) {
-        viewModelScope.launch { settings.setGotItem(entry.key, if (got) entry.total else 0) }
+        viewModelScope.launch { settings.setGotItem(entry.key, entry.needs.map { it.key }.toSet(), got) }
     }
 
     companion object {

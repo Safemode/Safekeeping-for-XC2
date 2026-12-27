@@ -120,7 +120,7 @@ fun FavoritesScreen(
         ) {
             Text(
                 text = when (state.totalCount) {
-                    0 -> "Nothing starred yet"
+                    0 -> if (state.switchedOffCount > 0) "No favorites shown" else "Nothing starred yet"
                     1 -> "1 favorite"
                     else -> "${state.totalCount} favorites"
                 },
@@ -157,8 +157,12 @@ fun FavoritesScreen(
             // Says where the control is rather than only that the list is empty: the star is the
             // one thing a player has to find before this screen can ever fill up.
             Text(
-                text = "Tap the star on any entry in a list to keep it here. Favorites gathers " +
-                    "them from every list in one place.",
+                text = if (state.switchedOffCount > 0) {
+                    "What you starred is part of content that is turned off in Settings."
+                } else {
+                    "Tap the star on any entry in a list to keep it here. Favorites gathers " +
+                        "them from every list in one place."
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp)

@@ -10,14 +10,17 @@ import com.safemode.safekeepingforxc2.data.local.CounterEntity
 import com.safemode.safekeepingforxc2.data.local.FavoriteDao
 import com.safemode.safekeepingforxc2.data.local.FavoriteEntity
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
+import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import java.io.File
 
 /** The real bundled data, read straight off disk. */
-fun bundledReference() = ReferenceRepository(readAsset = { File("src/main/assets/data/$it.json").readText() })
+/** The app's own data, with spoilers hidden past chapter [reached] when one is given. */
+fun bundledReference(reached: Int? = null) =
+    ReferenceRepository(readAsset = { File("src/main/assets/data/$it.json").readText() }, storyReached = flowOf(reached))
 
 class FakeChecklistDao : ChecklistProgressDao {
     val rows = MutableStateFlow<List<ChecklistProgressEntity>>(emptyList())
@@ -36,9 +39,6 @@ class FakeChecklistDao : ChecklistProgressDao {
         val keys = entities.map { it.categoryId to it.itemId }.toSet()
         old.filterNot { (it.categoryId to it.itemId) in keys } + entities
     }
-
-    override suspend fun clearCategory(categoryId: String) =
-        rows.update { old -> old.filterNot { it.categoryId == categoryId } }
 
     override suspend fun clearAll() {
         rows.value = emptyList()
@@ -62,9 +62,6 @@ class FakeCounterDao : CounterDao {
 
     override suspend fun delete(categoryId: String, itemIds: List<String>) =
         rows.update { old -> old.filterNot { it.categoryId == categoryId && it.itemId in itemIds } }
-
-    override suspend fun clearCategory(categoryId: String) =
-        rows.update { old -> old.filterNot { it.categoryId == categoryId } }
 
     override suspend fun clearAll() {
         rows.value = emptyList()

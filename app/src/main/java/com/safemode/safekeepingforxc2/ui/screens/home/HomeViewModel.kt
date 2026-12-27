@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
+import com.safemode.safekeepingforxc2.data.reference.hasWords
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
@@ -147,7 +148,7 @@ class HomeViewModel(
 
         /** Entries named by the query come before entries that only mention it. */
         internal fun List<ReferenceItem>.titleFirst(needle: String): List<ReferenceItem> =
-            partition { needle in it.title.foldForSearch() }.let { (named, mentioned) -> named + mentioned }
+            partition { it.title.foldForSearch().hasWords(needle) }.let { (named, mentioned) -> named + mentioned }
 
         val Factory = viewModelFactory {
             initializer {

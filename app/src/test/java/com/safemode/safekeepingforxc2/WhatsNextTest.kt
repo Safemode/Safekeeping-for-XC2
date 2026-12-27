@@ -1,9 +1,13 @@
 package com.safemode.safekeepingforxc2
 
+import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
+import com.safemode.safekeepingforxc2.data.reference.SPOILER_BAR
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
+import com.safemode.safekeepingforxc2.data.repository.ContentFilter
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.NextList
 import com.safemode.safekeepingforxc2.domain.opensIn
+import com.safemode.safekeepingforxc2.domain.prerequisites
 import com.safemode.safekeepingforxc2.domain.whatsNext
 import com.safemode.safekeepingforxc2.domain.whatsNextCategories
 import kotlinx.coroutines.flow.first
@@ -73,6 +77,44 @@ class WhatsNextTest {
             lists.first { it.first.id == list }.second.filter { it.opensIn(list) == 1 && "Argentum" !in it.section.orEmpty() + it.location }
         }
         assertEquals(emptyList<String>(), early.map { "${it.title}: ${it.section}" })
+    }
+
+    /** Bars cover places and names, and neither may change what is open or what an entry waits for. */
+    @Test
+    fun `hiding spoilers doesn't change what is open`() = runBlocking {
+        val ticked = setOf("rare_blades/" + reference.items("rare_blades").first { it.title == "Akhos" }.id)
+        StoryChapter.entries.forEach { chapter ->
+            val guarded = bundledReference(chapter.number)
+            val barred = whatsNextCategories.zip(guarded.observeItems(whatsNextCategories.map { it.id }).first())
+            listOf(emptySet(), ticked).forEach { done ->
+                val shown = whatsNext(barred, chapter) { list, item -> "$list/$item" in done }
+                assertEquals(chapter.label, at(chapter, done).values.map { it.ids() }, shown.map { it.ids() })
+                if (chapter < StoryChapter.TEN) {
+                    val notes = shown.flatMap { it.ready + it.waiting }.mapNotNull { it.matchReason }
+                    listOf("Akhos", "Mikhail", "Patroka").forEach { name -> assertTrue(name, notes.none { name in it }) }
+                }
+            }
+        }
+        val five = whatsNextCategories.zip(bundledReference(5).observeItems(whatsNextCategories.map { it.id }).first())
+        val waiting = whatsNext(five, StoryChapter.FIVE) { _, _ -> false }.flatMap { it.waiting }.map { it.matchReason }
+        assertTrue("Waiting for: $SPOILER_BAR" in waiting)
+    }
+
+    private fun NextList.ids() = Triple(category.id, ready.map { it.id }, waiting.map { it.id })
+
+    /** It could never be ticked, so the entry would wait for good and its list never be finished. */
+    @Test
+    fun `nothing needs an entry of content that is turned off`() {
+        val flags = (whatsNextCategories.map { it.id } + "rare_blades").flatMap { list ->
+            runBlocking { reference.items(list) }.map { (list to it.id) to it }
+        }.toMap()
+        listOf(ContentFilter(expansionPass = false), ContentFilter(newGamePlus = false), ContentFilter(switch2 = false)).forEach { filter ->
+            fun isOn(item: ReferenceItem) = filter.includes(item.dlc, item.ng, item.sw2)
+            val stuck = lists.flatMap { it.second }.filter(::isOn)
+                .filter { item -> item.prerequisites().any { need -> !isOn(flags.getValue(need.categoryId to need.itemId)) } }
+            assertEquals("$filter", emptyList<String>(), stuck.map { it.title })
+        }
+        assertEquals(27, flags.count { (key, item) -> key.first == "merc_missions" && item.dlc })
     }
 
     @Test

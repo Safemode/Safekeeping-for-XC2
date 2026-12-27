@@ -78,11 +78,6 @@ class ChecklistRepository(
         dao.upsert(ChecklistProgressEntity(categoryId, itemId, bounded >= target, now))
     }
 
-    suspend fun clearCategory(categoryId: String) {
-        dao.clearCategory(categoryId)
-        counterDao.clearCategory(categoryId)
-    }
-
     /** Clears the ticks and counts of [itemIds] only, for resetting one Blade or one Driver. */
     suspend fun clearItems(categoryId: String, itemIds: Collection<String>) {
         setChecked(categoryId, itemIds, false)

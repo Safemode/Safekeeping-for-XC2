@@ -200,6 +200,7 @@ class MapsTest {
     fun `a search finds maps, places and what points give`() {
         assertEquals(data.maps.size, data.maps.search("").size)
         assertEquals(listOf("ma05a_f02"), data.maps.search("clear sky beak").map { it.map.id })
+        assertEquals(data.maps.search("meaty carrot"), data.maps.search("carrot meaty"))
         assertTrue(data.maps.search("meaty carrot").all { it.matches > 0 && it.map.region == "Gormott Province" })
         assertTrue(data.maps.search("torigoth").any { it.map.name == "Torigoth, Upper Level" })
         assertTrue(data.maps.search("no such thing").isEmpty())

@@ -4,6 +4,7 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
+import com.safemode.safekeepingforxc2.data.reference.SPOILER_BAR
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
 
@@ -58,15 +59,22 @@ private val CHAPTER_ONLY = Regex("Chapter \\d+|Main story completed")
 /** A step of a longer quest is played while that quest is under way, so it doesn't wait for its end. */
 private fun String.isPartOfAnother() = startsWith("Part of") || startsWith("Prerequisite to")
 
-/** The first chapter an entry can be done in. */
+/** The first chapter an entry can be done in. A barred place would say nothing, so it goes by the real one. */
 fun ReferenceItem.opensIn(categoryId: String): Int {
+    if (unbarred != null) return unbarred.opensIn(categoryId)
     val region = REGIONS[section] ?: REGIONS.entries.firstOrNull { it.key in location }?.value ?: 1
     val fromPlace = if (categoryId == Categories.mercMissions.id) maxOf(region, MERCS_FROM) else region
     return chapter ?: fromPlace
 }
 
-/** The entries that have to be finished first, as far as they can be ticked anywhere. */
-fun ReferenceItem.prerequisites(): List<EntryLink> = facts
+/**
+ * The entries that have to be finished first, as far as they can be ticked anywhere. One whose name is still a spoiler
+ * is among them, with a bar for a name.
+ */
+fun ReferenceItem.prerequisites(): List<EntryLink> =
+    unbarred?.prerequisites()?.map { if (it in links) it else it.copy(name = SPOILER_BAR) } ?: ownPrerequisites()
+
+private fun ReferenceItem.ownPrerequisites(): List<EntryLink> = facts
     .filter { it.first() in CONDITIONS || it.first() == BLADE }
     .map { it.drop(1).joinToString(" ") }
     .filterNot { it.isPartOfAnother() }
@@ -74,14 +82,18 @@ fun ReferenceItem.prerequisites(): List<EntryLink> = facts
     .filter { it.categoryId in CHECKABLE }
     .distinct()
 
-/** The conditions no tick can settle, such as an affinity level or where to sleep. */
-private fun ReferenceItem.otherConditions(settled: List<EntryLink>): List<String> = facts
-    .filter { it.first() in CONDITIONS }
-    .map { it.drop(1).joinToString(" ") }
-    .flatMap { value ->
-        // Names go first, as some have a comma in them.
-        val left = settled.fold(value) { text, link -> text.replace(link.name, DONE) }
-        if (value.isPartOfAnother()) listOf(value) else left.split(BETWEEN_CONDITIONS).filterNot { DONE in it }
+/**
+ * The conditions no tick can settle, such as an affinity level or where to sleep. Names of [settled] entries go first,
+ * as some have a comma in them. A bar can stand for something else too, so the real text says what is settled.
+ */
+private fun ReferenceItem.otherConditions(settled: Set<Pair<String, String>>): List<String> = facts
+    .zip((unbarred ?: this).facts)
+    .filter { (shown, _) -> shown.first() in CONDITIONS }
+    .map { (shown, real) -> shown.drop(1).joinToString(" ") to real.drop(1).joinToString(" ") }
+    .flatMap { (shown, real) ->
+        val names = (unbarred ?: this).links.filter { (it.categoryId to it.itemId) in settled }.map { it.name }
+        fun String.parts() = names.fold(this) { text, name -> text.replace(name, DONE) }.split(BETWEEN_CONDITIONS)
+        if (shown.isPartOfAnother()) listOf(shown) else shown.parts().zip(real.parts()).filterNot { (_, said) -> DONE in said }.map { it.first }
     }
     .filterNot { it.isBlank() || CHAPTER_ONLY.matches(it) }
 
@@ -101,9 +113,9 @@ fun whatsNext(
     val (waiting, ready) = open.map { item ->
         val (done, missing) = item.prerequisites().partition { isDone(it.categoryId, it.itemId) }
         val note = if (missing.isNotEmpty()) {
-            "Waiting for: " + missing.joinToString(", ") { it.name }
+            "Waiting for: " + missing.map { it.name }.distinct().joinToString(", ")
         } else {
-            item.otherConditions(done).takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "Check first: ")
+            item.otherConditions(done.map { it.categoryId to it.itemId }.toSet()).takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "Check first: ")
         }
         missing.isNotEmpty() to ChecklistItem(item, matchReason = note)
     }.partition { it.first }

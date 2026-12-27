@@ -27,11 +27,14 @@ class BackupRepository(
     private val appVersion: String,
     private val appVersionCode: Int
 ) {
-    /** Clears ticks, counts and favorites. Settings stay. */
-    suspend fun clearAllProgress() = inTransaction {
-        checklistDao.clearAll()
-        counterDao.clearAll()
-        favoriteDao.clearAll()
+    /** Clears ticks, counts, favorites and what is ticked on the Shopping List. Settings stay. */
+    suspend fun clearAllProgress() {
+        inTransaction {
+            checklistDao.clearAll()
+            counterDao.clearAll()
+            favoriteDao.clearAll()
+        }
+        settingsRepository.clearGotItems()
     }
 
     suspend fun exportJson(): String {
@@ -105,8 +108,11 @@ class BackupRepository(
             return Result.failure(error)
         }
 
-        val settingsRestored = backup.settings?.let { stored ->
-            try {
+        val settingsRestored = try {
+            val stored = backup.settings
+            if (stored == null) {
+                settingsRepository.clearGotItems()
+            } else {
                 settingsRepository.restore(
                     SettingsRepository.Snapshot(
                         theme = stored.theme,
@@ -127,13 +133,13 @@ class BackupRepository(
                         gotItems = stored.gotItems
                     )
                 )
-                true
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                false
             }
-        } ?: true
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            false
+        }
 
         return Result.success(
             BackupCounts(

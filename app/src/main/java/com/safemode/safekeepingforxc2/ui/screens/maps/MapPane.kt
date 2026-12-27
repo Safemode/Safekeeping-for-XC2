@@ -45,7 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -60,6 +60,7 @@ import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
+import com.safemode.safekeepingforxc2.ui.util.openLink
 
 /** One map, with its legend behind a button in the corner. A point picked opens its entry, or a card when it has none. */
 @Composable
@@ -219,7 +220,7 @@ private const val ZOOM_STEP = 1.6f
 
 @Composable
 private fun MapTitle(map: GameMap, onShowAll: () -> Unit) {
-    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
     Row(
         modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -239,7 +240,7 @@ private fun MapTitle(map: GameMap, onShowAll: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        IconButton(onClick = { uriHandler.openUri(map.url) }) {
+        IconButton(onClick = { openLink(context, map.url) }) {
             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Open this map on FrontierNav")
         }
     }

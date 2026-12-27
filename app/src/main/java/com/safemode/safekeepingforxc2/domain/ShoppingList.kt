@@ -13,7 +13,10 @@ data class ItemNeed(
     /** The entry to open for it. */
     val sourceCategoryId: String,
     val sourceId: String
-)
+) {
+    /** What a tick on the list is kept for. */
+    val key: String get() = "$sourceCategoryId/$sourceId"
+}
 
 data class ShoppingEntry(
     /** List and id of the item, which is what "got it" is kept under. */
@@ -71,10 +74,10 @@ fun BladeChart.nodeNeeds(blade: String, chartsId: String, unlocked: Set<String>,
     }
 
 /**
- * Adds up [needs] by item. [got] holds how many of an item the player said they have, so an item comes back when
- * something new asks for more.
+ * Adds up [needs] by item. [got] holds what the player said they have an item for, so it comes back when something new
+ * asks for it. A number there is a count from before 1.12.3.
  */
-fun shoppingList(needs: List<ItemNeed>, item: (EntryLink) -> ReferenceItem?, got: Map<String, Int>): List<ShoppingEntry> = needs
+fun shoppingList(needs: List<ItemNeed>, item: (EntryLink) -> ReferenceItem?, got: Map<String, Set<String>>): List<ShoppingEntry> = needs
     .groupBy { it.item.categoryId to it.item.itemId }
     .map { (_, group) ->
         val link = group.first().item
@@ -92,7 +95,7 @@ fun shoppingList(needs: List<ItemNeed>, item: (EntryLink) -> ReferenceItem?, got
                     .map { it.first() to it.drop(1).joinToString(" ") }
                     .ifEmpty { listOf("Found" to found.location).filter { it.second.isNotBlank() } }
             }.orEmpty(),
-            isGot = (got[key] ?: 0) >= total
+            isGot = got[key].orEmpty().let { ticked -> group.all { it.key in ticked } || ticked.any { (it.toIntOrNull() ?: 0) >= total } }
         )
     }
     .sortedWith(compareBy({ it.isGot }, { it.link.name }))

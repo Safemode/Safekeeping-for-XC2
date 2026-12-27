@@ -57,7 +57,7 @@ private val TIPS = listOf(
     ),
     HelpTip(
         Icons.Outlined.Info,
-        "Tick an item once you have enough. It comes back if something new asks for more. Steps that take any one of " +
+        "Tick an item once you have enough. It comes back if something new asks for it. Steps that take any one of " +
             "several items are left out."
     )
 )
@@ -120,7 +120,11 @@ fun ShoppingListScreen(
         if (state.entries.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    text = "Nothing here asks for an item. Star a quest or recipe, or turn on another source.",
+                    text = if (state.isSwitchedOff) {
+                        Campaign.SWITCHED_OFF
+                    } else {
+                        "Nothing here asks for an item. Star a quest or recipe, or turn on another source."
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp)
