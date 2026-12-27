@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -60,6 +59,7 @@ import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import com.safemode.safekeepingforxc2.ui.feedback.FeedbackDialog
 import com.safemode.safekeepingforxc2.ui.feedback.GITHUB_REPO_URL
+import com.safemode.safekeepingforxc2.ui.util.openLink
 
 
 @Composable
@@ -221,7 +221,7 @@ fun SettingsScreen(
             title = { Text("Reset all progress?") },
             text = {
                 Text(
-                    "Every checklist, affinity chart, Driver skill and favorite will be cleared. " +
+                    "Every checklist, affinity chart, Driver skill, favorite and Shopping List tick will be cleared. " +
                         "Settings are kept. This can't be undone."
                 )
             },
@@ -380,7 +380,7 @@ private fun BackupSection(
  */
 @Composable
 private fun AboutSection() {
-    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
     val version = buildString {
         append(BuildConfig.VERSION_NAME)
         append(" (build ")
@@ -396,7 +396,7 @@ private fun AboutSection() {
     LinkRow(
         label = "Source code",
         value = GITHUB_REPO_URL.removePrefix("https://"),
-        onClick = { uriHandler.openUri(GITHUB_REPO_URL) }
+        onClick = { openLink(context, GITHUB_REPO_URL) }
     )
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
     LinkRow(
@@ -409,13 +409,14 @@ private fun AboutSection() {
     LinkRow(
         label = "Game data",
         value = "xenobladedata.github.io",
-        onClick = { uriHandler.openUri("https://xenobladedata.github.io/") }
+        onClick = { openLink(context, "https://xenobladedata.github.io/") }
     )
     LinkRow(
         label = "Completion Checklist sheet",
         value = "Community spreadsheet",
         onClick = {
-            uriHandler.openUri(
+            openLink(
+                context,
                 "https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs"
             )
         }
@@ -424,7 +425,8 @@ private fun AboutSection() {
         label = "Xenoblade Chronicles 2 info sheet",
         value = "Community spreadsheet",
         onClick = {
-            uriHandler.openUri(
+            openLink(
+                context,
                 "https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc"
             )
         }
@@ -432,7 +434,7 @@ private fun AboutSection() {
     LinkRow(
         label = "Maps",
         value = "FrontierNav (frontiernav.net)",
-        onClick = { uriHandler.openUri("https://frontiernav.net/wiki/xenoblade-chronicles-2") }
+        onClick = { openLink(context, "https://frontiernav.net/wiki/xenoblade-chronicles-2") }
     )
     Text(
         text = "Lists and numbers come from the game's own data tables, as published by " +

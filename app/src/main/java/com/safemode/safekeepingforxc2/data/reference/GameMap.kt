@@ -174,5 +174,5 @@ fun MapData.pointsAbout(map: GameMap, categoryId: String, itemId: String): Set<M
 
 /** The points a search finds by name or by what they give. [foldedQuery] must not be blank. */
 fun GameMap.pointsMatching(foldedQuery: String): Set<MapPoint> = points.filterTo(LinkedHashSet()) { point ->
-    foldedQuery in point.title.foldForSearch() || point.lines.any { foldedQuery in it.foldForSearch() }
+    point.title.foldForSearch().hasWords(foldedQuery) || point.lines.any { it.foldForSearch().hasWords(foldedQuery) }
 }

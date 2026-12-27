@@ -13,6 +13,7 @@ import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
+import com.safemode.safekeepingforxc2.data.reference.hasWords
 import com.safemode.safekeepingforxc2.data.reference.pointsMatching
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
@@ -142,7 +143,7 @@ internal fun List<GameMap>.search(needle: String): List<MapRow> =
     } else {
         mapNotNull { map ->
             val matches = map.pointsMatching(needle).size
-            val named = needle in "${map.region} ${map.name}".foldForSearch()
+            val named = "${map.region} ${map.name}".foldForSearch().hasWords(needle)
             if (matches > 0 || named) MapRow(map, matches) else null
         }
     }

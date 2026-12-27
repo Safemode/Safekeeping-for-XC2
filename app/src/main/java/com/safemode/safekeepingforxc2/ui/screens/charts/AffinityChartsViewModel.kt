@@ -13,6 +13,7 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ChartColumn
 import com.safemode.safekeepingforxc2.data.reference.ChartNode
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
+import com.safemode.safekeepingforxc2.data.reference.hasWords
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
@@ -214,12 +215,12 @@ internal fun ChartState.asRow(needle: String, isAwakened: Boolean): BladeRow? {
     val row = BladeRow(blade, progress, isAwakened)
     if (needle.isEmpty()) return row
     val about = "${blade.name} ${blade.weapon} ${blade.element} ${blade.role}".foldForSearch()
-    if (needle in about) return row
+    if (about.hasWords(needle)) return row
     val matching = nodes
         .filter { !it.isUnlocked }
         .filter { state ->
-            needle in state.column.name.foldForSearch() ||
-                state.node.requirement?.foldForSearch()?.contains(needle) == true
+            state.column.name.foldForSearch().hasWords(needle) ||
+                state.node.requirement?.foldForSearch()?.hasWords(needle) == true
         }
         .map { state -> "${state.column.name}, ring ${state.node.ring}: ${state.node.requirement ?: state.node.effect}" }
     return if (matching.isEmpty()) null else row.copy(matchingRequirements = matching)

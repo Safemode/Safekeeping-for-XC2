@@ -5,6 +5,7 @@ import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.ENGAGED_BLADES
+import com.safemode.safekeepingforxc2.domain.ItemNeed
 import com.safemode.safekeepingforxc2.domain.SkillSpot
 import com.safemode.safekeepingforxc2.domain.SkilledBlade
 import com.safemode.safekeepingforxc2.domain.chestSpots
@@ -129,9 +130,31 @@ class PlanningTest {
         assertTrue(list.size > 40)
         assertTrue(list.filter { it.link.categoryId == "collectibles" }.all { it.from.isNotEmpty() })
 
+        // Up to 1.12.2 a tick was kept as a count.
         val first = list.first()
-        assertTrue(shoppingList(needs, { items[it.itemId] }, mapOf(first.key to first.total)).last().isGot)
-        assertFalse("more is asked for now", shoppingList(needs, { items[it.itemId] }, mapOf(first.key to first.total - 1)).first { it.key == first.key }.isGot)
+        assertTrue(shoppingList(needs, { items[it.itemId] }, mapOf(first.key to setOf("${first.total}"))).last().isGot)
+        assertFalse("more is asked for now", shoppingList(needs, { items[it.itemId] }, mapOf(first.key to setOf("${first.total - 1}"))).first { it.key == first.key }.isGot)
+    }
+
+    @Test
+    fun `an item ticked for one quest isn't there for the next`() = runTest {
+        val tea = EntryLink("Jenerossi Tea", "pouch_items", "p1")
+        val one = ItemNeed(tea, 5, "First", "quests_side", "q1")
+        val two = ItemNeed(tea, 3, "Second", "quests_side", "q2")
+        val settings = SettingsRepository(FakeDataStore())
+        suspend fun isGot(vararg needs: ItemNeed) = shoppingList(needs.toList(), { null }, settings.gotItems.first()).single().isGot
+
+        settings.setGotItem("pouch_items/p1", setOf(one.key), got = true)
+        assertTrue(isGot(one))
+        assertFalse("the second asks for more", isGot(one, two))
+        assertFalse("the first took them", isGot(two))
+
+        settings.setGotItem("pouch_items/p1", setOf(one.key, two.key), got = true)
+        assertTrue(isGot(one, two) && isGot(two))
+        settings.setGotItem("pouch_items/p1", setOf(two.key), got = false)
+        assertTrue(isGot(one) && !isGot(two))
+        settings.setGotItem("pouch_items/p1", setOf(one.key), got = false)
+        assertTrue(settings.gotItems.first().isEmpty())
     }
 
     @Test
@@ -155,13 +178,13 @@ class PlanningTest {
         assertEquals("none picked is a choice too", emptySet<String>(), settings.skillPlanner.first().bladeIds)
         settings.setPlannerBlades(setOf("bl_1001", "bl_1002"))
         settings.setPlannerFullyGrown(true)
-        settings.setGotItem("collectibles/c1", 4)
-        settings.setGotItem("collectibles/c2", 1)
-        settings.setGotItem("collectibles/c2", 0)
+        settings.setGotItem("collectibles/c1", setOf("quests_side/q1", "affinity_charts/bl_1001"), got = true)
+        settings.setGotItem("collectibles/c2", setOf("quests_side/q1"), got = true)
+        settings.setGotItem("collectibles/c2", setOf("quests_side/q1"), got = false)
 
         val other = SettingsRepository(FakeDataStore())
         other.restore(settings.snapshot())
         assertEquals(SettingsRepository.SkillPlanner(setOf("bl_1001", "bl_1002"), true), other.skillPlanner.first())
-        assertEquals(mapOf("collectibles/c1" to 4), other.gotItems.first())
+        assertEquals(mapOf("collectibles/c1" to setOf("quests_side/q1", "affinity_charts/bl_1001")), other.gotItems.first())
     }
 }

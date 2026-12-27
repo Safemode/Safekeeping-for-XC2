@@ -9,6 +9,7 @@ import com.safemode.safekeepingforxc2.Xc2Application
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
+import com.safemode.safekeepingforxc2.data.reference.hasWords
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.FavoritesRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -95,7 +97,7 @@ class SalvageViewModel(
 
     private fun SalvageRow.matchesFor(needle: String): List<String> =
         // Two letters match most of a point's stock, which would only be noise.
-        if (needle.length < 3) emptyList() else item.reference.steps.filter { needle in it.foldForSearch() }
+        if (needle.length < 3) emptyList() else item.reference.steps.filter { it.foldForSearch().hasWords(needle) }
 
     fun setQuery(value: String) {
         query.value = value
@@ -126,8 +128,11 @@ class SalvageViewModel(
         viewModelScope.launch { favoritesRepository.setFavorite(SALVAGE_ID, pointId, favorite) }
     }
 
+    /** Unticks the points that are shown and counted. Those of content that is off in Settings stay. */
     fun reset() {
-        viewModelScope.launch { repository.clearCategory(SALVAGE_ID) }
+        viewModelScope.launch {
+            repository.setChecked(SALVAGE_ID, listing.first().map { it.item }.filter { it.isChecked }.map { it.id }, false)
+        }
     }
 
     companion object {

@@ -35,6 +35,8 @@ data class FavoriteEntry(
 
 data class FavoritesUiState(
     val entries: List<FavoriteEntry> = emptyList(),
+    /** How many are left out, being part of content that is off in Settings. */
+    val switchedOffCount: Int = 0,
     val sort: FavoritesSort = FavoritesSort.DEFAULT,
     /** The names of the lists the player has closed here. */
     val closedLists: Set<String> = emptySet(),
@@ -64,9 +66,9 @@ class FavoritesViewModel(
         checklistRepository.observeCheckedByCategory(),
         sort,
         // Which spoilers are hidden decides what the entries say, so a change has to run this again.
-        settingsRepository.storyReached,
+        combine(settingsRepository.contentFilter, settingsRepository.storyReached) { filter, _ -> filter },
         settingsRepository.closedSections(FAVORITES_SORT_KEY)
-    ) { favorites, checked, sort, _, closed ->
+    ) { favorites, checked, sort, filter, closed ->
         val byCategory = favorites.groupBy { it.categoryId }
         val entries = listCategories.flatMap { category ->
             val starred = byCategory[category.id] ?: return@flatMap emptyList()
@@ -84,7 +86,8 @@ class FavoritesViewModel(
                 }
             }
         }
-        FavoritesUiState(entries = entries.inOrder(sort), sort = sort, closedLists = closed, isLoading = false)
+        val (shown, switchedOff) = entries.partition { entry -> entry.item.reference.let { filter.includes(it.dlc, it.ng, it.sw2) } }
+        FavoritesUiState(entries = shown.inOrder(sort), switchedOffCount = switchedOff.size, sort = sort, closedLists = closed, isLoading = false)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavoritesUiState())
 

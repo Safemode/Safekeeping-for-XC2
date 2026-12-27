@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -70,6 +71,36 @@ class BackupTest {
     }
 
     @Test
+    fun `restoring leaves nothing of what was there before`() = runTest {
+        val empty = Install().backup.exportJson()
+        val install = Install().apply {
+            settings.setGotItem("collectibles/c1", setOf("quests_side/q1"), got = true)
+            settings.setPlannerBlades(setOf("bl_1001"))
+            settings.setPlannerFullyGrown(true)
+            settings.setTheme(ThemePreference.DARK)
+            settings.setStoryReached(StoryChapter.FIVE)
+        }
+        assertTrue(install.backup.restoreJson(empty).getOrThrow().settingsRestored)
+        // Showing spoilers can't be taken back, so only a backup that says so turns them on.
+        assertEquals(SettingsRepository.Snapshot(storyReached = 5), install.settings.snapshot())
+
+        val off = Install().apply { settings.setStoryReached(null) }.backup.exportJson()
+        install.backup.restoreJson(off)
+        assertNull(install.settings.storyReached.first())
+    }
+
+    @Test
+    fun `a backup without settings keeps the ones there but not the shopping ticks`() = runTest {
+        val install = Install().apply {
+            settings.setTheme(ThemePreference.DARK)
+            settings.setGotItem("collectibles/c1", setOf("quests_side/q1"), got = true)
+        }
+        assertTrue(install.backup.restoreJson("""{"format":"safekeeping-for-xc2-backup","version":1}""").isSuccess)
+        assertEquals(ThemePreference.DARK, install.settings.theme.first())
+        assertTrue(install.settings.gotItems.first().isEmpty())
+    }
+
+    @Test
     fun `a file that is not a backup is refused and changes nothing`() = runTest {
         val install = Install().apply { checklists.upsert(ChecklistProgressEntity("story", "a", true, 1)) }
 
@@ -101,8 +132,10 @@ class BackupTest {
             counters.upsert(CounterEntity("affinity_charts", "b", 1, 1))
             favorites.upsert(FavoriteEntity("story", "a", 1))
             settings.setTheme(ThemePreference.DARK)
+            settings.setGotItem("collectibles/c1", setOf("quests_side/q1"), got = true)
         }
         install.backup.clearAllProgress()
+        assertTrue(install.settings.gotItems.first().isEmpty())
         assertTrue(install.checklists.rows.value.isEmpty())
         assertTrue(install.counters.rows.value.isEmpty())
         assertTrue(install.favorites.rows.value.isEmpty())

@@ -75,6 +75,8 @@ class ChartsTest {
             .filter { it.matchingRequirements.isEmpty() }.map { it.blade.name })
         assertTrue(states.mapNotNull { it.asRow("tirkin", false) }.all { it.matchingRequirements.isNotEmpty() })
         assertNull(states.first().asRow("no such thing", false))
+        val blade = states.first { it.blade.name == "Pandoria" }
+        assertNotNull(blade.asRow("${blade.blade.element} pandoria".lowercase(), false))
 
         val finished = charts.getValue("bl_1021")
         val state = chartState(reference.blades().first { it.id == "bl_1021" }, finished, finished.nodeIds.toSet(), emptyMap())

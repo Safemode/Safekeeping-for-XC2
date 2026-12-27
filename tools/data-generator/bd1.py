@@ -147,6 +147,9 @@ bm={}
 for r in sheet('B_merc'):
     r=r+['']*10
     if r[1] and r[0] not in('Mission Name',): bm[norm(r[0])]=r
+# The missions of the Expansion Pass quests, which came last. Most name such a quest as what unlocks them or are a step
+# of one, but the table has no flag for it.
+MERC_DLC=260
 mm=[]; am={}; 
 for r in sheet('A_merc')[2:]: am.setdefault(norm(r[1]),[]).append(r)
 used=set(); dup={}
@@ -167,7 +170,8 @@ for r in T('FLD_MercenariesMission'):
     dup[k]=dup.get(k,0)+1
     ls=[x.strip() for x in q.get('ResultA','').split('\n') if x.strip()]; un_=''
     if ls and re.match(r'New ranges? available at',ls[0]): un_='New stock at '+', '.join(ls[1:])
-    mm.append(item('mm_'+r['ID'],t,section=area,location=', '.join(fs) and 'Field skills: '+', '.join(fs),facts=[('Blades needed',need),('Time',tm.strip()),('Unlocked by','; '.join(dict.fromkeys(ct))),('Available from',CH.get(c,'')),('Merc points',rs.get('MercenariesPoint') if rs.get('MercenariesPoint')!='0' else ''),('First-time rewards',', '.join(rw)),('Repeat rewards',', '.join(rep)),('Unlocks',un_)],tag='' if r['Repeatable'] not in('','0') else 'One time',chapter=c))
+    mm.append(item('mm_'+r['ID'],t,section=area,location=', '.join(fs) and 'Field skills: '+', '.join(fs),facts=[('Blades needed',need),('Time',tm.strip()),('Unlocked by','; '.join(dict.fromkeys(ct))),('Available from',CH.get(c,'')),('Merc points',rs.get('MercenariesPoint') if rs.get('MercenariesPoint')!='0' else ''),('First-time rewards',', '.join(rw)),('Repeat rewards',', '.join(rep)),('Unlocks',un_)],tag='' if r['Repeatable'] not in('','0') else 'One time',chapter=c,
+        dlc=int(r['ID'])>=MERC_DLC))
 print('merc sheet not in table',[v[0][1] for k,v in am.items() if k not in used]); print('merc not in sheet',[m['title'] for m in mm if norm(m['title']) not in am][:20]); print('merc dups',[k for k,v in dup.items() if v>1])
 print('sections',{m.get('section') for m in mm})
 mm.sort(key=lambda i:zo.index(i['section']) if i.get('section') in zo else 60)

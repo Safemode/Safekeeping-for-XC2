@@ -24,9 +24,6 @@ interface CounterDao {
     @Query("DELETE FROM counter WHERE categoryId = :categoryId AND itemId IN (:itemIds)")
     suspend fun delete(categoryId: String, itemIds: List<String>)
 
-    @Query("DELETE FROM counter WHERE categoryId = :categoryId")
-    suspend fun clearCategory(categoryId: String)
-
     @Query("DELETE FROM counter")
     suspend fun clearAll()
 }

@@ -25,9 +25,6 @@ interface ChecklistProgressDao {
     @Upsert
     suspend fun upsertAll(entities: List<ChecklistProgressEntity>)
 
-    @Query("DELETE FROM checklist_progress WHERE categoryId = :categoryId")
-    suspend fun clearCategory(categoryId: String)
-
     @Query("DELETE FROM checklist_progress")
     suspend fun clearAll()
 }

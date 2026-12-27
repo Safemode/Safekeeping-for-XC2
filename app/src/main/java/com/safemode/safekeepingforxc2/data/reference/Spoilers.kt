@@ -69,7 +69,7 @@ class SpoilerGuard(private val data: SpoilerData, private val reached: Int) {
         return items.map { item ->
             val chapter = bars.waitsFor(item.id, item.chapter)
             if (chapter != null) return@map item.hidden(chapter, item.section?.let(bars::text))
-            item.copy(
+            val barred = item.copy(
                 title = bars.text(item.title),
                 location = bars.text(item.location),
                 detail = bars.text(item.detail),
@@ -80,6 +80,7 @@ class SpoilerGuard(private val data: SpoilerData, private val reached: Int) {
                 links = bars.links(item.links),
                 maps = bars.spots(item.maps)
             )
+            if (barred == item) item else barred.copy(unbarred = item)
         }
     }
 

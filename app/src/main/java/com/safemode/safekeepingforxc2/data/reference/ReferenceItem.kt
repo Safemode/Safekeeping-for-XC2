@@ -45,7 +45,9 @@ data class ReferenceItem(
     /** The id of a game icon that says what kind of thing it is. */
     val icon: String? = null,
     /** The chapter a hidden entry waits for. Set by [SpoilerGuard], never in the data. */
-    @Json(ignore = true) val hiddenUntil: Int? = null
+    @Json(ignore = true) val hiddenUntil: Int? = null,
+    /** The entry without its bars, to work out when it opens. Never shown. Set by [SpoilerGuard] when it put any in. */
+    @Json(ignore = true) val unbarred: ReferenceItem? = null
 ) {
     /** Everything a search looks at, folded once so typing doesn't redo it for every entry. */
     val searchText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
@@ -60,7 +62,7 @@ data class ReferenceItem(
 
     /** True when every word of an already folded query appears somewhere in the entry. */
     fun matches(foldedQuery: String): Boolean =
-        foldedQuery.isEmpty() || foldedQuery.split(' ').all { it.isEmpty() || it in searchText }
+        searchText.hasWords(foldedQuery)
 
     /**
      * The hidden line a search matched on, or null when the match is already plain from the row. A
@@ -104,3 +106,6 @@ fun String.foldForSearch(): String =
         .replace('\u2019', '\'')
         .lowercase(Locale.ROOT)
         .trim()
+
+/** True when this already folded text holds every word of a folded query, in any order. */
+fun String.hasWords(foldedQuery: String): Boolean = foldedQuery.split(' ').all { it in this }

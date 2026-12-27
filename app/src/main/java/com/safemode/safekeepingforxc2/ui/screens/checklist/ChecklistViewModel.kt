@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -177,9 +178,14 @@ class ChecklistViewModel(
         viewModelScope.launch { favoritesRepository.setFavorite(category.id, itemId, favorite) }
     }
 
-    /** Unticks this list only. The caller confirms with the player first - this can't be undone. */
+    /**
+     * Unticks this list only, as far as it is shown and counted: ticks in content that is off in Settings stay. The
+     * caller confirms with the player first - this can't be undone.
+     */
     fun resetCategory() {
-        viewModelScope.launch { repository.clearCategory(category.id) }
+        viewModelScope.launch {
+            repository.setChecked(category.id, listing.first().filter { it.isChecked }.map { it.id }, false)
+        }
     }
 
     companion object {

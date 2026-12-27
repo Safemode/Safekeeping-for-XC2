@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.safemode.safekeepingforxc2.BuildConfig
+import com.safemode.safekeepingforxc2.ui.util.openLink
 
 /**
  * Ways to send feedback, opened from the drawer and from Settings. The app has no internet access
@@ -176,14 +177,6 @@ private fun sendEmail(context: Context, info: FeedbackInfo) {
             "No email app found. The address has been copied.",
             Toast.LENGTH_LONG
         ).show()
-    }
-}
-
-private fun openLink(context: Context, url: String) {
-    try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "No browser found to open the link.", Toast.LENGTH_LONG).show()
     }
 }
 
