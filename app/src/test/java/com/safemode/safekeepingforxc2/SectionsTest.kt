@@ -2,9 +2,11 @@ package com.safemode.safekeepingforxc2
 
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.SectionState
+import com.safemode.safekeepingforxc2.domain.finished
 import com.safemode.safekeepingforxc2.domain.sectionStates
 import com.safemode.safekeepingforxc2.ui.screens.charts.chartState
 import com.safemode.safekeepingforxc2.ui.screens.charts.unlocksFrom
+import com.safemode.safekeepingforxc2.ui.util.FinishedSections
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -23,6 +25,16 @@ class SectionsTest {
         assertEquals(setOf("One", "Two"), states.keys)
         assertEquals(SectionState("One", listOf("a"), listOf("c")), states["One"])
         assertEquals("1 / 2", states.getValue("One").progress)
+    }
+
+    @Test
+    fun `a finished section starts closed until it is opened`() {
+        val states = listOf(Entry("a", "One", true), Entry("b", "Two", false), Entry("c", "Two", true), Entry("d", "Three", true))
+            .sectionStates(title = { it.section }, id = { it.id }, isChecked = { it.done })
+        assertEquals(listOf("One", "Three"), states.finished())
+        val sections = FinishedSections(states.finished())
+        sections.open(listOf("One", "Two"))
+        assertEquals(setOf("Three"), sections.closed)
     }
 
     @Test

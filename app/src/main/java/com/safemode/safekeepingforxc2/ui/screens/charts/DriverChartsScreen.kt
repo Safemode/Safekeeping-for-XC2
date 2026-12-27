@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.data.reference.Campaign
+import com.safemode.safekeepingforxc2.domain.finished
 import com.safemode.safekeepingforxc2.domain.sectionStates
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
@@ -48,6 +49,7 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.rememberFinishedSections
 import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -97,6 +99,13 @@ fun DriverChartsScreen(
     val states = remember(driver) {
         driver.skills.sectionStates(title = { it.section }, id = { it.id }, isChecked = { it.isLearned })
     }
+    // Every Driver has the same columns, finished at their own pace.
+    val finished = rememberFinishedSections(isLoading = false, arrangement = driver.id) { states.finished() }
+    val closedSections = state.closedSections + finished?.closed.orEmpty()
+    fun setSectionsOpen(titles: Collection<String>, open: Boolean) {
+        if (open) finished?.open(titles)
+        viewModel.setSectionsOpen(titles, open)
+    }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val ticker = rememberSectionTicker(done = "learned", onSet = viewModel::setLearned)
@@ -127,16 +136,16 @@ fun DriverChartsScreen(
                 val titles = sections.keys.toList()
                 SectionJump(
                     sections = titles,
-                    closed = state.closedSections,
+                    closed = closedSections,
                     onSetAllOpen = {
                         if (!it) listState.returnToPinnedHeader()
-                        viewModel.setSectionsOpen(titles, it)
+                        setSectionsOpen(titles, it)
                     },
                     onJump = { title ->
-                        if (title in state.closedSections) viewModel.setSectionsOpen(listOf(title), true)
+                        if (title in closedSections) setSectionsOpen(listOf(title), true)
                         // One row for each column before it, and its skills where it is open.
                         val index = titles.takeWhile { it != title }
-                            .sumOf { 1 + if (it in state.closedSections) 0 else sections.getValue(it).size }
+                            .sumOf { 1 + if (it in closedSections) 0 else sections.getValue(it).size }
                         scope.launch { listState.scrollToItem(index) }
                     }
                 )
@@ -151,7 +160,7 @@ fun DriverChartsScreen(
         HorizontalDivider()
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             sections.forEach { (title, skills) ->
-                val open = title !in state.closedSections
+                val open = title !in closedSections
                 stickyHeader(key = "section_$title") {
                     SectionHeader(
                         title = title,
@@ -159,7 +168,7 @@ fun DriverChartsScreen(
                         open = open,
                         onOpenChange = {
                             if (!it) listState.returnToPinnedHeader("section_$title")
-                            viewModel.setSectionsOpen(listOf(title), it)
+                            setSectionsOpen(listOf(title), it)
                         },
                         checks = states[title],
                         onCheckAll = ticker::toggle

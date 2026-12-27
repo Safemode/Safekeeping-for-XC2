@@ -6,8 +6,12 @@ package com.safemode.safekeepingforxc2.domain
  */
 data class SectionState(val title: String, val checkedIds: List<String>, val uncheckedIds: List<String>) {
     val total: Int get() = checkedIds.size + uncheckedIds.size
+    val isFinished: Boolean get() = uncheckedIds.isEmpty()
     val progress: String get() = "${checkedIds.size} / $total"
 }
+
+/** The titles of the sections with nothing left to do. */
+fun Map<String, SectionState>.finished(): List<String> = values.filter { it.isFinished }.map { it.title }
 
 /** The sections of a list by title. Entries without one belong to none. */
 fun <T> List<T>.sectionStates(

@@ -9,16 +9,19 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
@@ -250,6 +253,38 @@ class RotationTest(private val device: Device) {
         }
         compose.onNode(chapter(3, "Expanded")).assertIsDisplayed()
         compose.onNode(chapter(1, "Collapsed")).assertIsDisplayed()
+    }
+
+    @Test
+    fun aFinishedSectionThatWasOpenedStaysOpen() {
+        fun chapter(state: String) = hasText("Chapter 2") and hasStateDescription(state)
+        val all = hasContentDescription("All of Chapter 2")
+        open("quests_side", "quests")
+        compose.waitUntilAtLeastOneExists(all, 10_000)
+        compose.onNode(all).performClick()
+        compose.waitUntilDoesNotExist(hasText("0 / 98 done"))
+        open("home", "")
+        open("quests_side", "quests")
+        compose.waitUntilAtLeastOneExists(chapter("Collapsed"), 10_000)
+        // Sideways a phone has no room for it below the first chapter.
+        fun assertIs(state: String) {
+            compose.waitUntilAtLeastOneExists(hasScrollToNodeAction())
+            compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chapter(state))
+        }
+        turn(sideways = true)
+        assertIs("Collapsed")
+        turn(sideways = false)
+        assertIs("Collapsed")
+        // The only one that was closed, so now there is none.
+        compose.onNode(chapter("Collapsed")).performClick()
+        listOf(true, false).forEach { sideways ->
+            turn(sideways)
+            assertIs("Expanded")
+        }
+        compose.onNode(all).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Untick all"))
+        compose.onNodeWithText("Untick all").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 98 done"), 5_000)
     }
 
     @Test
