@@ -237,6 +237,22 @@ class RotationTest(private val device: Device) {
     }
 
     @Test
+    fun theWalkthroughKeepsTheChapterThatWasOpened() {
+        fun chapter(number: Int, state: String) = hasText("Chapter $number:", substring = true) and hasStateDescription(state)
+        open("story", "")
+        compose.waitUntilAtLeastOneExists(chapter(1, "Expanded"), 10_000)
+        compose.onNode(chapter(1, "Expanded")).performClick()
+        compose.waitUntilAtLeastOneExists(chapter(3, "Collapsed"))
+        compose.onNode(chapter(3, "Collapsed")).performClick()
+        listOf(true, false).forEach { sideways ->
+            compose.waitUntilAtLeastOneExists(chapter(3, "Expanded"))
+            turn(sideways)
+        }
+        compose.onNode(chapter(3, "Expanded")).assertIsDisplayed()
+        compose.onNode(chapter(1, "Collapsed")).assertIsDisplayed()
+    }
+
+    @Test
     fun anOpenChartStays() {
         open("affinity_charts", "blades_drivers")
         compose.waitUntilAtLeastOneExists(hasText("Pyra"), 10_000)

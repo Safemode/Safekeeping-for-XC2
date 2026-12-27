@@ -94,6 +94,23 @@ private fun checklistRows(state: ChecklistUiState): List<ChecklistRow> =
         listOfNotNull(header) + if (open) entries.map { ChecklistRow.Entry(it) } else emptyList()
     }
 
+/** Where a walkthrough picks up: its first section with something left to do. Null once all of it is done. */
+internal fun ChecklistUiState.nextSection(): String? = sections.values.firstOrNull { it.uncheckedIds.isNotEmpty() }?.title
+
+/**
+ * A walkthrough with only [parts] open, by [sectionPart]. Null while they are still to be worked out, which counts as
+ * loading.
+ */
+internal fun ChecklistUiState.withOpenParts(parts: List<String>?): ChecklistUiState =
+    if (parts == null) {
+        copy(isLoading = true)
+    } else {
+        copy(closedSections = sections.keys.filterNot { sectionPart(it) in parts }.toSet())
+    }
+
+/** A chapter by its number alone: with story spoilers hidden, its name only joins the title once the player gets there. */
+internal fun sectionPart(title: String): String = title.substringBefore(':')
+
 @Composable
 fun ChecklistScreen(
     category: ChecklistCategory,
@@ -117,7 +134,11 @@ fun ChecklistScreen(
         factory = ChecklistViewModel.factory(category)
     )
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    // A walkthrough's open sections. They start afresh on every visit, unlike those of the other lists, which are
+    // remembered. Saved, so a rotation or a trip along a link and back keeps them.
+    var openParts by rememberSaveable { mutableStateOf<List<String>?>(null) }
+    val state = remember(loaded, openParts) { if (category.isWalkthrough) loaded.withOpenParts(openParts) else loaded }
     val query by viewModel.queryText.collectAsStateWithLifecycle()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     // Which rows are open. A list rather than a set because that is what can be saved as is.
@@ -135,6 +156,27 @@ fun ChecklistScreen(
     // the content rather than being pinned: collapsing a pinned header hands its height back to the
     // list, which on a short list is enough to bounce it back to the top.
     val leadingItemCount = 2
+
+    fun setSectionsOpen(titles: Collection<String>, open: Boolean) {
+        if (category.isWalkthrough) {
+            val parts = titles.map(::sectionPart).toSet()
+            openParts = if (open) (openParts.orEmpty() + parts).distinct() else openParts.orEmpty() - parts
+        } else {
+            viewModel.setSectionsOpen(titles, open)
+        }
+    }
+
+    // Once per visit, so finishing or closing a section never moves the list. A link picks its own section below.
+    LaunchedEffect(loaded.isLoading) {
+        if (!category.isWalkthrough || loaded.isLoading || openParts != null) return@LaunchedEffect
+        val next = loaded.nextSection().takeIf { focusItemId == null }
+        val parts = listOfNotNull(next?.let(::sectionPart))
+        val index = checklistRows(loaded.withOpenParts(parts)).indexOfFirst { it is ChecklistRow.Section && it.title == next }
+        // Before the list is first drawn, so it never shows its top first. With nothing above the section it does stay
+        // there, where the search field is.
+        if (index > 0) listState.requestScrollToItem(leadingItemCount + index)
+        openParts = parts
+    }
 
     ScreenHelpEffect(
         tips = remember(category, state.hasLinks, sections.isEmpty()) {
@@ -184,7 +226,7 @@ fun ChecklistScreen(
     LaunchedEffect(focusItemId, state.isLoading) {
         if (state.isLoading || focusApplied) return@LaunchedEffect
         val section = state.sections.values.firstOrNull { focusItemId in it.checkedIds || focusItemId in it.uncheckedIds }
-        if (section != null && section.title in state.closedSections) viewModel.setSectionsOpen(listOf(section.title), true)
+        if (section != null && section.title in state.closedSections) setSectionsOpen(listOf(section.title), true)
     }
     LaunchedEffect(focusItemId, focusReady) {
         if (!focusReady || focusApplied) return@LaunchedEffect
@@ -212,10 +254,10 @@ fun ChecklistScreen(
                     closed = state.closedSections,
                     onSetAllOpen = { open: Boolean ->
                         if (!open) listState.returnToPinnedHeader()
-                        viewModel.setSectionsOpen(sections, open)
+                        setSectionsOpen(sections, open)
                     }.takeUnless { state.isSearching },
                     onJump = { section ->
-                        if (section in state.closedSections) viewModel.setSectionsOpen(listOf(section), true)
+                        if (section in state.closedSections) setSectionsOpen(listOf(section), true)
                         val index = rows.indexOfFirst { it is ChecklistRow.Section && it.title == section }
                         if (index >= 0) scope.launch { listState.scrollToItem(leadingItemCount + index) }
                     }
@@ -311,7 +353,7 @@ fun ChecklistScreen(
                         open = row.isOpen,
                         onOpenChange = { open: Boolean ->
                             if (!open) listState.returnToPinnedHeader(row.key)
-                            viewModel.setSectionsOpen(listOf(row.title), open)
+                            setSectionsOpen(listOf(row.title), open)
                         }.takeUnless { state.isSearching },
                         checks = row.state.takeIf { category.trackProgress },
                         onCheckAll = ticker::toggle

@@ -10,9 +10,11 @@ object Categories {
     val story = ChecklistCategory(
         id = "story",
         label = "Story Walkthrough",
+        isWalkthrough = true,
         stepsLabel = "What to do",
         stepsOrdered = true,
-        note = "The main story in order. Open an entry for its steps. Boss level is the enemy's own level, so being a few levels " +
+        note = "The main story in order, opened at the first chapter you haven't finished. " +
+            "Open an entry for its steps. Boss level is the enemy's own level, so being a few levels " +
             "above it is comfortable. Contains spoilers for chapters you haven't reached."
     )
 
@@ -248,10 +250,12 @@ object Categories {
     val tornaStory = ChecklistCategory(
         id = "torna_story",
         label = "Torna Story",
+        isWalkthrough = true,
         expansionOnly = true,
         stepsLabel = "What to do",
         stepsOrdered = true,
-        note = "The story of Torna ~ The Golden Country in order. Open an entry for its steps. Contains " +
+        note = "The story of Torna ~ The Golden Country in order, opened at the first part you haven't finished. " +
+            "Open an entry for its steps. Contains " +
             "spoilers."
     )
     val tornaQuests = ChecklistCategory(
