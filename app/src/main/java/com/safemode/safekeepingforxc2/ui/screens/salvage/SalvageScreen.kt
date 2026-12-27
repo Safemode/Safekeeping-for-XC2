@@ -238,7 +238,7 @@ fun SalvageScreen(
                                     point = row.row.point,
                                     cylinder = cylinder,
                                     onCylinderChange = { cylinder = it },
-                                    onOpenMap = { onOpenMap(MapFocus(it.mapId, SALVAGE_ID, id)) }
+                                    onOpenMap = { onOpenMap(it.focus(SALVAGE_ID, id)) }
                                 )
                             }
                         )

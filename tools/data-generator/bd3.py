@@ -115,6 +115,8 @@ for f,p,sn in (('bsp','Brothersisterpon','Brothersisterpons'),('doubloon','Nopon
 PK=['Story: after the Dughall battle.','Fast travel to Boulderbore Gate.','From Smuide Mountain, ride the cargo lift and jump to the lone island. The chest is past its northeast edge.','Story: after the Giga Rosa battle.','Ride the moving island until it reaches the one with the chest.','Under the staircase.']
 for i,r in enumerate(sheet('A_pouch')[2:]):
     a=re.sub(r' \(.*','',r[2]); H.append(item(f'pouch_{i+1:02d}',f'Pouch Expansion Kit {i+1}',section='Pouch Expansion Kits',location='Story' if r[2]=='-' else (f'{r[3]}, {a}' if r[3]!='None' else a),detail=PK[i]))
+    # Where these are says nothing about when the story gets there.
+    if i in (0,1,3): H[-1]['chapter']={0:2,1:4,3:6}[i]
 PM=['In the chest by the travel point.','4th floor, on the balcony.','In the storage room.','West end of the skybridge.','Down the elevator, in the room with Haywire Radclyffe.']
 for i,r in enumerate(sheet('A_poppi')[2:]):
     a=re.sub(r' \(.*','',r[2]); H.append(item(f'manual_{i+1:02d}',r[1],section='Poppiswap Manuals',location=f'{r[3]}, {a}',detail=PM[i]))

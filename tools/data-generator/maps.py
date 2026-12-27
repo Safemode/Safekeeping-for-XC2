@@ -7,6 +7,7 @@ each entry which maps show it. Runs after links.py, on the finished files.
 """
 from core import *
 from navmap import *
+from linker import texts, unique
 DEST = sys.argv[1]
 ART = os.path.join(DEST, '..', 'maps'); os.makedirs(ART, exist_ok=True)
 SITE = 'https://frontiernav.net/wiki/xenoblade-chronicles-2/visualisations/maps/entities/'
@@ -42,7 +43,7 @@ def when(cid):
     """When a condition list lets something appear, as far as the chapter goes."""
     n = scen(cid); return [f'From {CH[n]}' if n <= 10 else CH[n]] if n > 1 else []
 def chest(x):
-    m, r = BOXES[x['data']['game_name']]; lines = opens(r)
+    code = x['data']['game_name']; m, r = BOXES[code]; lines = opens(r)
     quests = [q['data']['name'].replace(' (Quest)', '') for q in near(x, 'TreasurePoint-QUEST')]
     lines += [f'Only during "{q}"' for q in quests] or when(r['Condition'])
     rand = int(r['randitmPopMax'] or 0)
@@ -53,7 +54,7 @@ def chest(x):
         lines.append((f'{num}x ' if num > 1 else '') + n + (f': {per}%' if rand and 0 < per < 100 else ''))
     lo, hi = int(r['goldMin'] or 0), int(r['goldMax'] or 0)
     if hi and int(r['goldPopMax'] or 0): lines.append(f'{lo:,} G' if lo == hi else f'{lo:,}-{hi:,} G')
-    return dict(k='treasure', s=lines)
+    return dict(k='treasure', e=('chests', code.replace('tbox_', 'box_')), s=lines)
 def collect(x):
     m, r = COLLECT[x['data']['name'].split('#')[1]]; fs = clean(r['FSID']); got = {}
     for j in range(1, 5):
@@ -158,6 +159,7 @@ def label(m, area, region):
     name = name.replace(' - ', ' ').replace('Goetius', 'Goetuis')
     return name if not outer or outer in region or name == outer or outer == 'Goldmouth' else f'{outer}, {name}'
 NEEDS = re.compile(r': needs |^Needs ')
+LISTS['chests'] = []
 maps, used, seen_on, skipped = [], {}, collections.defaultdict(collections.OrderedDict), collections.Counter()
 for m in NAV.maps():
     code = m['data']['game_name']; region = ZONE[re.match(r'ma\d\da', code).group()]
@@ -179,6 +181,7 @@ for m in NAV.maps():
         here = set()
         if 'e' in p:
             c, i = p.pop('e'); p.update(c=c, i=i); here.add((c, i))
+            if c == 'chests' and (c, i) not in BY_ID: BY_ID[c, i] = chest_entry(i, p['s'] + (['Only in Chapter 1'] if region == 'Ancient Ship' else []), region, name); LISTS['chests'].append(BY_ID[c, i])
             for flag in ('dlc', 'ng', 'sw2'):
                 if BY_ID[c, i].get(flag): p[flag] = True
         for s in p.get('s', []):
@@ -197,6 +200,12 @@ for m in NAV.maps():
         for e in here: seen_on[e].setdefault(code, [name, region, 0])[2] += 1
     maps.append({'id': code, 'name': name, 'region': region, 'url': SITE + m['id'], 'art': (m['id'], code), 'points': points})
 for m, area in zip(maps, pictures([(CROSSED.get(m['art'][0], m['art'][0]), os.path.join(ART, m['art'][1] + '.webp')) for m in maps])): m['art'] = area
+name_chests(LISTS['chests'], maps, 'chests')
+for x in LISTS['chests']:
+    inside = [re.sub(r'^\d+x |: \d+%$', '', s) for s in x['steps']]; said = [x.get('detail', ''), *x['steps']]; quests = re.findall(r'"(.+?)"', x.get('detail', ''))
+    skills = re.findall(r"([A-Z][A-Za-z' ]+?) \d+", x.get('detail', '').replace('Needs ', ''))
+    links = unique([(known(n), *ITEMS[known(n)]) for n in inside + skills if known(n)] + [(q, *BY_TITLE[norm(q)]) for q in quests if norm(q) in BY_TITLE], x['id'], said)
+    if links: x['links'] = links
 save('maps', {'links': [dict(n=n, c=c, i=i) for n, (c, i) in sorted(used.items())], 'maps': maps})
 
 SHORT = {'Argentum Trade Guild': 'Argentum', 'Gormott Province': 'Gormott', 'Kingdom of Uraya': 'Uraya', 'Empire of Mor Ardain': 'Mor Ardain', 'Kingdom of Tantal': 'Tantal',
@@ -209,5 +218,8 @@ for n, entries in LISTS.items():
         if on and len(on) <= 20:
             x['maps'] = [dict(m=c, n=v[0] if SHORT.get(v[1], v[1]) in v[0] else f'{SHORT.get(v[1], v[1])}: {v[0]}', p=v[2]) for c, v in on.items()]; touched[n] += 1
     save(n, entries)
+# These say where in words, so their buttons lead to the places they name.
+for n in ('story', 'hidden', 'quests_side', 'quests_blade', 'quests_dlc'):
+    rows_ = LISTS.get(n) or load(n); touched[n + ' by name'] = place_spots(rows_, {k: LISTS[k] for k in ('locations', 'secret_areas')}, texts); save(n, rows_)
 print('maps', len(maps), 'points', sum(len(m['points']) for m in maps), dict(collections.Counter(p['k'] for m in maps for p in m['points'])))
 print('left out', dict(skipped)); print('entries with maps', dict(touched), 'most maps', max((len(v), k) for k, v in seen_on.items()))

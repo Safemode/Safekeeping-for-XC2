@@ -22,9 +22,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -54,15 +57,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.safemode.safekeepingforxc2.ui.navigation.trackedDestinations
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.SearchField
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+import com.safemode.safekeepingforxc2.ui.navigation.trackedDestinations
 
 @Composable
 fun HomeScreen(
     onCategoryClick: (String) -> Unit,
     onResultClick: (categoryId: String, itemId: String) -> Unit,
+    onWhatsNext: () -> Unit,
     modifier: Modifier = Modifier,
     /**
      * Publishes a back action for Home to claim, or null to release it. Used for two transient states
@@ -131,6 +135,7 @@ fun HomeScreen(
                 editing = editing,
                 onEditingChange = { editing = it },
                 onCategoryClick = onCategoryClick,
+                onWhatsNext = onWhatsNext,
                 onCommit = viewModel::setHomeLayout
             )
         }
@@ -152,6 +157,7 @@ private fun ProgressList(
     editing: Boolean,
     onEditingChange: (Boolean) -> Unit,
     onCategoryClick: (String) -> Unit,
+    onWhatsNext: () -> Unit,
     onCommit: (order: List<String>, hidden: Set<String>) -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -306,6 +312,12 @@ private fun ProgressList(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            item(key = "whats_next", span = { GridItemSpan(maxLineSpan) }) {
+                FilledTonalButton(onClick = onWhatsNext, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Flag, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+                    Text("What can I do now?", modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
+                }
+            }
             item(key = "header", span = { GridItemSpan(maxLineSpan) }) { header() }
 
             if (!state.loaded) {

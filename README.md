@@ -49,6 +49,7 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
   back. Quests, unique monsters, salvage points and places can be ticked off on the map, and hidden once done. A number on
   a marker means more than one thing is on that spot.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
+- Treasure Chests - all 426, with what is in each, the field skills it asks for and where it is on the map
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
 
@@ -56,7 +57,7 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 
 Torna ~ The Golden Country has a section of its own, with its story, all 58 quests, everyone in the
 Community, characters, affinity and Driver skill charts, Arts, crafting recipes, nine maps, and lists for its
-places, items and enemies.
+places, chests, items and enemies.
 
 **Items and tools**
 - Shops, Salvage Treasure, Accessories, Aux Cores with what refines them, Core Chips, Pouch Items, Collectibles,
@@ -72,6 +73,9 @@ The game's icons beside the names show what a shop sells, what type an item is a
 
 Tap a section's banner to close or open it, and tick its box to finish everything in it at once. Each list remembers
 which sections you closed. With story spoilers covered, the menu shows your chapter and changes it from any screen.
+
+What's Next gathers everything unfinished that is open at your chapter, and keeps apart what still waits for another
+quest, heart-to-heart, Merc Mission or Blade.
 
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
 Favorites. Backup and Restore in Settings saves all progress and settings to one file.

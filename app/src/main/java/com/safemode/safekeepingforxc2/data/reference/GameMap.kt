@@ -130,13 +130,21 @@ enum class MapKind(val id: String, val label: String, val single: String, val gr
     }
 }
 
-/** A map an entry is on, and how many points there are about it. */
+/**
+ * A map an entry is on, and how many points there are about it. An entry that only names a place leads to the point
+ * of that place, which is the entry [itemId] of the list [categoryId].
+ */
 @JsonClass(generateAdapter = true)
 data class MapSpot(
     @Json(name = "m") val mapId: String,
     @Json(name = "n") val name: String,
-    @Json(name = "p") val points: Int
-)
+    @Json(name = "p") val points: Int,
+    @Json(name = "c") val categoryId: String? = null,
+    @Json(name = "i") val itemId: String? = null
+) {
+    /** What to pick out on the map for the entry this belongs to. */
+    fun focus(ownCategoryId: String, ownId: String) = MapFocus(mapId, categoryId ?: ownCategoryId, itemId ?: ownId)
+}
 
 /** What the Maps screen is asked to open: a map, and the entry to pick out on it. */
 data class MapFocus(val mapId: String, val categoryId: String, val itemId: String) {

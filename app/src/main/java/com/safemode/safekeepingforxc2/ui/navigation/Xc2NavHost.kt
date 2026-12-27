@@ -25,6 +25,7 @@ import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheetViewModel
 import com.safemode.safekeepingforxc2.ui.screens.favorites.FavoritesScreen
 import com.safemode.safekeepingforxc2.ui.screens.home.HomeScreen
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapsScreen
+import com.safemode.safekeepingforxc2.ui.screens.next.WhatsNextScreen
 import com.safemode.safekeepingforxc2.ui.screens.salvage.SalvageScreen
 import com.safemode.safekeepingforxc2.ui.screens.settings.SettingsScreen
 import com.safemode.safekeepingforxc2.ui.screens.timeline.ChapterTimelineScreen
@@ -132,6 +133,7 @@ fun Xc2NavHost(
                 onCategoryClick = { route -> navController.navigateToDestination(route) },
                 // Kept on the stack, so back returns to the results.
                 onResultClick = { route, itemId -> navController.navigateToEntry(route, itemId) },
+                onWhatsNext = { navController.navigateToDestination(Xc2Destination.WhatsNext.route) },
                 onBackHandlerChange = backHandlerFor(Xc2Destination.Home)
             )
         }
@@ -144,6 +146,13 @@ fun Xc2NavHost(
             ChapterTimelineScreen(
                 onOpen = { route, itemId -> navController.navigateToEntry(route, itemId) },
                 onHelpChange = helpFor(Xc2Destination.ChapterTimeline)
+            )
+        }
+
+        composable(Xc2Destination.WhatsNext.route) {
+            WhatsNextScreen(
+                onOpen = { route, itemId -> navController.navigateToEntry(route, itemId) },
+                onHelpChange = helpFor(Xc2Destination.WhatsNext)
             )
         }
 

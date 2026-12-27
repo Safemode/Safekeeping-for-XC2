@@ -315,6 +315,55 @@ class ScreenSmokeTest {
     }
 
     @Test
+    fun whatsNextFollowsTheChapterAndForgetsWhatIsDone() {
+        open("home")
+        compose.waitUntilAtLeastOneExists(hasText("What can I do now?"), 10_000)
+        compose.onNodeWithText("What can I do now?").performClick()
+        val chapter = hasContentDescription("Change your chapter")
+        compose.waitUntilAtLeastOneExists(chapter, 10_000)
+        fun pick(label: String) {
+            compose.onNode(chapter).performClick()
+            compose.waitUntilAtLeastOneExists(hasText("Your chapter"))
+            compose.onNode(hasText(label) and isSelectable()).performScrollTo().performClick()
+            compose.waitUntilDoesNotExist(hasText("Your chapter"))
+        }
+        pick("Chapter 1")
+        compose.waitUntilAtLeastOneExists(hasText("Next in the story"))
+        compose.onNodeWithText("Cargo Escort").assertIsDisplayed()
+        picture("whats_next")
+        compose.onNodeWithContentDescription("Done: Cargo Escort").performClick()
+        compose.waitUntilDoesNotExist(hasText("Cargo Escort"), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("Undo"), 5_000)
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Cargo Escort"), 5_000)
+
+        pick("Chapter 5")
+        compose.waitUntilDoesNotExist(hasText("5 open now"), 5_000)
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Waiting for something else"))
+        compose.onNodeWithText("Waiting for something else").performClick()
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Waiting for: ", substring = true))
+        picture("whats_next_waiting")
+        pick("Chapter 1")
+    }
+
+    @Test
+    fun aChestSaysWhatIsInItAndWhereItIs() {
+        open("chests", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        picture("chests")
+        compose.onNode(hasSetTextAction()).performTextInput("near lyta oasis")
+        val chest = hasContentDescription("Show details of Near Lyta Oasis")
+        compose.waitUntilAtLeastOneExists(chest, 10_000)
+        compose.onNode(chest).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Contents"))
+        picture("chest_open")
+        compose.onNodeWithText("Gormott: Upper Level Right").performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Treasure Chests"), 10_000)
+        waitForMapPicture()
+        picture("chest_map")
+    }
+
+    @Test
     fun heartToHeartShowsWhatEachAnswerGives() {
         open("heart_to_hearts", "quests")
         compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)

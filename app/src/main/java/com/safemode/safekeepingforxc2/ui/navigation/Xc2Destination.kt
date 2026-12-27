@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Diversity3
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Grass
@@ -42,8 +43,8 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.filled.Terrain
-import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.Theaters
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.TipsAndUpdates
 import androidx.compose.material.icons.filled.Toys
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -80,6 +81,9 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
      * it owns no data, and links back to each entry where it lives.
      */
     data object ChapterTimeline : Xc2Destination("chapter_timeline", "Chapter Timeline", Icons.Filled.Timeline)
+
+    /** What is open and unfinished at the player's chapter, gathered from the lists that follow the story. */
+    data object WhatsNext : Xc2Destination("whats_next", "What's Next", Icons.Filled.Flag)
 
     data object AffinityCharts :
         Xc2Destination(AFFINITY_CHARTS_ID, AFFINITY_CHARTS_LABEL, Icons.Filled.Hub) {
@@ -144,6 +148,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
     DrawerEntry.Single(Xc2Destination.Home),
     DrawerEntry.Single(Xc2Destination.Favorites),
     DrawerEntry.Single(Xc2Destination.Checklist(Categories.story, Icons.AutoMirrored.Filled.MenuBook)),
+    DrawerEntry.Single(Xc2Destination.WhatsNext),
     DrawerEntry.Single(Xc2Destination.ChapterTimeline),
     DrawerEntry.Group(
         id = "quests",
@@ -182,6 +187,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.uniqueMonsters, Icons.Filled.Terrain),
             Xc2Destination.Checklist(Categories.locations, Icons.Filled.Place),
             Xc2Destination.Checklist(Categories.secretAreas, Icons.Filled.VisibilityOff),
+            Xc2Destination.Checklist(Categories.chests, Icons.Filled.Inventory2),
             Xc2Destination.Checklist(Categories.hiddenCollectibles, Icons.Filled.Search),
             Xc2Destination.Checklist(Categories.shopDeeds, Icons.Filled.Receipt)
         )
@@ -233,6 +239,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.tornaCollectionPoints, Icons.Filled.Grass),
             Xc2Destination.Checklist(Categories.tornaUniques, Icons.Filled.Terrain),
             Xc2Destination.Checklist(Categories.tornaLocations, Icons.Filled.Place),
+            Xc2Destination.Checklist(Categories.tornaChests, Icons.Filled.Inventory2),
             Xc2Destination.Checklist(Categories.tornaSecrets, Icons.Filled.Search),
             Xc2Destination.Checklist(Categories.tornaShops, Icons.Filled.Storefront),
             Xc2Destination.Checklist(Categories.tornaAccessories, Icons.Filled.Checkroom, GameIcon.ACC_JEWELRY),

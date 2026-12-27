@@ -125,7 +125,7 @@ fun EntrySheet(
                         stepsOrdered = entry.category.stepsOrdered,
                         onOpenChart = { onOpenChart(item.id) },
                         onOpenLink = onOpenLink,
-                        onOpenMap = { onOpenMap(MapFocus(it.mapId, entry.category.id, item.id)) }
+                        onOpenMap = { onOpenMap(it.focus(entry.category.id, item.id)) }
                     )
                 }
                 if (entry.isInList) {
