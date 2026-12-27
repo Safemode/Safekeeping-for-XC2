@@ -62,6 +62,9 @@ data class MapPoint(
     /** Something a quest asks for, rather than where the quest starts. */
     val isObjective: Boolean get() = kind == MapKind.QUEST && lines.isNotEmpty()
 
+    /** Whether its entry is one the player ticks off. */
+    val canTick: Boolean get() = itemId != null && categoryId?.let(Categories::byId)?.trackProgress == true
+
     val entry: EntryLink? get() = if (categoryId == null || itemId == null) null else EntryLink(title, categoryId, itemId)
 }
 
@@ -119,6 +122,9 @@ enum class MapKind(val id: String, val label: String, val single: String, val gr
 
     companion object {
         private val byId = entries.associateBy { it.id }
+
+        /** What a map leaves out until the player says otherwise. */
+        val HIDDEN_AT_FIRST: Set<MapKind> by lazy { entries.filter { it.startsHidden }.toSet() }
 
         fun of(id: String): MapKind = byId[id] ?: PLACE
     }

@@ -68,7 +68,9 @@ def place(x):
         if (n, p + r['ID']) in BY_ID:
             kind = 'secret' if n == 'secret_areas' else 'travel' if BY_ID[n, p + r['ID']].get('tag') == 'Travel point' else 'place'
             return dict(k=kind, t=clean(r['MSGID']), e=(n, p + r['ID']))
-    return dict(k='place', t=clean(r['MSGID']))
+    # The Ancient Ship can't be gone back to, so its landmarks have no entry to say what they are.
+    landmark = any(k.endswith('__landmark') for k in x['data'].get('Location-CATEGORY', {}))
+    return dict(k='travel' if landmark else 'place', t=clean(r['MSGID']))
 def tomb(x):
     names = [e['data']['name'].replace(' (Enemy)', '') for p in near(x, 'TombstonePoint-ENEMY_SPAWN_POINT') for s in near(p, 'EnemySpawnPoint-SPAWNS') for e in near(s, 'EnemySpawn-ENEMY')]
     e = next(UNIQUE[norm(n)] for n in names if norm(n) in UNIQUE); u = BY_ID[e]

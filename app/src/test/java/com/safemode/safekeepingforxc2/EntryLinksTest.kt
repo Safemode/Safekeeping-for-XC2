@@ -81,6 +81,22 @@ class EntryLinksTest {
         assertEquals(emptyList<String>(), missing)
     }
 
+    /** What an enemy drops, a shop sells or a quest pays opens the item, and an item opens where it comes from. */
+    @Test
+    fun `names lead both ways between items and where they come from`() = runBlocking {
+        suspend fun linked(list: String, label: String): Double {
+            val entries = reference.items(list).filter { item -> item.facts.any { it[0] == label } }
+            return entries.count { it.links.isNotEmpty() }.toDouble() / entries.size
+        }
+        listOf("bestiary" to "Drops", "uniques" to "Drops", "pouch_items" to "Shop", "accessories" to "Dropped by", "core_chips" to "Dropped by", "outfits" to "Where")
+            .forEach { (list, label) -> assertTrue("$list $label", linked(list, label) > 0.97) }
+        suspend fun link(list: String, title: String, name: String) =
+            reference.items(list).first { it.title == title }.links.first { it.name == name }.categoryId
+        assertEquals("aux_cores", link("bestiary", "Drive Nest", "Ice Def Up"))
+        assertEquals("pouch_items", link("shops", "Rumbletum Canteen", "Juicy Samod"))
+        assertEquals("shops", link("pouch_items", "Clattertongue", "Nopox Hobby Store"))
+    }
+
     @Test
     fun `an item that a quest asks for says where it is found`() = runBlocking {
         val sources = setOf("Collection points", "Salvage", "Dropped by", "Merc Mission")

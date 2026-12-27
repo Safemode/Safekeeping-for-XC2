@@ -42,7 +42,8 @@ data class BackupSettings(
     val homeHidden: List<String>? = null,
     val checklistSorts: Map<String, String> = emptyMap(),
     val hideFound: Map<String, Boolean> = emptyMap(),
-    val closedSections: Map<String, List<String>> = emptyMap()
+    val closedSections: Map<String, List<String>> = emptyMap(),
+    val mapHidden: Map<String, List<String>> = emptyMap()
 )
 
 @JsonClass(generateAdapter = true)

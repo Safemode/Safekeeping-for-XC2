@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import kotlinx.coroutines.flow.Flow
@@ -77,6 +78,24 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[hideFoundKey(listId)] = hide }
     }
 
+    /** The kinds of point left off one game's maps. */
+    fun hiddenOnMaps(mapsId: String): Flow<Set<MapKind>> =
+        dataStore.data.map { it.hiddenKinds(mapsId) }.distinctUntilChanged()
+
+    suspend fun setHiddenOnMaps(mapsId: String, kinds: Collection<MapKind>, hidden: Boolean) {
+        dataStore.edit {
+            val before = it.hiddenKinds(mapsId)
+            val after = if (hidden) before + kinds else before - kinds.toSet()
+            it[mapHiddenKey(mapsId)] = after.joinToString(ID_DELIMITER) { kind -> kind.id }
+        }
+    }
+
+    private fun Preferences.hiddenKinds(mapsId: String): Set<MapKind> {
+        val stored = this[mapHiddenKey(mapsId)] ?: return MapKind.HIDDEN_AT_FIRST
+        val ids = stored.toIdList()
+        return MapKind.entries.filter { it.id in ids }.toSet()
+    }
+
     /** The sections of one list the player has closed, by title. */
     fun closedSections(listId: String): Flow<Set<String>> =
         dataStore.data.map { it[closedSectionsKey(listId)].toIdList().toSet() }.distinctUntilChanged()
@@ -116,7 +135,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
             hideFound = preferences.byPrefix<Boolean>(HIDE_FOUND_PREFIX),
-            closedSections = preferences.byPrefix<String>(CLOSED_SECTIONS_PREFIX).mapValues { it.value.toIdList() }
+            closedSections = preferences.byPrefix<String>(CLOSED_SECTIONS_PREFIX).mapValues { it.value.toIdList() },
+            mapHidden = preferences.byPrefix<String>(MAP_HIDDEN_PREFIX).mapValues { it.value.toIdList() }
         )
     }
 
@@ -139,6 +159,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.hideFound.forEach { (id, hide) ->
                 if (id.isNotBlank()) preferences[hideFoundKey(id)] = hide
             }
+            snapshot.mapHidden.forEach { (id, kinds) ->
+                if (id.isNotBlank()) preferences[mapHiddenKey(id)] = kinds.joinToString(ID_DELIMITER)
+            }
             snapshot.closedSections.forEach { (id, sections) ->
                 if (id.isNotBlank()) preferences[closedSectionsKey(id)] = sections.joinToString(ID_DELIMITER)
             }
@@ -156,7 +179,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val homeHidden: List<String>? = null,
         val checklistSorts: Map<String, String> = emptyMap(),
         val hideFound: Map<String, Boolean> = emptyMap(),
-        val closedSections: Map<String, List<String>> = emptyMap()
+        val closedSections: Map<String, List<String>> = emptyMap(),
+        val mapHidden: Map<String, List<String>> = emptyMap()
     )
 
     private companion object {
@@ -181,6 +205,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
         const val CLOSED_SECTIONS_PREFIX = "closed_sections_"
         fun closedSectionsKey(listId: String) = stringPreferencesKey("$CLOSED_SECTIONS_PREFIX$listId")
+
+        const val MAP_HIDDEN_PREFIX = "map_hidden_"
+        fun mapHiddenKey(mapsId: String) = stringPreferencesKey("$MAP_HIDDEN_PREFIX$mapsId")
 
         /** Ids and section titles never contain a line break, so they can be joined on one. */
         const val ID_DELIMITER = "\n"

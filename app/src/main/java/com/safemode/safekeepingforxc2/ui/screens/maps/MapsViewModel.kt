@@ -10,8 +10,10 @@ import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.MapKind
+import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
 import com.safemode.safekeepingforxc2.data.reference.pointsMatching
+import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -32,6 +35,11 @@ data class MapsUiState(
     /** Every map, without the points Settings leaves out. */
     val data: MapData = MapData(emptyList(), emptyList()),
     val rows: List<MapRow> = emptyList(),
+    /** Every point whose entry is ticked. */
+    val done: Set<MapPoint> = emptySet(),
+    /** The ones of them kept off the maps. Empty while that is switched off. */
+    val heldBack: Set<MapPoint> = emptySet(),
+    val hideDone: Boolean = false,
     /** The regions the player has closed. A search shows them open. */
     val closedRegions: Set<String> = emptySet(),
     val isSearching: Boolean = false,
@@ -41,15 +49,22 @@ data class MapsUiState(
 class MapsViewModel(
     campaign: Campaign,
     reference: ReferenceRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val repository: ChecklistRepository
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
+    /** What the setting is saved under, and the closed regions. */
+    private val listId = campaign.mapsId
+
     /** The kinds switched off, for every map alike. */
-    private val _hidden = MutableStateFlow(MapKind.entries.filter { it.startsHidden }.toSet())
-    val hidden: StateFlow<Set<MapKind>> = _hidden.asStateFlow()
+    val hidden: StateFlow<Set<MapKind>> = settingsRepository.hiddenOnMaps(listId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapKind.HIDDEN_AT_FIRST)
+
+    /** Ticked on this visit, so a point doesn't vanish from under the thumb. By list and entry. */
+    private val keptVisible = MutableStateFlow<Set<Pair<String?, String?>>>(emptySet())
 
     private val data = combine(reference.observeMaps(campaign), settingsRepository.contentFilter) { all, content ->
         all.copy(
@@ -59,11 +74,35 @@ class MapsViewModel(
         )
     }
 
-    private val listId = campaign.mapsId
+    private val done = combine(data, repository.observeCheckedByCategory()) { data, checked ->
+        data.maps.flatMap { map -> map.points.filter { it.canTick && it.itemId in checked[it.categoryId].orEmpty() } }.toSet()
+    }
 
-    val uiState = combine(data, query, settingsRepository.closedSections(listId)) { data, text, closed ->
+    private val progress = combine(
+        done,
+        settingsRepository.hideFound(listId).distinctUntilChanged(),
+        keptVisible
+    ) { done, hide, kept ->
+        Triple(done, hide, if (hide) done.filterNot { it.categoryId to it.itemId in kept }.toSet() else emptySet())
+    }
+
+    val uiState = combine(
+        data,
+        query,
+        settingsRepository.closedSections(listId),
+        progress
+    ) { data, text, closed, (done, hideDone, heldBack) ->
         val needle = text.foldForSearch()
-        MapsUiState(data, data.maps.search(needle), closedRegions = closed, isSearching = needle.isNotEmpty(), isLoading = false)
+        MapsUiState(
+            data = data,
+            rows = data.maps.search(needle),
+            done = done,
+            heldBack = heldBack,
+            hideDone = hideDone,
+            closedRegions = closed,
+            isSearching = needle.isNotEmpty(),
+            isLoading = false
+        )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapsUiState())
 
@@ -75,16 +114,29 @@ class MapsViewModel(
         viewModelScope.launch { settingsRepository.setSectionsOpen(listId, regions, open) }
     }
 
-    fun toggle(kind: MapKind) = _hidden.update { if (kind in it) it - kind else it + kind }
+    fun toggle(kind: MapKind) = setHidden(listOf(kind), kind !in hidden.value)
 
-    fun setHidden(kinds: Collection<MapKind>, hidden: Boolean) =
-        _hidden.update { if (hidden) it + kinds else it - kinds.toSet() }
+    fun setHidden(kinds: Collection<MapKind>, hidden: Boolean) {
+        viewModelScope.launch { settingsRepository.setHiddenOnMaps(listId, kinds, hidden) }
+    }
+
+    fun setHideDone(hide: Boolean) {
+        keptVisible.value = emptySet()
+        viewModelScope.launch { settingsRepository.setHideFound(listId, hide) }
+    }
+
+    fun setDone(point: MapPoint, done: Boolean) {
+        val list = point.categoryId ?: return
+        val item = point.itemId ?: return
+        if (done) keptVisible.update { it + (list to item) }
+        viewModelScope.launch { repository.setChecked(list, item, done) }
+    }
 
     companion object {
         fun factory(campaign: Campaign) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Xc2Application
-                MapsViewModel(campaign, app.container.referenceRepository, app.container.settingsRepository)
+                MapsViewModel(campaign, app.container.referenceRepository, app.container.settingsRepository, app.container.checklistRepository)
             }
         }
     }

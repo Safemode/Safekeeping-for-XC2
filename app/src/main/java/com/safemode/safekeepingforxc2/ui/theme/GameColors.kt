@@ -56,7 +56,7 @@ fun contentColorOn(background: Color): Color =
 val MapKind.color: Color
     get() = when (this) {
         MapKind.TRAVEL -> Color(0xFFF2F2F2)
-        MapKind.PLACE -> Color(0xFFA9B4C6)
+        MapKind.PLACE -> Color(0xFF6F7C92)
         MapKind.SECRET -> Color(0xFF6B5CA5)
         MapKind.CAMP -> Color(0xFFE5703A)
         MapKind.TREASURE -> Color(0xFFF0C341)
@@ -88,6 +88,21 @@ val MapKind.color: Color
         MapKind.ICHTHYOLOGY -> Color(0xFF46A8E6)
         MapKind.MINERALOGY -> Color(0xFF7C8794)
         MapKind.PATCH -> Color(0xFFD7E06A)
+    }
+
+/**
+ * The game draws travel points and other locations in the same blue. The map has far more locations, so theirs is
+ * paled and the points you can travel to keep the game's color.
+ */
+val MapKind.artTint: Color?
+    get() = if (this == MapKind.PLACE) Color(0xFFC3CCD9) else null
+
+/** How large a marker is next to the others. */
+val MapKind.markerScale: Float
+    get() = when (this) {
+        MapKind.TRAVEL -> 1.25f
+        MapKind.PLACE -> 0.85f
+        else -> 1f
     }
 
 /** Bosses and unique monsters stand out from the other enemies. */

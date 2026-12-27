@@ -41,16 +41,20 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.ui.theme.MarkerDisc
+import com.safemode.safekeepingforxc2.ui.theme.artTint
 import com.safemode.safekeepingforxc2.ui.theme.color
 import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
+import com.safemode.safekeepingforxc2.ui.theme.markerScale
+import java.io.IOException
+import kotlin.math.hypot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** The part of the 0 to 1000 square that a map takes up. */
 internal fun GameMap.bounds(): Rect {
@@ -128,6 +132,42 @@ internal class MapViewport(private val bounds: Rect, center: Offset = bounds.cen
 private fun Size.center() = Offset(width / 2, height / 2)
 
 /**
+ * Points that can't be told apart: each group lies under the marker of the one drawn last, which leads it. Far out
+ * every map is a crowd, so until it is closer only points on the same spot count.
+ */
+internal fun MapViewport.stacks(points: List<MapPoint>, size: Size, markerRadius: Float): List<List<MapPoint>> {
+    val scale = scale(size)
+    if (scale <= 0f || points.isEmpty()) return emptyList()
+    val reach = if (zoom < STACKS_FROM) SAME_SPOT else maxOf(markerRadius * 0.9f / scale, SAME_SPOT)
+    // Cells as wide as the reach, so only the neighbors of a point have to be looked at.
+    val cells = HashMap<Pair<Int, Int>, MutableList<Int>>()
+    fun cell(value: Float) = (value / reach).toInt()
+    points.forEachIndexed { index, it -> cells.getOrPut(cell(it.x) to cell(it.y)) { mutableListOf() }.add(index) }
+    val taken = BooleanArray(points.size)
+    return points.indices.reversed().mapNotNull { index ->
+        if (taken[index]) return@mapNotNull null
+        val lead = points[index]
+        val group = (-1..1).flatMap { dx -> (-1..1).flatMap { dy -> cells[cell(lead.x) + dx to cell(lead.y) + dy].orEmpty() } }
+            .filter { !taken[it] && hypot(points[it].x - lead.x, points[it].y - lead.y) <= reach }
+            .sortedDescending()
+        group.forEach { taken[it] = true }
+        (listOf(index) + (group - index)).map(points::get).takeIf { it.size > 1 }
+    }
+}
+
+/** Zoomed in this far, overlapping markers are close neighbors rather than the usual crowd. */
+private const val STACKS_FROM = 2.5f
+
+/** In the map's units, about the width of a doorway. */
+private const val SAME_SPOT = 1f
+
+/** Markers grow a little on the way in, but far less than the map does, so a crowd comes apart. */
+internal fun markerRadius(points: Int, zoom: Float): Dp {
+    val smallest = if (points > CROWD) 6f else 7.5f
+    return (smallest + (11.5f - smallest) * ((zoom - 1f) / 4f).coerceIn(0f, 1f)).dp
+}
+
+/**
  * What a tap at [tap] picks: the nearest of [points] within [reach] pixels. Where several lie under
  * the finger, tapping again goes on to the next one.
  */
@@ -148,11 +188,16 @@ internal fun MapCanvas(
     /** When not null, the points to pick out from the rest. */
     highlighted: Set<MapPoint>?,
     selected: MapPoint?,
-    /** The point tapped, or null for a tap away from all of them. */
-    onTap: (MapPoint?) -> Unit,
-    modifier: Modifier = Modifier
+    /** The point tapped with any others stacked on it, or nothing for a tap away from all of them. */
+    onTap: (List<MapPoint>) -> Unit,
+    modifier: Modifier = Modifier,
+    /** The points already ticked off, which are drawn faintly. */
+    done: Set<MapPoint> = emptySet()
 ) {
-    val currentPoints by rememberUpdatedState(if (highlighted == null) points else highlighted.toList())
+    val tappable = remember(points, highlighted) { highlighted?.toList() ?: points }
+    val currentPoints by rememberUpdatedState(tappable)
+    // Dragging the map doesn't change what is stacked, so the last answer is kept.
+    val stacks = remember(tappable) { mutableMapOf<Pair<Float, Size>, List<List<MapPoint>>>() }
     val currentSelected by rememberUpdatedState(selected)
     val currentOnTap by rememberUpdatedState(onTap)
 
@@ -169,6 +214,9 @@ internal fun MapCanvas(
     val highlightedIcons = rememberMarkerIcons()
     val selectedIcons = rememberMarkerIcons()
     val picture = rememberMapPicture(map.id)
+    val badge = MaterialTheme.colorScheme.primary
+    val badgeText = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onPrimary)
+    val counts = remember(badgeText, measurer) { HashMap<Int, TextLayoutResult>() }
 
     Canvas(
         modifier = modifier
@@ -185,7 +233,11 @@ internal fun MapCanvas(
             .pointerInput(viewport) {
                 detectTapGestures { tap ->
                     val area = Size(size.width.toFloat(), size.height.toFloat())
-                    currentOnTap(viewport.pick(tap, currentPoints, currentSelected, area, reach = 22.dp.toPx()))
+                    val point = viewport.pick(tap, currentPoints, currentSelected, area, reach = 22.dp.toPx())
+                    val radius = markerRadius(currentPoints.size, viewport.zoom).toPx()
+                    currentOnTap(
+                        viewport.stacks(currentPoints, area, radius).firstOrNull { point in it } ?: listOfNotNull(point)
+                    )
                 }
             }
     ) {
@@ -199,10 +251,9 @@ internal fun MapCanvas(
             }) { drawImage(it, filterQuality = FilterQuality.Medium) }
         }
 
-        // Markers grow a little on the way in, but far less than the map does, so a crowd comes apart.
-        val smallest = if (points.size > CROWD) 6f else 7.5f
-        val radius = (smallest + (11.5f - smallest) * ((viewport.zoom - 1f) / 4f).coerceIn(0f, 1f)).dp.toPx()
-        fun marker(point: MapPoint, icons: MarkerIcons, size: Float, alpha: Float = 1f) {
+        val radius = markerRadius(currentPoints.size, viewport.zoom).toPx()
+        fun marker(point: MapPoint, icons: MarkerIcons, base: Float, alpha: Float = 1f) {
+            val size = base * point.kind.markerScale
             val at = viewport.toScreen(point.x, point.y, this.size)
             if (at.x < -size || at.y < -size || at.x > this.size.width + size || at.y > this.size.height + size) return
             val fill = point.color
@@ -211,20 +262,35 @@ internal fun MapCanvas(
                 val ring = 1.5.dp.toPx()
                 drawCircle(MarkerDisc, size, at, alpha = alpha)
                 drawCircle(fill, size - ring / 2, at, alpha = alpha, style = Stroke(ring))
-                drawIcon(icons.of(point), at, size * 1.4f, null, alpha)
+                drawIcon(icons.of(point), at, size * 1.4f, point.kind.artTint?.let { ColorFilter.tint(it) }, alpha)
             } else {
                 drawCircle(fill, size, at, alpha = alpha)
                 drawIcon(icons.of(point), at, size * 1.5f, ColorFilter.tint(contentColorOn(fill)), alpha)
             }
         }
         val fade = if (highlighted == null) 1f else 0.25f
-        points.forEach { if (it != selected && (highlighted == null || it !in highlighted)) marker(it, icons, radius, fade) }
+        points.forEach { if (it != selected && (highlighted == null || it !in highlighted)) marker(it, icons, radius, if (it in done) minOf(fade, DONE_FADE) else fade) }
         highlighted?.forEach { if (it != selected) marker(it, highlightedIcons, radius * 1.2f) }
-        selected?.let {
-            marker(it, selectedIcons, radius * 1.4f)
-            drawCircle(text, radius * 1.4f + 3.dp.toPx(), viewport.toScreen(it.x, it.y, size), style = Stroke(2.5.dp.toPx()))
+        val at = viewport.zoom to size
+        if (at !in stacks) {
+            stacks.clear()
+            stacks[at] = viewport.stacks(currentPoints, size, radius)
+        }
+        stacks.getValue(at).forEach { stack ->
+            val corner = viewport.toScreen(stack.first().x, stack.first().y, size) + Offset(radius, -radius)
+            if (corner.x < 0 || corner.y < 0 || corner.x > size.width || corner.y > size.height) return@forEach
+            val count = counts.getOrPut(stack.size) { measurer.measure("${stack.size}", badgeText) }
+            val side = maxOf(count.size.width, count.size.height) / 2f + 1.dp.toPx()
+            drawCircle(rim, side + 1.dp.toPx(), corner)
+            drawCircle(badge, side, corner)
+            drawText(count, topLeft = corner - Offset(count.size.width / 2f, count.size.height / 2f))
         }
         drawNames(viewport, names, points, selected, radius, text, rim)
+        // Last, so neither a neighbor nor a name covers the point in focus.
+        selected?.let {
+            marker(it, selectedIcons, radius * 1.4f)
+            drawCircle(text, radius * 1.4f * it.kind.markerScale + 3.dp.toPx(), viewport.toScreen(it.x, it.y, size), style = Stroke(2.5.dp.toPx()))
+        }
     }
 }
 
@@ -246,6 +312,9 @@ private fun rememberMapPicture(mapId: String): ImageBitmap? {
 /** More points than this start out with smaller markers. */
 private const val CROWD = 100
 
+/** Enough to see where something was without it standing out. */
+private const val DONE_FADE = 0.35f
+
 /** The kinds worth a name on the map. The rest say theirs when tapped. */
 private val NAMED = listOf(MapKind.TRAVEL, MapKind.PLACE, MapKind.SECRET)
 
@@ -266,7 +335,8 @@ private fun DrawScope.drawNames(
     order.distinct().forEach { point ->
         val name = names[point] ?: return@forEach
         val at = viewport.toScreen(point.x, point.y, size)
-        val gap = radius + 4.dp.toPx()
+        val own = radius * point.kind.markerScale
+        val gap = if (point == selected) own * 1.4f + 7.dp.toPx() else own + 4.dp.toPx()
         val width = name.size.width.toFloat()
         // Left of the marker when the right side runs off the screen.
         val left = if (at.x + gap + width > size.width && at.x - gap - width > 0) at.x - gap - width else at.x + gap

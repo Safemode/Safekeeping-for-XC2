@@ -60,8 +60,13 @@ private fun listTips(campaign: Campaign) = listOf(
 private fun mapTips(campaign: Campaign) = listOf(
     HelpTip(
         Icons.Outlined.TouchApp,
-        "Drag to move and pinch to zoom. Tap a point to see what it is. Where several share a spot, " +
-            "tap again for the next one."
+        "Drag to move and pinch to zoom. Tap a point to see what it is. A number on a marker is how many " +
+            "points share its spot, and tapping it lists them."
+    ),
+    HelpTip(
+        Icons.Outlined.TouchApp,
+        "Quests, unique monsters, places and salvage points can be ticked off from their cards. Those drawn " +
+            "faintly are done, and the legend can hide them."
     ),
     HelpTip(
         Icons.Outlined.Info,
@@ -103,6 +108,8 @@ fun MapsScreen(
     var focusCleared by rememberSaveable(focusId) { mutableStateOf(false) }
     // The place in the map's list, as points have no id of their own.
     var selectedIndex by rememberSaveable(openMapId) { mutableStateOf<Int?>(null) }
+    // Every point on the spot that was tapped, when there is more than one.
+    var stackIndexes by rememberSaveable(openMapId) { mutableStateOf(listOf<Int>()) }
     var legendOpen by rememberSaveable(openMapId) { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
@@ -128,11 +135,13 @@ fun MapsScreen(
     // link is left to the normal back, which returns to wherever the link was.
     val closesMap = openMapId != null && openMapId != focus?.mapId
     SearchDismissEffect(
-        active = (map != null && (legendOpen || selectedIndex != null)) || closesMap || (openMapId == null && query.isNotBlank()),
+        active = (map != null && (legendOpen || selectedIndex != null || stackIndexes.isNotEmpty())) || closesMap || (openMapId == null && query.isNotBlank()),
         onDismiss = {
             when {
                 legendOpen -> legendOpen = false
+                // From one of several back to the list of them, then to the map.
                 selectedIndex != null -> selectedIndex = null
+                stackIndexes.isNotEmpty() -> stackIndexes = emptyList()
                 openMapId != null -> openMapId = null
                 else -> viewModel.setQuery("")
             }
@@ -151,21 +160,33 @@ fun MapsScreen(
             hidden = hidden,
             onToggle = viewModel::toggle,
             onSetHidden = viewModel::setHidden,
+            done = state.done,
+            heldBack = state.heldBack,
+            hideDone = state.hideDone,
+            onHideDoneChange = viewModel::setHideDone,
+            onDoneChange = viewModel::setDone,
             highlight = highlight,
             onClearHighlight = {
                 focusCleared = true
                 searched = null
             },
             selected = selectedIndex?.let(map.points::getOrNull),
-            onSelect = { point ->
-                selectedIndex = point?.let(map.points::indexOf)?.takeIf { it >= 0 }
+            stack = stackIndexes.mapNotNull(map.points::getOrNull),
+            onTap = { tapped ->
+                val indexes = tapped.map(map.points::indexOf).filter { it >= 0 }
+                stackIndexes = if (indexes.size > 1) indexes else emptyList()
+                selectedIndex = indexes.singleOrNull()
                 legendOpen = false
             },
+            onSelect = { point -> selectedIndex = point?.let(map.points::indexOf)?.takeIf { it >= 0 } },
             legendOpen = legendOpen,
             onLegendOpenChange = { open ->
                 legendOpen = open
                 // The two would not fit over a small map together.
-                if (open) selectedIndex = null
+                if (open) {
+                    selectedIndex = null
+                    stackIndexes = emptyList()
+                }
             },
             onShowAll = { openMapId = null },
             onOpenLink = onOpenLink,

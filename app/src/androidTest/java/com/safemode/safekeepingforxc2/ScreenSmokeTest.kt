@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -35,10 +38,10 @@ import com.safemode.safekeepingforxc2.ui.navigation.DrawerEntry
 import com.safemode.safekeepingforxc2.ui.navigation.drawerLayout
 import com.safemode.safekeepingforxc2.ui.navigation.drawerTag
 import com.safemode.safekeepingforxc2.ui.screens.charts.ChartGeometry
+import java.io.File
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Opens every screen the way a player does, on real data. Each one leaves a picture in the app's
@@ -122,16 +125,23 @@ class ScreenSmokeTest {
         // The node card closes by its X, by a second tap on the node, and by back.
         val chart = hasContentDescription("Affinity chart of Pyra", substring = true)
         val close = hasContentDescription("Close node details")
+        // On a tablet the chart stands beside the list instead of in it.
+        fun showChart() {
+            val beside = chart and hasAnyAncestor(hasScrollToNodeAction()).not()
+            if (compose.onAllNodes(beside).fetchSemanticsNodes().isEmpty()) {
+                compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+            }
+        }
         fun tapFirstNode() = compose.onNode(chart).performTouchInput {
             click(ChartGeometry(Size(width.toFloat(), height.toFloat())).nodeCenter(spoke = 0, ring = 1))
         }
-        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+        showChart()
         tapFirstNode()
         compose.waitUntilAtLeastOneExists(close)
         picture("chart_pyra_node")
         compose.onNode(close).performScrollTo().performClick()
         compose.waitUntilDoesNotExist(close)
-        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+        showChart()
         tapFirstNode()
         compose.waitUntilAtLeastOneExists(close)
         tapFirstNode()
@@ -255,6 +265,8 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("Legend"))
         compose.onNodeWithText("Hide all").performClick()
         compose.onNodeWithText("Show all").performClick()
+        // The legend's choices outlast the screen, so they are put back for the next test.
+        compose.onNodeWithText("Enemies").performScrollTo().performClick()
         // Back closes the legend first, then the map.
         Espresso.pressBack()
         compose.waitUntilDoesNotExist(hasText("Legend"))
@@ -272,6 +284,34 @@ class ScreenSmokeTest {
         compose.onNodeWithText("See it in Secret Areas").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Open in Secret Areas"), 10_000)
         picture("map_point_entry")
+    }
+
+    @Test
+    fun aSpotWithTwoThingsListsBothAndTheyCanBeTickedOff() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("reedirait")
+        compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
+        compose.onNodeWithText("Bazaar").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
+        waitForMapPicture()
+        compose.onNodeWithContentDescription("Show every point", substring = true).performClick()
+        compose.onNodeWithContentDescription("Close Reedirait Bookstore").performClick()
+
+        // The shop is in the middle of the map, with a quest on the same spot.
+        compose.onNode(hasContentDescription("Map of Bazaar", substring = true)).performTouchInput { click(center) }
+        compose.waitUntilAtLeastOneExists(hasText("2 things here"))
+        picture("map_stack")
+        compose.onNodeWithText("Dagas's Past: Leftheria").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Show all 2 here"))
+        picture("map_stack_point")
+        compose.onNodeWithText("Done").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Done") and isOn(), 5_000)
+        compose.onNodeWithText("Show all 2 here").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("2 things here"))
+        compose.onNodeWithText("Dagas's Past: Leftheria").performClick()
+        compose.onNodeWithText("Done").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Done") and isOff(), 5_000)
     }
 
     @Test

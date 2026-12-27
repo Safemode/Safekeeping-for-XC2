@@ -16,6 +16,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
@@ -37,6 +38,10 @@ internal fun MapLegend(
     hidden: Set<MapKind>,
     onToggle: (MapKind) -> Unit,
     onSetHidden: (kinds: Collection<MapKind>, hidden: Boolean) -> Unit,
+    /** Whether anything on the map is ticked off, which is when hiding it means something. */
+    canHideDone: Boolean,
+    hideDone: Boolean,
+    onHideDoneChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -68,6 +73,23 @@ internal fun MapLegend(
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp)
             ) {
+                if (canHideDone) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .toggleable(value = hideDone, role = Role.Switch, onValueChange = onHideDoneChange)
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Hide what's done",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp)
+                        )
+                        Switch(checked = hideDone, onCheckedChange = null)
+                    }
+                }
                 counts.entries.groupBy { it.key.group }.forEach { (group, kinds) ->
                     val shown = kinds.count { it.key !in hidden }
                     GroupRow(
