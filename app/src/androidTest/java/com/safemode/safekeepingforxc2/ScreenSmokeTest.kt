@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -344,6 +346,54 @@ class ScreenSmokeTest {
         compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Waiting for: ", substring = true))
         picture("whats_next_waiting")
         pick("Chapter 1")
+    }
+
+    @Test
+    fun thePlannerSaysWhichBladesToTake() {
+        open("skill_planner", "tools_reference")
+        compose.waitUntilAtLeastOneExists(hasText("Choose Blades"), 10_000)
+        compose.onNodeWithText("Choose Blades").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Adenine") and isToggleable())
+        listOf("Adenine", "Agate", "Boreas").forEach { blade ->
+            compose.onNode(hasText(blade) and isToggleable()).performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasText(blade) and isOn(), 5_000)
+        }
+        picture("planner_blades")
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithText("Count their charts as finished").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Take ", substring = true), 5_000)
+        picture("planner_chests")
+        compose.onNodeWithText("Merc Missions").performClick()
+        compose.waitForIdle()
+        picture("planner_missions")
+        compose.onNodeWithText("Choose Blades").performClick()
+        compose.onNodeWithText("Use Rare Blades").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("The ones ticked in Rare Blades"), 5_000)
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithText("Count their charts as finished").performClick()
+    }
+
+    @Test
+    fun theShoppingListAddsUpWhatQuestsAskFor() {
+        open("shopping_list", "tools_reference")
+        compose.waitUntilAtLeastOneExists(hasText("to get", substring = true), 10_000)
+        compose.onNode(hasTextExactly("Torna")).performClick()
+        val beastmeat = hasContentDescription("Have Feris Beastmeat")
+        compose.waitUntilAtLeastOneExists(hasText("All quests"), 5_000)
+        val list = compose.onAllNodes(hasScrollToNodeAction()).onFirst()
+        compose.waitForIdle()
+        list.performScrollToNode(beastmeat)
+        compose.onNodeWithContentDescription("Show details of Feris Beastmeat").performClick()
+        picture("shopping_list")
+        compose.onNode(beastmeat).performClick()
+        // What is in hand moves to the end.
+        compose.waitUntil(5_000) {
+            compose.onAllNodes(beastmeat and isOn()).fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodes(beastmeat).fetchSemanticsNodes().isEmpty()
+        }
+        list.performScrollToNode(beastmeat)
+        compose.onNode(beastmeat).assertIsOn()
+        compose.onNode(beastmeat).performClick()
     }
 
     @Test
