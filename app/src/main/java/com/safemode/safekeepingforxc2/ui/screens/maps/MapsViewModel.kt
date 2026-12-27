@@ -9,6 +9,7 @@ import com.safemode.safekeepingforxc2.Xc2Application
 import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapData
+import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -48,9 +50,9 @@ data class MapsUiState(
 
 class MapsViewModel(
     campaign: Campaign,
-    reference: ReferenceRepository,
+    private val reference: ReferenceRepository,
     private val settingsRepository: SettingsRepository,
-    private val repository: ChecklistRepository
+    repository: ChecklistRepository
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -62,9 +64,6 @@ class MapsViewModel(
     /** The kinds switched off, for every map alike. */
     val hidden: StateFlow<Set<MapKind>> = settingsRepository.hiddenOnMaps(listId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MapKind.HIDDEN_AT_FIRST)
-
-    /** Ticked on this visit, so a point doesn't vanish from under the thumb. By list and entry. */
-    private val keptVisible = MutableStateFlow<Set<Pair<String?, String?>>>(emptySet())
 
     private val data = combine(reference.observeMaps(campaign), settingsRepository.contentFilter) { all, content ->
         all.copy(
@@ -80,10 +79,9 @@ class MapsViewModel(
 
     private val progress = combine(
         done,
-        settingsRepository.hideFound(listId).distinctUntilChanged(),
-        keptVisible
-    ) { done, hide, kept ->
-        Triple(done, hide, if (hide) done.filterNot { it.categoryId to it.itemId in kept }.toSet() else emptySet())
+        settingsRepository.hideFound(listId).distinctUntilChanged()
+    ) { done, hide ->
+        Triple(done, hide, if (hide) done else emptySet())
     }
 
     val uiState = combine(
@@ -120,16 +118,12 @@ class MapsViewModel(
         viewModelScope.launch { settingsRepository.setHiddenOnMaps(listId, kinds, hidden) }
     }
 
-    fun setHideDone(hide: Boolean) {
-        keptVisible.value = emptySet()
-        viewModelScope.launch { settingsRepository.setHideFound(listId, hide) }
-    }
+    /** What the entry a link came from is called. */
+    suspend fun nameOf(focus: MapFocus): String? =
+        reference.observeItems(focus.categoryId).first().firstOrNull { it.id == focus.itemId }?.title
 
-    fun setDone(point: MapPoint, done: Boolean) {
-        val list = point.categoryId ?: return
-        val item = point.itemId ?: return
-        if (done) keptVisible.update { it + (list to item) }
-        viewModelScope.launch { repository.setChecked(list, item, done) }
+    fun setHideDone(hide: Boolean) {
+        viewModelScope.launch { settingsRepository.setHideFound(listId, hide) }
     }
 
     companion object {

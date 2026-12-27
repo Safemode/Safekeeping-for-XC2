@@ -18,6 +18,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +47,7 @@ import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
+import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
 import kotlinx.coroutines.launch
 
 private fun listTips(campaign: Campaign) = listOf(
@@ -60,12 +63,12 @@ private fun listTips(campaign: Campaign) = listOf(
 private fun mapTips(campaign: Campaign) = listOf(
     HelpTip(
         Icons.Outlined.TouchApp,
-        "Drag to move and pinch to zoom. Tap a point to see what it is. A number on a marker is how many " +
+        "Drag to move and pinch to zoom. Tap a point to open its entry. A number on a marker is how many " +
             "points share its spot, and tapping it lists them."
     ),
     HelpTip(
         Icons.Outlined.TouchApp,
-        "Quests, unique monsters, places and salvage points can be ticked off from their cards. Those drawn " +
+        "Quests, unique monsters, places and salvage points can be ticked off once tapped. Those drawn " +
             "faintly are done, and the legend can hide them."
     ),
     HelpTip(
@@ -92,8 +95,10 @@ fun MapsScreen(
     focusId: String? = null,
     onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
-    /** Shows the entry about a point, or something it gives. */
-    onOpenLink: (EntryLink) -> Unit = {},
+    /** Whether a map is open, which is moved by dragging. */
+    onDragsChange: (Boolean) -> Unit = {},
+    /** Shows the entry about a point, or something it gives, with what holds for the spot. */
+    onOpenEntry: (EntryLink, SpotNote?) -> Unit = { _, _ -> },
     viewModel: MapsViewModel = viewModel(factory = MapsViewModel.factory(campaign))
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,12 +119,19 @@ fun MapsScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    val highlight = remember(map, focus, focusCleared, searched) {
+    // Many points go without a name of their own, such as chests, but the entry that led here has one.
+    var focusName by rememberSaveable(focusId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(focus) {
+        if (focus != null) focusName = viewModel.nameOf(focus)
+    }
+
+    val highlight = remember(map, focus, focusCleared, searched, focusName) {
         when {
             map == null -> null
             focus != null && !focusCleared && map.id == focus.mapId ->
                 highlight(state.data.pointsAbout(map, focus.categoryId, focus.itemId)) { points ->
-                    points.firstOrNull { it.itemId == focus.itemId }?.title
+                    focusName
+                        ?: points.firstOrNull { it.itemId == focus.itemId }?.title
                         ?: state.data.links.firstOrNull { it.categoryId == focus.categoryId && it.itemId == focus.itemId }?.name
                         ?: "Selected"
                 }
@@ -131,17 +143,29 @@ fun MapsScreen(
     val tips = remember(campaign, map == null) { if (map != null) mapTips(campaign) else listTips(campaign) }
     ScreenHelpEffect(tips = tips, onHelpChange = onHelpChange)
 
-    // Back closes the legend or the point, then a map opened from this list, then clears the search. A map opened by a
+    val mapOpen = map != null
+    DisposableEffect(mapOpen) {
+        onDragsChange(mapOpen)
+        onDispose { onDragsChange(false) }
+    }
+
+    // A point with an entry shows that instead of a card, and leaves back nothing to close.
+    val cardOpen = selectedIndex?.let { map?.points?.getOrNull(it) }?.let { it.entry == null } == true
+
+    // Back closes the legend or the card, then a map opened from this list, then clears the search. A map opened by a
     // link is left to the normal back, which returns to wherever the link was.
     val closesMap = openMapId != null && openMapId != focus?.mapId
     SearchDismissEffect(
-        active = (map != null && (legendOpen || selectedIndex != null || stackIndexes.isNotEmpty())) || closesMap || (openMapId == null && query.isNotBlank()),
+        active = (map != null && (legendOpen || cardOpen || stackIndexes.isNotEmpty())) || closesMap || (openMapId == null && query.isNotBlank()),
         onDismiss = {
             when {
                 legendOpen -> legendOpen = false
                 // From one of several back to the list of them, then to the map.
-                selectedIndex != null -> selectedIndex = null
-                stackIndexes.isNotEmpty() -> stackIndexes = emptyList()
+                cardOpen -> selectedIndex = null
+                stackIndexes.isNotEmpty() -> {
+                    stackIndexes = emptyList()
+                    selectedIndex = null
+                }
                 openMapId != null -> openMapId = null
                 else -> viewModel.setQuery("")
             }
@@ -164,7 +188,6 @@ fun MapsScreen(
             heldBack = state.heldBack,
             hideDone = state.hideDone,
             onHideDoneChange = viewModel::setHideDone,
-            onDoneChange = viewModel::setDone,
             highlight = highlight,
             onClearHighlight = {
                 focusCleared = true
@@ -189,7 +212,7 @@ fun MapsScreen(
                 }
             },
             onShowAll = { openMapId = null },
-            onOpenLink = onOpenLink,
+            onOpenEntry = onOpenEntry,
             modifier = modifier
         )
 

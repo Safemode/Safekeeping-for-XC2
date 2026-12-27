@@ -88,6 +88,9 @@ fun AppScaffold() {
     val screenBackHandlers = remember { mutableStateMapOf<String, () -> Unit>() }
     val screenBackHandler = screenBackHandlers[currentDestination.route]
 
+    // The screens that are dragged around themselves, such as an open map. Also keyed by screen.
+    val dragOwners = remember { mutableStateMapOf<String, Unit>() }
+
     // Each screen's tips, offered for the help button in the top bar rather than shown as banners
     // that take room from the screen itself. Keyed by screen, for the same mid-transition reason as
     // the back handlers above. The Settings switch hides the button everywhere.
@@ -115,6 +118,8 @@ fun AppScaffold() {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
+        // Never off while the drawer is open, or neither a swipe nor a tap beside it could close it.
+        gesturesEnabled = drawerState.isOpen || currentDestination.route !in dragOwners,
         drawerContent = {
             AppDrawerContent(
                 currentRoute = currentRoute,
@@ -179,6 +184,9 @@ fun AppScaffold() {
                     },
                     onScreenHelpChange = { key, tips ->
                         if (tips == null) screenHelp.remove(key) else screenHelp[key] = tips
+                    },
+                    onScreenDragsChange = { key, ownsDrags ->
+                        if (ownsDrags) dragOwners[key] = Unit else dragOwners.remove(key)
                     },
                     modifier = Modifier.padding(innerPadding)
                 )

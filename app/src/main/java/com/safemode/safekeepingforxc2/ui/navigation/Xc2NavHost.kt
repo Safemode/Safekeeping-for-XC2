@@ -87,7 +87,9 @@ fun Xc2NavHost(
      */
     onScreenBackHandlerChange: (key: String, handler: (() -> Unit)?) -> Unit = { _, _ -> },
     /** Lets a screen offer tips for the top bar's help button. Keyed by route for the same reason. */
-    onScreenHelpChange: (key: String, tips: List<HelpTip>?) -> Unit = { _, _ -> }
+    onScreenHelpChange: (key: String, tips: List<HelpTip>?) -> Unit = { _, _ -> },
+    /** Lets a screen keep sideways drags to itself, which would otherwise open the drawer. Keyed by route as well. */
+    onScreenDragsChange: (key: String, ownsDrags: Boolean) -> Unit = { _, _ -> }
 ) {
     fun backHandlerFor(destination: Xc2Destination): ((() -> Unit)?) -> Unit =
         { handler -> onScreenBackHandlerChange(destination.route, handler) }
@@ -106,9 +108,12 @@ fun Xc2NavHost(
     // One sheet for every screen, over whichever of them opened it.
     val sheet: EntrySheetViewModel = viewModel(factory = EntrySheetViewModel.Factory)
     val sheetTrail by sheet.trail.collectAsStateWithLifecycle()
+    val sheetDone by sheet.isDone.collectAsStateWithLifecycle()
     EntrySheet(
         trail = sheetTrail,
-        onOpenLink = sheet::open,
+        isDone = sheetDone,
+        onDoneChange = sheet::setDone,
+        onOpenLink = { sheet.open(it) },
         onBack = sheet::back,
         onClose = sheet::close,
         onOpenInList = { entry ->
@@ -160,7 +165,7 @@ fun Xc2NavHost(
 
         composable(Xc2Destination.SkillPlanner.route) {
             SkillPlannerScreen(
-                onOpenLink = sheet::open,
+                onOpenLink = { sheet.open(it) },
                 onOpenMap = openMap,
                 onHelpChange = helpFor(Xc2Destination.SkillPlanner)
             )
@@ -168,7 +173,7 @@ fun Xc2NavHost(
 
         composable(Xc2Destination.ShoppingList.route) {
             ShoppingListScreen(
-                onOpenLink = sheet::open,
+                onOpenLink = { sheet.open(it) },
                 onOpenChart = openChart,
                 onHelpChange = helpFor(Xc2Destination.ShoppingList)
             )
@@ -186,7 +191,7 @@ fun Xc2NavHost(
                     focusBladeId = entry.focusId,
                     onBackHandlerChange = backHandlerFor(destination),
                     onHelpChange = helpFor(destination),
-                    onOpenLink = sheet::open
+                    onOpenLink = { sheet.open(it) }
                 )
             }
         }
@@ -219,7 +224,8 @@ fun Xc2NavHost(
                     focusId = entry.focusId,
                     onBackHandlerChange = backHandlerFor(destination),
                     onHelpChange = helpFor(destination),
-                    onOpenLink = sheet::open
+                    onDragsChange = { onScreenDragsChange(destination.route, it) },
+                    onOpenEntry = sheet::open
                 )
             }
         }
@@ -237,7 +243,7 @@ fun Xc2NavHost(
                     onSearchDismissChange = backHandlerFor(destination),
                     onHelpChange = helpFor(destination),
                     onOpenChart = openChart,
-                    onOpenLink = sheet::open,
+                    onOpenLink = { sheet.open(it) },
                     onOpenMap = openMap
                 )
             }
