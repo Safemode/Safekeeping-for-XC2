@@ -86,11 +86,15 @@ Favorites. Backup and Restore in Settings saves all progress and settings to one
 <details>
   <summary>Screenshots</summary>
   <img src="screenshots/home.png" alt="Home" width="200">
+  <img src="screenshots/whats-next.png" alt="What's Next" width="200">
   <img src="screenshots/story.png" alt="Story Walkthrough" width="200">
   <img src="screenshots/affinity-charts.png" alt="Affinity Charts" width="200">
   <img src="screenshots/chart.png" alt="Mythra's affinity chart, with a ring unlocked at once" width="200">
   <img src="screenshots/map.png" alt="A map of Gormott Province" width="200">
   <img src="screenshots/map-legend.png" alt="The map legend" width="200">
+  <img src="screenshots/map-stack.png" alt="Two things on one spot of a map" width="200">
+  <img src="screenshots/field-skill-planner.png" alt="Field Skill Planner" width="200">
+  <img src="screenshots/shopping-list.png" alt="Shopping List" width="200">
   <img src="screenshots/side-quests.png" alt="Side Quests, with a chapter closed" width="200">
   <img src="screenshots/shops.png" alt="Shops" width="200">
   <img src="screenshots/outfits.png" alt="Outfits" width="200">
