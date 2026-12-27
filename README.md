@@ -75,7 +75,8 @@ losing your place.
 The game's icons beside the names show what a shop sells, what type an item is and what weapon a Blade uses.
 
 Tap a section's banner to close or open it, and tick its box to finish everything in it at once. Each list remembers
-which sections you closed. With story spoilers covered, the menu shows your chapter and changes it from any screen.
+which sections you closed, except the story walkthroughs: they open at the first chapter you haven't finished, with the
+others closed. With story spoilers covered, the menu shows your chapter and changes it from any screen.
 
 What's Next gathers everything unfinished that is open at your chapter, and keeps apart what still waits for another
 quest, heart-to-heart, Merc Mission or Blade.
