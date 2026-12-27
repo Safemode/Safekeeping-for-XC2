@@ -23,6 +23,7 @@ import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +50,7 @@ internal fun MapLegend(
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 6.dp,
-        modifier = modifier.width(268.dp)
+        modifier = modifier.testTag(LEGEND_TAG).width(268.dp)
     ) {
         Column {
             val anyShown = counts.keys.any { it !in hidden }
@@ -155,3 +156,6 @@ private fun KindRow(kind: MapKind, count: Int, shown: Boolean, onToggle: () -> U
         Checkbox(checked = shown, onCheckedChange = null)
     }
 }
+
+/** For tests, which have to know how far it reaches. */
+internal const val LEGEND_TAG = "map_legend"

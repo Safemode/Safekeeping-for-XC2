@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -132,7 +134,7 @@ internal fun MapPane(
             )
         }
         HorizontalDivider()
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
             MapCanvas(
                 map = map,
                 viewport = viewport,
@@ -146,14 +148,6 @@ internal fun MapPane(
                 modifier = Modifier.fillMaxSize(),
                 done = done
             )
-            Column(
-                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                MapButton(Icons.Filled.Add, "Zoom in") { viewport.zoomBy(ZOOM_STEP) }
-                MapButton(Icons.Filled.Remove, "Zoom out") { viewport.zoomBy(1 / ZOOM_STEP) }
-                MapButton(Icons.Filled.ZoomOutMap, "Show the whole map") { viewport.reset() }
-            }
             Text(
                 text = "Map: FrontierNav",
                 style = MaterialTheme.typography.labelSmall,
@@ -163,33 +157,26 @@ internal fun MapPane(
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
-            // The button keeps clear of the card, and the legend takes what height is left above the button.
-            Column(
-                modifier = Modifier.fillMaxSize().padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (legendOpen) {
-                    MapLegend(
-                        counts = counts,
-                        hidden = hidden,
-                        onToggle = onToggle,
-                        onSetHidden = onSetHidden,
-                        canHideDone = done.isNotEmpty() || hideDone,
-                        hideDone = hideDone,
-                        onHideDoneChange = onHideDoneChange,
-                        modifier = Modifier.weight(1f, fill = false).align(Alignment.End)
-                    )
-                }
-                FloatingActionButton(
-                    onClick = { onLegendOpenChange(!legendOpen) },
-                    modifier = Modifier.align(Alignment.End)
-                ) {
-                    Icon(
-                        if (legendOpen) Icons.Filled.Close else Icons.Filled.Layers,
-                        contentDescription = if (legendOpen) "Close the legend" else "Open the legend"
-                    )
-                }
+            val zoomButtons: @Composable () -> Unit = {
+                MapButton(Icons.Filled.Add, "Zoom in") { viewport.zoomBy(ZOOM_STEP) }
+                MapButton(Icons.Filled.Remove, "Zoom out") { viewport.zoomBy(1 / ZOOM_STEP) }
+                MapButton(Icons.Filled.ZoomOutMap, "Show the whole map") { viewport.reset() }
+            }
+            val legendIcon = if (legendOpen) Icons.Filled.Close else Icons.Filled.Layers
+            val legendLabel = if (legendOpen) "Close the legend" else "Open the legend"
+            val legend: @Composable (Modifier) -> Unit = { place ->
+                MapLegend(
+                    counts = counts,
+                    hidden = hidden,
+                    onToggle = onToggle,
+                    onSetHidden = onSetHidden,
+                    canHideDone = done.isNotEmpty() || hideDone,
+                    hideDone = hideDone,
+                    onHideDoneChange = onHideDoneChange,
+                    modifier = place
+                )
+            }
+            val card: @Composable (Modifier) -> Unit = { place ->
                 if (selected != null && selected.entry == null) {
                     PointCard(
                         point = selected,
@@ -198,7 +185,8 @@ internal fun MapPane(
                         stackSize = stack.size,
                         onShowStack = { onSelect(null) },
                         onOpenLink = { onOpenEntry(it, null) },
-                        onClose = { onTap(emptyList()) }
+                        onClose = { onTap(emptyList()) },
+                        modifier = place
                     )
                 } else if (stack.size > 1) {
                     StackCard(
@@ -208,13 +196,78 @@ internal fun MapPane(
                             onSelect(point)
                             open(point)
                         },
-                        onClose = { onTap(emptyList()) }
+                        onClose = { onTap(emptyList()) },
+                        modifier = place
                     )
+                }
+            }
+
+            if (maxHeight < SHORT_MAP) {
+                // A phone held sideways: every button goes in one row, and what opens has the space beside or below it.
+                val buttons: @Composable () -> Unit = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        zoomButtons()
+                        MapButton(legendIcon, legendLabel) { onLegendOpenChange(!legendOpen) }
+                    }
+                }
+                val opened: @Composable (Modifier) -> Unit = { place ->
+                    Box(modifier = place) {
+                        if (legendOpen) legend(Modifier.align(Alignment.TopEnd))
+                        card(Modifier.align(Alignment.BottomCenter))
+                    }
+                }
+                if (maxWidth >= WIDE_MAP) {
+                    Row(
+                        modifier = Modifier.fillMaxSize().padding(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        opened(Modifier.weight(1f).fillMaxHeight())
+                        buttons()
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        buttons()
+                        opened(Modifier.weight(1f).fillMaxWidth())
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) { zoomButtons() }
+                // The button keeps clear of the card. The legend takes what height is left above it, beside the zoom buttons.
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (legendOpen) legend(Modifier.weight(1f, fill = false).align(Alignment.End).padding(end = 56.dp))
+                    FloatingActionButton(
+                        onClick = { onLegendOpenChange(!legendOpen) },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Icon(legendIcon, contentDescription = legendLabel)
+                    }
+                    // Low enough that the button above it stays below the zoom buttons.
+                    card(Modifier.heightIn(max = this@BoxWithConstraints.maxHeight - BUTTONS_HEIGHT))
                 }
             }
         }
     }
 }
+
+/** Below this, the zoom buttons, the legend button and a card don't fit under each other. */
+private val SHORT_MAP = 400.dp
+
+/** Wide enough for a card beside the row of buttons. */
+private val WIDE_MAP = 600.dp
+
+/** The zoom buttons, the legend button and the gaps around them. */
+private val BUTTONS_HEIGHT = 252.dp
 
 private const val ZOOM_STEP = 1.6f
 
