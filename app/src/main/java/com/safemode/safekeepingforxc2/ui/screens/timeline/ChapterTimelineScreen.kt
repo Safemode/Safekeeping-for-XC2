@@ -32,6 +32,7 @@ import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.rememberFinishedSections
 import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.launch
@@ -73,11 +74,21 @@ fun ChapterTimelineScreen(
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     viewModel: ChapterTimelineViewModel = viewModel(factory = ChapterTimelineViewModel.Factory)
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    val finished = rememberFinishedSections(loaded.isLoading) {
+        loaded.chapters.filter { it.doneCount == it.totalCount }.map { it.chapter.label }
+    }
+    val state = remember(loaded, finished?.closed) {
+        loaded.copy(closedChapters = loaded.closedChapters + finished?.closed.orEmpty())
+    }
     val rows = remember(state.chapters, state.closedChapters) { timelineRows(state.chapters, state.closedChapters) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
+    fun setChaptersOpen(labels: Collection<String>, open: Boolean) {
+        if (open) finished?.open(labels)
+        viewModel.setChaptersOpen(labels, open)
+    }
 
     if (state.isLoading) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -104,10 +115,10 @@ fun ChapterTimelineScreen(
                 closed = state.closedChapters,
                 onSetAllOpen = {
                     if (!it) listState.returnToPinnedHeader()
-                    viewModel.setChaptersOpen(labels, it)
+                    setChaptersOpen(labels, it)
                 },
                 onJump = { label ->
-                    if (label in state.closedChapters) viewModel.setChaptersOpen(listOf(label), true)
+                    if (label in state.closedChapters) setChaptersOpen(listOf(label), true)
                     val index = rows.indexOfFirst { it is TimelineRow.Chapter && it.label == label }
                     if (index >= 0) scope.launch { listState.scrollToItem(index) }
                 }
@@ -131,7 +142,7 @@ fun ChapterTimelineScreen(
                         open = row.isOpen,
                         onOpenChange = {
                             if (!it) listState.returnToPinnedHeader(row.key)
-                            viewModel.setChaptersOpen(listOf(row.label), it)
+                            setChaptersOpen(listOf(row.label), it)
                         }
                     )
 

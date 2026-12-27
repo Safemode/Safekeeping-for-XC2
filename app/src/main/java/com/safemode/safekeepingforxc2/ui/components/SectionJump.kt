@@ -27,7 +27,7 @@ const val MIN_JUMP_SECTIONS = 4
 fun sectionTip(canTick: Boolean) = HelpTip(
     Icons.Outlined.TouchApp,
     "Tap a section's banner to close or open it. On longer lists, the list button at the top does it for all of them." +
-        if (canTick) " The box on a banner ticks everything in the section." else ""
+        if (canTick) " The box on a banner ticks everything in the section, and a finished section starts closed." else ""
 )
 
 /** Scrolls a long list straight to one of its sections, and closes or opens all of them. */

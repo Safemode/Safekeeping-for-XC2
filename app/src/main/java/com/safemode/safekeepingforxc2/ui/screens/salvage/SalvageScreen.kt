@@ -44,6 +44,7 @@ import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
 import com.safemode.safekeepingforxc2.data.reference.asPercent
 import com.safemode.safekeepingforxc2.domain.SectionState
+import com.safemode.safekeepingforxc2.domain.finished
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.DetailPanel
@@ -61,6 +62,7 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.rememberFinishedSections
 import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import com.safemode.safekeepingforxc2.ui.util.scrollToRow
 import com.safemode.safekeepingforxc2.ui.util.sectionedItems
@@ -112,7 +114,11 @@ fun SalvageScreen(
     onOpenMap: (MapFocus) -> Unit = {},
     viewModel: SalvageViewModel = viewModel(factory = SalvageViewModel.Factory)
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
+    val finished = rememberFinishedSections(loaded.isLoading) { loaded.areas.finished() }
+    val state = remember(loaded, finished?.closed) {
+        loaded.copy(closedAreas = loaded.closedAreas + finished?.closed.orEmpty())
+    }
     val query by viewModel.query.collectAsStateWithLifecycle()
     var expandedIds by rememberSaveable { mutableStateOf(listOf<String>()) }
     // One choice for the whole screen: comparing points only makes sense with the same cylinder.
@@ -131,6 +137,10 @@ fun SalvageScreen(
         }
     }
     val ticker = rememberSectionTicker(onSet = viewModel::setChecked)
+    fun setAreasOpen(areas: Collection<String>, open: Boolean) {
+        if (open) finished?.open(areas)
+        viewModel.setAreasOpen(areas, open)
+    }
 
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
     SearchDismissEffect(
@@ -145,7 +155,7 @@ fun SalvageScreen(
     LaunchedEffect(focusPointId, state.isLoading) {
         if (state.isLoading || focusApplied) return@LaunchedEffect
         val area = state.areas.values.firstOrNull { focusPointId in it.checkedIds || focusPointId in it.uncheckedIds }
-        if (area != null && area.title in state.closedAreas) viewModel.setAreasOpen(listOf(area.title), true)
+        if (area != null && area.title in state.closedAreas) setAreasOpen(listOf(area.title), true)
     }
     LaunchedEffect(focusPointId, focusIndex >= 0) {
         if (focusPointId == null || focusIndex < 0 || focusApplied) return@LaunchedEffect
@@ -168,10 +178,10 @@ fun SalvageScreen(
                         closed = state.closedAreas,
                         onSetAllOpen = { open: Boolean ->
                             if (!open) listState.returnToPinnedHeader()
-                            viewModel.setAreasOpen(areas, open)
+                            setAreasOpen(areas, open)
                         }.takeUnless { isSearching },
                         onJump = { area ->
-                            if (area in state.closedAreas) viewModel.setAreasOpen(listOf(area), true)
+                            if (area in state.closedAreas) setAreasOpen(listOf(area), true)
                             val index = rows.indexOfFirst { it is SalvageListRow.Area && it.name == area }
                             if (index >= 0) scope.launch { listState.scrollToItem(LEADING_ITEMS + index) }
                         }
@@ -225,7 +235,7 @@ fun SalvageScreen(
                         open = row.isOpen,
                         onOpenChange = { open: Boolean ->
                             if (!open) listState.returnToPinnedHeader(row.key)
-                            viewModel.setAreasOpen(listOf(row.name), open)
+                            setAreasOpen(listOf(row.name), open)
                         }.takeUnless { isSearching },
                         checks = row.state,
                         onCheckAll = ticker::toggle

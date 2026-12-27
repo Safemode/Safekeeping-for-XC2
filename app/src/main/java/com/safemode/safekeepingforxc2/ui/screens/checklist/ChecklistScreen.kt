@@ -40,6 +40,7 @@ import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
 import com.safemode.safekeepingforxc2.domain.SectionState
+import com.safemode.safekeepingforxc2.domain.finished
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.FOUND_ITEMS
@@ -57,6 +58,7 @@ import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.rememberFinishedSections
 import com.safemode.safekeepingforxc2.ui.util.rememberLeadingItemsScrollRoom
 import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import com.safemode.safekeepingforxc2.ui.util.scrollToRow
@@ -95,7 +97,7 @@ private fun checklistRows(state: ChecklistUiState): List<ChecklistRow> =
     }
 
 /** Where a walkthrough picks up: its first section with something left to do. Null once all of it is done. */
-internal fun ChecklistUiState.nextSection(): String? = sections.values.firstOrNull { it.uncheckedIds.isNotEmpty() }?.title
+internal fun ChecklistUiState.nextSection(): String? = sections.values.firstOrNull { !it.isFinished }?.title
 
 /**
  * A walkthrough with only [parts] open, by [sectionPart]. Null while they are still to be worked out, which counts as
@@ -135,10 +137,18 @@ fun ChecklistScreen(
     )
 ) {
     val loaded by viewModel.uiState.collectAsStateWithLifecycle()
-    // A walkthrough's open sections. They start afresh on every visit, unlike those of the other lists, which are
-    // remembered. Saved, so a rotation or a trip along a link and back keeps them.
+    // In another order the sections are other ones.
+    val finished = rememberFinishedSections(loaded.isLoading, arrangement = loaded.sort) { loaded.sections.finished() }
+    // A walkthrough's open sections. They start afresh on every visit, while the other lists remember what the player
+    // closed. Saved, so a rotation or a trip along a link and back keeps them.
     var openParts by rememberSaveable { mutableStateOf<List<String>?>(null) }
-    val state = remember(loaded, openParts) { if (category.isWalkthrough) loaded.withOpenParts(openParts) else loaded }
+    val state = remember(loaded, openParts, finished?.closed) {
+        if (category.isWalkthrough) {
+            loaded.withOpenParts(openParts)
+        } else {
+            loaded.copy(closedSections = loaded.closedSections + finished?.closed.orEmpty())
+        }
+    }
     val query by viewModel.queryText.collectAsStateWithLifecycle()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     // Which rows are open. A list rather than a set because that is what can be saved as is.
@@ -162,6 +172,7 @@ fun ChecklistScreen(
             val parts = titles.map(::sectionPart).toSet()
             openParts = if (open) (openParts.orEmpty() + parts).distinct() else openParts.orEmpty() - parts
         } else {
+            if (open) finished?.open(titles)
             viewModel.setSectionsOpen(titles, open)
         }
     }
