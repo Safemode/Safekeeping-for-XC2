@@ -4,6 +4,7 @@ import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
+import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.SPOILER_BAR
 import com.safemode.safekeepingforxc2.data.reference.foldForSearch
 import com.safemode.safekeepingforxc2.ui.navigation.listCategories
@@ -99,6 +100,9 @@ class SpoilerTest {
         assertTrue(maps.none { "Morytha" in it.region && it.region.startsWith("Land") })
         assertTrue(maps.any { it.region == "Kingdom of Uraya" })
         // An entry can only point at a map that is still there.
+        val foes = maps.flatMap { it.points }.filter { it.kind == MapKind.ENEMY }
+        assertTrue(foes.any { it.name == SPOILER_BAR } && foes.any { it.name == "Sniping Brent" })
+        listOf("Akhos", "Patroka", "Mikhail").forEach { boss -> assertTrue(boss, foes.none { boss in it.title || it.lines.any { line -> boss in line } }) }
         val shown = maps.map { it.id }.toSet()
         listCategories.filterNot { it.id.startsWith("torna_") }.forEach { category ->
             items(category.id).forEach { item -> item.maps.forEach { assertTrue("${item.id} ${it.mapId}", it.mapId in shown) } }

@@ -43,8 +43,9 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 - Outfits - every Noponstone Exchange costume, with its cost and effect
 
 **Exploration**
-- Maps - collection points, travel points and other places, treasure, tombstones, salvage, quest and climbing spots
-  on 76 maps, each kind with its own symbol to show or hide. Entries link to their place on the map and back.
+- Maps - collection points, travel points and other locations, shops, exchanges, Aux Core refineries, inns, treasure,
+  tombstones, salvage, quest, field skill and climbing spots, doors, elevators and enemies on 76 maps. The legend shows or
+  hides each kind. Entries link to their place on the map and back.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds

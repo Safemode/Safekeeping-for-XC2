@@ -64,3 +64,31 @@ def opens(r):
         if s and any(int(s[f'FieldSkillLevel{j}'] or 0) > 20 for j in (1, 2)): continue     # one chest asks for a level nobody has
         if need: out.append(f"{clean(s['Name']) if ok(clean(s['Name'])) else 'Field skill'}: needs {', '.join(need)}")
     return out
+
+def gimmicks(table): return {r['ID']: r for r in T(f'common_gmk/FLD_{table}')}
+def spot_name(i):
+    """What the game calls a door or a lever. The first name is only what an unnamed one falls back on."""
+    n = clean(I('common_ms/fld_gmkname').get(i, {}).get('name', '')); return n if i != '1' and ok(n) else ''
+
+def leap(x):
+    """A place to jump or dive from, called what the field skill for it is called."""
+    r = gimmicks('WarpGimmick' if x['type'] == 'WarpPoint' else 'JumpGimmick')[str(x['data']['game_id'])]; need = opens(r)
+    if not need: return dict(k='gate', t=spot_name(r['tgtMSG_ID']))
+    name, _, needs = need[0].partition(': '); return dict(k='gate', t=name, s=[needs[0].upper() + needs[1:]])
+
+WORKED = ('controls', 'panel', 'Switchboard', 'lever', 'Valve')
+def doors(feats):
+    """A map's doors, given its (feature, target) pairs. One that only stands for the obstacle it is on, such as
+    a stack of boxes, is left out, and so is the other half of a double door."""
+    table, spots = gimmicks('DoorGimmick'), gimmicks('MapGimmick'); out = []
+    at = {str(t['data']['game_id']): flat(f) for f, t in feats if t and t['type'] == 'InteractionPoint'}
+    for f, t in feats:
+        name = t['data'].get('game_name') if t else f['data'].get('game_id', '')
+        if t and t['type'] != 'DoorPoint' or not t and '_door_' not in name: continue
+        r = next((r for r in table.values() if r['name'] == name), None)
+        if not r: continue     # the site has a few the game no longer uses
+        here = flat(f); by = r['OP_gimmickID'] if r['OP_gimmickType'] == '1' else ''
+        if by in at and math.dist(at[by], here) < 5 or any(math.dist(flat(o), here) < 2 for o, _ in out): continue
+        with_ = spots[by]['tgtMSG_ID'] if by else ''; title = spot_name(r['tgtMSG_ID'])
+        out.append((f, dict(k='door', t='' if title == 'Door' else title, s=[f'Opens with: {with_}'] if any(w in with_ for w in WORKED) else [])))
+    return out

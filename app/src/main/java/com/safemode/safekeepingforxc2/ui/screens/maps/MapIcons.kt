@@ -3,14 +3,23 @@ package com.safemode.safekeepingforxc2.ui.screens.maps
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Elevator
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Hexagon
+import androidx.compose.material.icons.filled.Hotel
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.MeetingRoom
+import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.QuestionMark
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
@@ -87,5 +96,14 @@ internal val MapKind.icon: ImageVector
         MapKind.MACHINE -> Icons.Filled.Settings
         MapKind.GATE -> Icons.Filled.Extension
         MapKind.CLIMB -> Ladder
+        MapKind.INTEREST -> Icons.Filled.TouchApp
+        MapKind.ELEVATOR -> Icons.Filled.Elevator
+        MapKind.DOOR -> Icons.Filled.MeetingRoom
+        MapKind.SHOP -> Icons.Filled.Storefront
+        MapKind.EXCHANGE -> Icons.Filled.SwapHoriz
+        MapKind.REFINERY -> Icons.Filled.Diamond
+        MapKind.INN -> Icons.Filled.Hotel
+        MapKind.ENEMY -> Icons.Filled.Pets
+        MapKind.KEY -> Icons.Filled.Key
         else -> Shovel
     }

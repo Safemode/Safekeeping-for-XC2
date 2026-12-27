@@ -238,13 +238,27 @@ class ScreenSmokeTest {
         compose.onNodeWithContentDescription("Show the whole map").performClick()
 
         // Hiding everything and bringing one kind back leaves only that kind.
+        compose.onNodeWithContentDescription("Open the legend").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Legend"))
+        picture("map_legend")
         compose.onNodeWithText("Hide all").performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("showing 0 points", substring = true))
-        compose.onNode(hasText("Botany (", substring = true)).performScrollTo().performClick()
+        compose.onNodeWithText("Botany").performScrollTo().performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("showing 42 points", substring = true))
         picture("map_botany")
-        compose.onNodeWithText("Hide all").performScrollTo().performClick()
+        compose.onNodeWithText("Hide all").performClick()
+        compose.onNodeWithText("Enemies").performScrollTo().performClick()
+        compose.waitUntilDoesNotExist(hasContentDescription("showing 0 points", substring = true))
+        Espresso.pressBack()
+        picture("map_enemies")
+        compose.onNodeWithContentDescription("Open the legend").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Legend"))
+        compose.onNodeWithText("Hide all").performClick()
         compose.onNodeWithText("Show all").performClick()
+        // Back closes the legend first, then the map.
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(hasText("Legend"))
+        compose.onNodeWithContentDescription("Open the legend").assertIsDisplayed()
         Espresso.pressBack()
 
         // A search picks out what it found. The only match is picked straight away.
@@ -398,7 +412,7 @@ class ScreenSmokeTest {
         waitForMapPicture()
         picture("map_item")
         compose.onNodeWithText("Ruby Mangosteen (9)").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Hide all"))
+        compose.waitUntilDoesNotExist(hasText("Ruby Mangosteen (9)"))
         // Back returns to the item, not to the list of maps.
         Espresso.pressBack()
         compose.waitUntilAtLeastOneExists(hasText("ruby mangosteen"), 10_000)
@@ -413,6 +427,51 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("See it in Salvage Guide"), 10_000)
         waitForMapPicture()
         picture("map_salvage")
+    }
+
+    @Test
+    fun aShopOnTheMapLinksToItsEntryAndBack() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("lily's aux")
+        compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
+        compose.onNodeWithText("Torigoth, Upper Level").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
+        waitForMapPicture()
+        picture("map_shop")
+        compose.onNodeWithText("See it in Shops").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Open in Shops"), 10_000)
+        picture("map_shop_entry")
+        compose.onNode(hasText("Gormott: Torigoth, Upper Level") and hasClickAction()).performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
+        compose.onNodeWithContentDescription("Close Lily's Aux Cores").performClick()
+        compose.waitUntilDoesNotExist(hasText("See it in Shops"))
+        picture("map_town")
+    }
+
+    /** Enemies start hidden, and are still picked out when a search or a link asks for them. */
+    @Test
+    fun anEnemyIsPickedOutOnTheMap() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("sniping brent")
+        compose.waitUntilAtLeastOneExists(hasText("found", substring = true), 10_000)
+        compose.onNodeWithText("Upper Level Left").performClick()
+        waitForMapPicture()
+        picture("map_enemy")
+        open("bestiary", "tools_reference")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("soothsayer gerald")
+        val details = hasContentDescription("Show details of Soothsayer Gerald")
+        compose.waitUntilAtLeastOneExists(details, 10_000)
+        compose.onNode(details).performClick()
+        val spot = hasText("Uraya: ", substring = true) and hasClickAction()
+        compose.waitUntilAtLeastOneExists(spot)
+        compose.onAllNodes(spot).onFirst().performScrollTo().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("See it in Bestiary"), 10_000)
+        compose.onNodeWithText("Only in falling leaves weather").assertIsDisplayed()
+        waitForMapPicture()
+        picture("map_enemy_card")
     }
 
     @Test

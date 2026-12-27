@@ -45,7 +45,7 @@ class MapsViewModel(
     val query: StateFlow<String> = _query.asStateFlow()
 
     /** The kinds switched off, for every map alike. */
-    private val _hidden = MutableStateFlow(emptySet<MapKind>())
+    private val _hidden = MutableStateFlow(MapKind.entries.filter { it.startsHidden }.toSet())
     val hidden: StateFlow<Set<MapKind>> = _hidden.asStateFlow()
 
     private val data = combine(reference.observeMaps(campaign), contentFilter) { all, content ->
