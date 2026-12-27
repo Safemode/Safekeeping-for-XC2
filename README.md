@@ -44,8 +44,9 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 
 **Exploration**
 - Maps - collection points, travel points and other locations, shops, exchanges, Aux Core refineries, inns, treasure,
-  tombstones, salvage, quest, field skill and climbing spots, doors, elevators and enemies on 76 maps. The legend shows or
-  hides each kind. Entries link to their place on the map and back.
+  tombstones, salvage, quest, field skill and climbing spots, key items, points of interest, doors, elevators and enemies
+  on 76 maps. The legend shows or hides each kind, and enemies start hidden. Entries link to their place on the map and
+  back.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
@@ -66,18 +67,24 @@ places, items and enemies.
 Anything a quest, recipe, exchange or chart node needs is underlined. Tap it to see where to find it without
 losing your place.
 
-Tap a section's banner to close it, or tick its box to finish everything in it. With story spoilers covered, the menu
-shows your chapter and changes it from any screen.
+The game's icons beside the names show what a shop sells, what type an item is and what weapon a Blade uses.
+
+Tap a section's banner to close or open it, and tick its box to finish everything in it at once. Each list remembers
+which sections you closed. With story spoilers covered, the menu shows your chapter and changes it from any screen.
 
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
-Favorites. Backup and Restore in Settings saves all progress to one file.
+Favorites. Backup and Restore in Settings saves all progress and settings to one file.
 
 <details>
   <summary>Screenshots</summary>
   <img src="screenshots/home.png" alt="Home" width="200">
   <img src="screenshots/story.png" alt="Story Walkthrough" width="200">
   <img src="screenshots/affinity-charts.png" alt="Affinity Charts" width="200">
-  <img src="screenshots/chart.png" alt="Pyra's affinity chart" width="200">
+  <img src="screenshots/chart.png" alt="Mythra's affinity chart, with a ring unlocked at once" width="200">
+  <img src="screenshots/map.png" alt="A map of Gormott Province" width="200">
+  <img src="screenshots/map-legend.png" alt="The map legend" width="200">
+  <img src="screenshots/side-quests.png" alt="Side Quests, with a chapter closed" width="200">
+  <img src="screenshots/shops.png" alt="Shops" width="200">
   <img src="screenshots/outfits.png" alt="Outfits" width="200">
   <img src="screenshots/salvage.png" alt="Salvage Guide" width="200">
   <img src="screenshots/blade-combos.png" alt="Blade Combo Finder" width="200">

@@ -17,6 +17,7 @@ Sources:
   don't have. Only positions are used, not its texts.
 - The PNG files in `maps/` at the top of the project for the pictures behind the points. `<map>_full.png` is named after
   the map's address on FrontierNav and covers its whole square, which is what lines the points up. Torna's are in `maps/torna/`.
+- The icons in `maps/icons/base` and `maps/icons/torna`, from FrontierNav, for the map markers and lists.
 
 Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All three are git-ignored.
 
