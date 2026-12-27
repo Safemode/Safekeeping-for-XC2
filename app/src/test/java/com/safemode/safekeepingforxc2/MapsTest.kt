@@ -7,6 +7,7 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.MapData
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
+import com.safemode.safekeepingforxc2.data.reference.MapGroup
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
 import com.safemode.safekeepingforxc2.data.reference.pointsAbout
@@ -67,6 +68,45 @@ class MapsTest {
         assertEquals(reference.items("salvage").size, counts[MapKind.SALVAGE])
         assertEquals(reference.items("heart_to_hearts").size, counts[MapKind.HEART])
         assertEquals(reference.items("secret_areas").size, counts[MapKind.SECRET])
+    }
+
+    @Test
+    fun `every shop on a map opens its entry`() = runBlocking {
+        val services = points.filter { it.kind.group == MapGroup.SERVICES }
+        assertTrue(services.all { it.categoryId == "shops" })
+        val shops = reference.items("shops").associateBy { it.id }
+        val named = mapOf(MapKind.SHOP to "Shop", MapKind.EXCHANGE to "Exchange", MapKind.REFINERY to "Aux core refining", MapKind.INN to "Inn")
+        services.forEach { assertTrue(it.title, shops.getValue(it.itemId!!).location.startsWith(named.getValue(it.kind))) }
+        // FrontierNav has no place for the bards, the Land of Challenge or the cafe that moves with the story.
+        val unplaced = shops.values.filter { it.maps.isEmpty() }
+        assertEquals(12, unplaced.count { it.title.startsWith("Traveling Bard") })
+        assertEquals(3, unplaced.count { it.section == "Land of Challenge" })
+        assertEquals(16, unplaced.size)
+    }
+
+    @Test
+    fun `enemies say their level and open their Bestiary entry`() = runBlocking {
+        val enemies = points.filter { it.kind == MapKind.ENEMY }
+        assertTrue(enemies.size > 3000)
+        assertTrue(enemies.all { "Lv. " in it.lines.first() })
+        assertTrue(enemies.all { it.categoryId == null || it.categoryId == "bestiary" })
+        // Those without an entry are soldiers and the like, who only turn up in quests and the story.
+        assertTrue(enemies.count { it.entry != null } > 2700)
+        // Checked by hand in the list of unique monsters.
+        fun lines(name: String) = enemies.filter { it.name == name }.flatMap { it.lines }
+        assertTrue("Only in clear weather" in lines("Sniping Brent"))
+        assertTrue("Only in aurora weather" in lines("Jadeite Polly"))
+        assertTrue("Only in falling leaves weather" in lines("Soothsayer Gerald"))
+        assertTrue("Only in Ether mist weather" in lines("Cloud Sea King Ken"))
+    }
+
+    @Test
+    fun `the legend keeps each group together`() {
+        val groups = MapKind.entries.map { it.group }
+        assertEquals(MapGroup.entries, groups.zipWithNext().filter { (a, b) -> a != b }.map { it.second }.let { listOf(groups.first()) + it })
+        MapKind.entries.filter { it.group != MapGroup.SERVICES }.forEach { kind ->
+            assertTrue(kind.label, (points + tornaPoints).any { it.kind == kind })
+        }
     }
 
     @Test

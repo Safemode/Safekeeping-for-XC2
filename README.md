@@ -43,8 +43,9 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 - Outfits - every Noponstone Exchange costume, with its cost and effect
 
 **Exploration**
-- Maps - collection points, travel points and other places, treasure, tombstones, salvage, quest and climbing spots
-  on 76 maps, each kind with its own symbol to show or hide. Entries link to their place on the map and back.
+- Maps - collection points, travel points and other locations, shops, exchanges, Aux Core refineries, inns, treasure,
+  tombstones, salvage, quest, field skill and climbing spots, doors, elevators and enemies on 76 maps. The legend shows or
+  hides each kind. Entries link to their place on the map and back.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds
@@ -95,13 +96,13 @@ built.
   and [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc)
 - New Game Plus, Chain Attack, Switch 2 and Land of Challenge details, and when some quests open:
   [Xeno Series Wiki](https://www.xenoserieswiki.org/)
-- Map pictures and where things are on them: the
+- Map pictures, where things are on them, and the icons for map markers and lists: the
   [FrontierNav](https://frontiernav.net/wiki/xenoblade-chronicles-2/visualisations/maps) community, shared under
-  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The pictures were trimmed and resized, and the points
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The pictures and icons were trimmed and resized, and the points
   matched to the app's own entries.
 
 Xenoblade Chronicles is a trademark of Nintendo. This is an unofficial fan-made guide, not affiliated
-with or endorsed by Nintendo or Monolith Soft. The map pictures are their artwork and are not covered by
+with or endorsed by Nintendo or Monolith Soft. The map pictures and icons are their artwork and are not covered by
 the license below.
 
 ## License

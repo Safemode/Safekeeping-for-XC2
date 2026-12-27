@@ -309,6 +309,8 @@ fun ChecklistScreen(
                                     expandedIds = if (open) expandedIds + entry.id else expandedIds - entry.id
                                 },
                                 showExpansionBadge = !category.expansionOnly,
+                                showIcon = state.showIcons,
+                                keepIconSpace = state.showIcons,
                                 details = if (entry.reference.hasDetails) {
                                     {
                                         ItemDetails(

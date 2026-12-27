@@ -187,7 +187,7 @@ for r in T('MNU_ShopList'):
                 if need==[clean(k['Name'])] and not got: steps.append(need[0])
                 elif need: steps.append(f"{clean(k['Name'])}: give {', '.join(need)}"+(f" for {', '.join(got)}" if got else ''))
     elif t=='Inn':
-        s=get(r,'TableID'); steps=[f"Stay - {int(s['Price']):,} G"] if s and s.get('Price') not in('','0',None) else []
+        s=get(r,'TableID'); steps=[f"Stay - {int(s['Price']):,} G" if s.get('Price') not in('','0',None) else 'Stay - free'] if s else []
     if not steps and t!='AuxCore': continue
     if len(steps)>30: print('long',nm,len(steps))
     kind={'Normal':'Shop','Exchange':'Exchange','Inn':'Inn','AuxCore':'Aux core refining'}[t]

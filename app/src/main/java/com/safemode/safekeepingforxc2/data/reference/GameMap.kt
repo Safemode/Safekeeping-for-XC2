@@ -22,7 +22,7 @@ data class GameMap(
     val id: String,
     val name: String,
     val region: String,
-    /** The same map on FrontierNav, which has enemies, shops and doors as well. */
+    /** The same map on FrontierNav, for more about what is on it. */
     val url: String,
     /** The left, top, right and bottom of the part its picture, `assets/maps/<id>.webp`, covers. */
     val art: List<Float>,
@@ -41,6 +41,8 @@ data class MapPoint(
     /** The entry about it, when a list has one. */
     @Json(name = "c") val categoryId: String? = null,
     @Json(name = "i") val itemId: String? = null,
+    /** "unique" or "boss" for an enemy that is one. */
+    @Json(name = "r") val rank: String? = null,
     val dlc: Boolean = false,
     val ng: Boolean = false,
     val sw2: Boolean = false
@@ -49,40 +51,71 @@ data class MapPoint(
 
     val title: String get() = name ?: kind.single
 
+    /** What kind of thing it is, for the line under its name. */
+    val label: String
+        get() = when (rank) {
+            "boss" -> "Boss"
+            "unique" -> "Unique monster"
+            else -> kind.single
+        }
+
+    /** Something a quest asks for, rather than where the quest starts. */
+    val isObjective: Boolean get() = kind == MapKind.QUEST && lines.isNotEmpty()
+
     val entry: EntryLink? get() = if (categoryId == null || itemId == null) null else EntryLink(title, categoryId, itemId)
 }
 
-/**
- * The kinds of point, in the order the filters show them. [id] is how the data names one. Camps, barrels and
- * the run from slate pieces to field skill spots are only in Torna.
- */
-enum class MapKind(val id: String, val label: String, val single: String) {
-    TRAVEL("travel", "Travel points", "Travel point"),
-    PLACE("place", "Places", "Place"),
-    SECRET("secret", "Secret areas", "Secret area"),
-    CAMP("camp", "Camps", "Camp"),
-    TREASURE("treasure", "Treasure", "Treasure chest"),
-    BARREL("barrel", "Green barrels", "Green barrel"),
-    UNIQUE("unique", "Unique monsters", "Unique monster"),
-    SALVAGE("salvage", "Salvage", "Salvage point"),
-    QUEST("quest", "Quests", "Quest"),
-    HEART("heart", "Heart-to-hearts", "Heart-to-heart"),
-    SLATE("slate", "Slate pieces", "Slate piece"),
-    BARNEY("barney", "Barney Stones", "Barney Stone"),
-    CORE("core", "Antibody Cores", "Titan Antibody Core"),
-    MIASMA("miasma", "Ether miasma", "Ether miasma"),
-    MACHINE("machine", "Old machines", "Old machine"),
-    GATE("gate", "Field skill spots", "Field skill spot"),
-    CLIMB("climb", "Climbing", "Climbing spot"),
-    AGRONOMY("agronomy", "Agronomy", "Agronomy point"),
-    BOTANY("botany", "Botany", "Botany point"),
-    ENTOMOLOGY("entomology", "Entomology", "Entomology point"),
-    FORESTRY("forestry", "Forestry", "Forestry point"),
-    ICHTHYOLOGY("ichthyology", "Ichthyology", "Ichthyology point"),
-    MINERALOGY("mineralogy", "Mineralogy", "Mineralogy point"),
-    PATCH("patch", "Special spots", "Special collection point");
+/** How the legend groups the kinds of point. */
+enum class MapGroup(val label: String) {
+    WAYS("Getting around"),
+    SERVICES("Shops and services"),
+    FINDS("Things to find"),
+    COLLECTION("Collection points")
+}
 
-    val isCollection: Boolean get() = ordinal >= AGRONOMY.ordinal
+/**
+ * The kinds of point, in the order the legend shows them. [id] is how the data names one. Camps, barrels and
+ * the run from slate pieces to old machines are only in Torna.
+ */
+enum class MapKind(val id: String, val label: String, val single: String, val group: MapGroup) {
+    TRAVEL("travel", "Travel points", "Travel point", MapGroup.WAYS),
+    PLACE("place", "Locations", "Location", MapGroup.WAYS),
+    SECRET("secret", "Secret areas", "Secret area", MapGroup.WAYS),
+    CAMP("camp", "Camps", "Camp", MapGroup.WAYS),
+    CLIMB("climb", "Climbing", "Climbing spot", MapGroup.WAYS),
+    GATE("gate", "Field skill spots", "Field skill spot", MapGroup.WAYS),
+    INTEREST("interest", "Points of interest", "Point of interest", MapGroup.WAYS),
+    ELEVATOR("elevator", "Elevators", "Elevator", MapGroup.WAYS),
+    DOOR("door", "Doors", "Door", MapGroup.WAYS),
+    SHOP("shop", "Shops", "Shop", MapGroup.SERVICES),
+    EXCHANGE("exchange", "Exchanges", "Exchange", MapGroup.SERVICES),
+    REFINERY("refinery", "Aux Core refineries", "Aux Core refinery", MapGroup.SERVICES),
+    INN("inn", "Inns", "Inn", MapGroup.SERVICES),
+    TREASURE("treasure", "Treasure", "Treasure chest", MapGroup.FINDS),
+    BARREL("barrel", "Green barrels", "Green barrel", MapGroup.FINDS),
+    UNIQUE("unique", "Unique monsters", "Unique monster", MapGroup.FINDS),
+    ENEMY("enemy", "Enemies", "Enemy", MapGroup.FINDS),
+    SALVAGE("salvage", "Salvage", "Salvage point", MapGroup.FINDS),
+    QUEST("quest", "Quests", "Quest", MapGroup.FINDS),
+    HEART("heart", "Heart-to-hearts", "Heart-to-heart", MapGroup.FINDS),
+    KEY("key", "Key items", "Key item", MapGroup.FINDS),
+    SLATE("slate", "Slate pieces", "Slate piece", MapGroup.FINDS),
+    BARNEY("barney", "Barney Stones", "Barney Stone", MapGroup.FINDS),
+    CORE("core", "Antibody Cores", "Titan Antibody Core", MapGroup.FINDS),
+    MIASMA("miasma", "Ether miasma", "Ether miasma", MapGroup.FINDS),
+    MACHINE("machine", "Old machines", "Old machine", MapGroup.FINDS),
+    AGRONOMY("agronomy", "Agronomy", "Agronomy point", MapGroup.COLLECTION),
+    BOTANY("botany", "Botany", "Botany point", MapGroup.COLLECTION),
+    ENTOMOLOGY("entomology", "Entomology", "Entomology point", MapGroup.COLLECTION),
+    FORESTRY("forestry", "Forestry", "Forestry point", MapGroup.COLLECTION),
+    ICHTHYOLOGY("ichthyology", "Ichthyology", "Ichthyology point", MapGroup.COLLECTION),
+    MINERALOGY("mineralogy", "Mineralogy", "Mineralogy point", MapGroup.COLLECTION),
+    PATCH("patch", "Special spots", "Special collection point", MapGroup.COLLECTION);
+
+    val isCollection: Boolean get() = group == MapGroup.COLLECTION
+
+    /** Off until the player turns it on: there are more enemies than everything else put together. */
+    val startsHidden: Boolean get() = this == ENEMY
 
     companion object {
         private val byId = entries.associateBy { it.id }

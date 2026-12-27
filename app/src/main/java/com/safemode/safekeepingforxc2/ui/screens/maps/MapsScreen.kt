@@ -47,7 +47,7 @@ private fun listTips(campaign: Campaign) = listOf(
     HelpTip(Icons.Outlined.TouchApp, "Pick a map to open it."),
     HelpTip(
         Icons.Outlined.Info,
-        "Search for a map, a place or an item. A map opened from a search picks out what was found: " +
+        "Search for a map, a location, a shop or an item. A map opened from a search picks out what was found: " +
             "\"${if (campaign == Campaign.TORNA) "deviled onion" else "meaty carrot"}\" shows every " +
             "collection point that can give one."
     )
@@ -61,13 +61,14 @@ private fun mapTips(campaign: Campaign) = listOf(
     ),
     HelpTip(
         Icons.Outlined.Info,
-        "The buttons above the map show and hide each kind of point. Collection points are shovels, " +
-            "colored by type. More names appear as you zoom in."
+        "The button at the bottom right opens the legend, where you can show and hide each kind of point. " +
+            "Collection points show what they give, from vegetables to ore. More names appear as you zoom in." +
+            if (campaign == Campaign.TORNA) "" else " Enemies start hidden, as there are so many."
     ),
     HelpTip(
         Icons.Outlined.Info,
         "The button at the top right opens the same map on FrontierNav, where the positions come " +
-            "from." + if (campaign == Campaign.TORNA) "" else " It also has enemies, shops and doors."
+            "from."
     )
 )
 
@@ -98,6 +99,7 @@ fun MapsScreen(
     var focusCleared by rememberSaveable(focusId) { mutableStateOf(false) }
     // The place in the map's list, as points have no id of their own.
     var selectedIndex by rememberSaveable(openMapId) { mutableStateOf<Int?>(null) }
+    var legendOpen by rememberSaveable(openMapId) { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     val highlight = remember(map, focus, focusCleared, searched) {
@@ -117,13 +119,14 @@ fun MapsScreen(
     val tips = remember(campaign, map == null) { if (map != null) mapTips(campaign) else listTips(campaign) }
     ScreenHelpEffect(tips = tips, onHelpChange = onHelpChange)
 
-    // Back closes the point, then a map opened from this list, then clears the search. A map opened by a
+    // Back closes the legend or the point, then a map opened from this list, then clears the search. A map opened by a
     // link is left to the normal back, which returns to wherever the link was.
     val closesMap = openMapId != null && openMapId != focus?.mapId
     SearchDismissEffect(
-        active = (map != null && selectedIndex != null) || closesMap || (openMapId == null && query.isNotBlank()),
+        active = (map != null && (legendOpen || selectedIndex != null)) || closesMap || (openMapId == null && query.isNotBlank()),
         onDismiss = {
             when {
+                legendOpen -> legendOpen = false
                 selectedIndex != null -> selectedIndex = null
                 openMapId != null -> openMapId = null
                 else -> viewModel.setQuery("")
@@ -149,7 +152,16 @@ fun MapsScreen(
                 searched = null
             },
             selected = selectedIndex?.let(map.points::getOrNull),
-            onSelect = { point -> selectedIndex = point?.let(map.points::indexOf)?.takeIf { it >= 0 } },
+            onSelect = { point ->
+                selectedIndex = point?.let(map.points::indexOf)?.takeIf { it >= 0 }
+                legendOpen = false
+            },
+            legendOpen = legendOpen,
+            onLegendOpenChange = { open ->
+                legendOpen = open
+                // The two would not fit over a small map together.
+                if (open) selectedIndex = null
+            },
             onShowAll = { openMapId = null },
             onOpenLink = onOpenLink,
             modifier = modifier
@@ -159,7 +171,7 @@ fun MapsScreen(
             SearchField(
                 query = query,
                 onQueryChange = viewModel::setQuery,
-                placeholder = "Search maps, places or items",
+                placeholder = "Search maps, locations or items",
                 modifier = Modifier.padding(top = 12.dp)
             )
             HorizontalDivider()
@@ -215,4 +227,6 @@ private fun MapListRow(row: MapRow, onClick: () -> Unit) {
     }
 }
 
-private val GameMap.pointCount: String get() = if (points.size == 1) "1 point" else "${points.size} points"
+/** Counts what a map opens with, which leaves out enemies. */
+private val GameMap.pointCount: String
+    get() = points.count { !it.kind.startsHidden }.let { if (it == 1) "1 point" else "$it points" }

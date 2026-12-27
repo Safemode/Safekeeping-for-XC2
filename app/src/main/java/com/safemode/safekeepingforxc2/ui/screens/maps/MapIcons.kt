@@ -1,52 +1,42 @@
 package com.safemode.safekeepingforxc2.ui.screens.maps
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.Cloud
-import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.Flag
-import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Hexagon
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.QuestionMark
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.MapKind
+import com.safemode.safekeepingforxc2.data.reference.MapPoint
+import com.safemode.safekeepingforxc2.ui.theme.GameIcon
+import com.safemode.safekeepingforxc2.ui.theme.MarkerDisc
+import com.safemode.safekeepingforxc2.ui.theme.color
+import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
 
 private fun icon(name: String, path: String): ImageVector =
     ImageVector.Builder(name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
         .addPath(addPathNodes(path), pathFillType = PathFillType.EvenOdd, fill = SolidColor(Color.Black))
         .build()
 
-/** The Material set has no shovel, ladder, chest or tombstone, so these are drawn for the app. */
-private val Shovel = icon(
-    "Shovel",
-    "M7.5,1.5h9v2.6h-3.1V11.5H17.5V16.5C17.5,19.4 15,21.6 12,23C9,21.6 6.5,19.4 6.5,16.5V11.5H10.6V4.1H7.5z"
-)
-
-private val Ladder = icon(
-    "Ladder",
-    "M5.5,2H8.1V5H15.9V2H18.5V22H15.9V19H8.1V22H5.5z M8.1,7.4V9.8H15.9V7.4z M8.1,12.2V14.6H15.9V12.2z " +
-        "M8.1,16.9V16.6H15.9V16.9z"
-)
-
+/** Neither the game icons nor the Material set has these, so they are drawn for the app. */
 private val Chest = icon(
     "Chest",
     "M2.5,11V9C2.5,6.2 4.7,4 7.5,4H16.5C19.3,4 21.5,6.2 21.5,9V11H14.8V9.4H9.2V11z " +
         "M2.5,13H9.2V15.4H14.8V13H21.5V20H2.5z"
-)
-
-private val Tombstone = icon(
-    "Tombstone",
-    "M5.5,19.5V9C5.5,5.2 8.3,2.5 12,2.5S18.5,5.2 18.5,9V19.5H21V22H3V19.5z " +
-        "M10.9,6V8.4H8.5V10.6H10.9V16H13.1V10.6H15.5V8.4H13.1V6z"
 )
 
 /** A barrel on its end, hooped twice. */
@@ -68,24 +58,89 @@ private val Crystals = icon(
     "M12,2L15.2,7V15H8.8V7z M5,8L7.3,11.4V15H2.7V11.4z M19,8L21.3,11.4V15H16.7V11.4z M4,17H20V21H4z"
 )
 
-internal val MapKind.icon: ImageVector
+/** The game's icon for a kind. The six it has none for are drawn here instead. */
+internal val MapKind.gameIcon: GameIcon?
     get() = when (this) {
-        MapKind.TRAVEL -> Icons.Filled.Flag
-        MapKind.PLACE -> Icons.Filled.Place
-        MapKind.SECRET -> Icons.Filled.VisibilityOff
-        MapKind.CAMP -> Icons.Filled.LocalFireDepartment
-        MapKind.TREASURE -> Chest
+        MapKind.TRAVEL -> GameIcon.POINT_TRAVEL
+        MapKind.PLACE -> GameIcon.POINT_LOCATION
+        MapKind.SECRET -> GameIcon.POINT_SECRET
+        MapKind.CAMP -> GameIcon.POINT_CAMP
+        MapKind.CLIMB -> GameIcon.POINT_CLIMB
+        MapKind.GATE -> GameIcon.POINT_ACTION
+        MapKind.INTEREST -> GameIcon.POINT_INTEREST
+        MapKind.ELEVATOR -> GameIcon.POINT_ELEVATOR
+        MapKind.DOOR -> GameIcon.POINT_DOOR
+        MapKind.SHOP -> GameIcon.POINT_SHOP
+        MapKind.EXCHANGE -> GameIcon.POINT_EXCHANGE
+        MapKind.REFINERY -> GameIcon.POINT_REFINERY
+        MapKind.INN -> GameIcon.POINT_INN
+        MapKind.UNIQUE -> GameIcon.POINT_TOMBSTONE
+        MapKind.ENEMY -> GameIcon.ENEMY
+        MapKind.SALVAGE -> GameIcon.POINT_SALVAGE
+        MapKind.QUEST -> GameIcon.POINT_QUEST
+        MapKind.HEART -> GameIcon.POINT_HEART
+        MapKind.KEY -> GameIcon.ITEM_KEY
+        MapKind.MACHINE -> GameIcon.COL_MECHANICAL
+        MapKind.AGRONOMY -> GameIcon.COL_VEGETABLE
+        MapKind.BOTANY -> GameIcon.COL_FLOWER
+        MapKind.ENTOMOLOGY -> GameIcon.COL_INSECT
+        MapKind.FORESTRY -> GameIcon.COL_TREE
+        MapKind.ICHTHYOLOGY -> GameIcon.COL_FISH
+        MapKind.MINERALOGY -> GameIcon.COL_ORE
+        MapKind.PATCH -> GameIcon.POINT_COLLECTION
+        MapKind.TREASURE, MapKind.BARREL, MapKind.SLATE, MapKind.BARNEY, MapKind.CORE, MapKind.MIASMA -> null
+    }
+
+internal val MapPoint.gameIcon: GameIcon? get() = if (isObjective) GameIcon.POINT_OBJECTIVE else kind.gameIcon
+
+/** For the kinds without a [gameIcon]. */
+private val MapKind.drawnIcon: ImageVector
+    get() = when (this) {
         MapKind.BARREL -> Barrel
-        MapKind.UNIQUE -> Tombstone
-        MapKind.SALVAGE -> Icons.Filled.Anchor
-        MapKind.QUEST -> Icons.Filled.QuestionMark
-        MapKind.HEART -> Icons.Filled.Forum
         MapKind.SLATE -> Slate
         MapKind.BARNEY -> Crystals
         MapKind.CORE -> Icons.Filled.Hexagon
         MapKind.MIASMA -> Icons.Filled.Cloud
-        MapKind.MACHINE -> Icons.Filled.Settings
-        MapKind.GATE -> Icons.Filled.Extension
-        MapKind.CLIMB -> Ladder
-        else -> Shovel
+        else -> Chest
     }
+
+/** Every marker's icon, to be drawn at one size: a painter of a drawn one keeps the last size it had. */
+internal class MarkerIcons(private val kinds: Map<MapKind, Painter>, private val objective: Painter) {
+    fun of(point: MapPoint): Painter = if (point.isObjective) objective else kinds.getValue(point.kind)
+}
+
+@Composable
+internal fun rememberMarkerIcons(): MarkerIcons {
+    val kinds = MapKind.entries.associateWith { it.painter() }
+    val objective = painterResource(GameIcon.POINT_OBJECTIVE.drawable)
+    return MarkerIcons(kinds, objective)
+}
+
+@Composable
+private fun MapKind.painter(): Painter = gameIcon?.let { painterResource(it.drawable) } ?: rememberVectorPainter(drawnIcon)
+
+/** A marker the way the map draws it. */
+@Composable
+internal fun KindBadge(kind: MapKind, modifier: Modifier = Modifier) = MarkerBadge(kind, kind.gameIcon, kind.color, modifier)
+
+@Composable
+internal fun PointBadge(point: MapPoint, modifier: Modifier = Modifier) = MarkerBadge(point.kind, point.gameIcon, point.color, modifier)
+
+@Composable
+private fun MarkerBadge(kind: MapKind, icon: GameIcon?, color: Color, modifier: Modifier) {
+    val isArt = icon?.isArt == true
+    Surface(
+        shape = CircleShape,
+        color = if (isArt) MarkerDisc else color,
+        contentColor = contentColorOn(if (isArt) MarkerDisc else color),
+        border = if (isArt) BorderStroke(1.5.dp, color) else null,
+        modifier = modifier
+    ) {
+        Icon(
+            painter = icon?.let { painterResource(it.drawable) } ?: rememberVectorPainter(kind.drawnIcon),
+            contentDescription = null,
+            tint = if (isArt) Color.Unspecified else LocalContentColor.current,
+            modifier = Modifier.padding(4.dp)
+        )
+    }
+}

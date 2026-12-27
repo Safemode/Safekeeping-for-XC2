@@ -23,6 +23,7 @@ term | 8 | main | Land of Morytha
 term | 8 | main | Decaying Titan
 term | 8 | main | Megaflote Base
 term | 8 | main | Indoline Loyalist
+term | 9 | maps | Amalthus
 term | 10 | main | the Indoline Praetorium falls below the Cloud Sea
 term | 10 | main | First Low Orbit Station
 term | 10 | main | Low Orbit Station
@@ -30,9 +31,9 @@ term | 10 | main | Rhadamanthus Portal
 term | 10 | main | Elysium
 term | 10 | main | Artifice Aion
 term | 10 | main | Aion Hangar
-term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Akhos
-term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Patroka
-term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques | Mikhail
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques, maps | Akhos
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques, maps | Patroka
+term | 10 | merc_missions, field_skills, pouch_items, heart_to_hearts, bestiary, uniques, maps | Mikhail
 term | 99 | all | Artifice Colossus
 
 # Single entries, blanked whole. Blades are blanked in the affinity charts as well.

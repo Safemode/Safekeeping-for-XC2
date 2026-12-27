@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -46,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
+import com.safemode.safekeepingforxc2.ui.theme.MarkerDisc
 import com.safemode.safekeepingforxc2.ui.theme.color
 import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
 import kotlinx.coroutines.Dispatchers
@@ -163,11 +163,11 @@ internal fun MapCanvas(
     val names = remember(map, style, measurer) {
         map.points.filter { it.kind in NAMED }.associateWith { measurer.measure(it.title, style) }
     }
-    // One set for each size of marker. A painter keeps a single picture of its icon and draws over it at every
+    // One set for each size of marker. A drawn icon's painter keeps a single picture and draws over it at every
     // new size, so sharing one would put the picked marker's larger icon on all the others of its kind.
-    val icons = rememberIcons()
-    val highlightedIcons = rememberIcons()
-    val selectedIcons = rememberIcons()
+    val icons = rememberMarkerIcons()
+    val highlightedIcons = rememberMarkerIcons()
+    val selectedIcons = rememberMarkerIcons()
     val picture = rememberMapPicture(map.id)
 
     Canvas(
@@ -202,13 +202,20 @@ internal fun MapCanvas(
         // Markers grow a little on the way in, but far less than the map does, so a crowd comes apart.
         val smallest = if (points.size > CROWD) 6f else 7.5f
         val radius = (smallest + (11.5f - smallest) * ((viewport.zoom - 1f) / 4f).coerceIn(0f, 1f)).dp.toPx()
-        fun marker(point: MapPoint, icons: Map<MapKind, Painter>, size: Float, alpha: Float = 1f) {
+        fun marker(point: MapPoint, icons: MarkerIcons, size: Float, alpha: Float = 1f) {
             val at = viewport.toScreen(point.x, point.y, this.size)
             if (at.x < -size || at.y < -size || at.x > this.size.width + size || at.y > this.size.height + size) return
-            val fill = point.kind.color
+            val fill = point.color
             drawCircle(rim, size + 1.dp.toPx(), at, alpha = alpha)
-            drawCircle(fill, size, at, alpha = alpha)
-            drawIcon(icons.getValue(point.kind), at, size * 1.45f, ColorFilter.tint(contentColorOn(fill)), alpha)
+            if (point.gameIcon?.isArt == true) {
+                val ring = 1.5.dp.toPx()
+                drawCircle(MarkerDisc, size, at, alpha = alpha)
+                drawCircle(fill, size - ring / 2, at, alpha = alpha, style = Stroke(ring))
+                drawIcon(icons.of(point), at, size * 1.4f, null, alpha)
+            } else {
+                drawCircle(fill, size, at, alpha = alpha)
+                drawIcon(icons.of(point), at, size * 1.5f, ColorFilter.tint(contentColorOn(fill)), alpha)
+            }
         }
         val fade = if (highlighted == null) 1f else 0.25f
         points.forEach { if (it != selected && (highlighted == null || it !in highlighted)) marker(it, icons, radius, fade) }
@@ -220,9 +227,6 @@ internal fun MapCanvas(
         drawNames(viewport, names, points, selected, radius, text, rim)
     }
 }
-
-@Composable
-private fun rememberIcons(): Map<MapKind, Painter> = MapKind.entries.associateWith { rememberVectorPainter(it.icon) }
 
 /** The picture of a map, or null until it is read. Without one the points still stand on their own. */
 @Composable
@@ -276,7 +280,7 @@ private fun DrawScope.drawNames(
     }
 }
 
-private fun DrawScope.drawIcon(painter: Painter, at: Offset, side: Float, tint: ColorFilter, alpha: Float) =
+private fun DrawScope.drawIcon(painter: Painter, at: Offset, side: Float, tint: ColorFilter?, alpha: Float) =
     translate(at.x - side / 2, at.y - side / 2) {
         with(painter) { draw(Size(side, side), alpha = alpha, colorFilter = tint) }
     }

@@ -1,7 +1,6 @@
 package com.safemode.safekeepingforxc2.ui.screens.maps
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,11 +21,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ZoomOutMap
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,10 +56,8 @@ import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
-import com.safemode.safekeepingforxc2.ui.theme.color
-import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
 
-/** One map, with a button for each kind of point on it and a card for the point picked. */
+/** One map, with its legend behind a button in the corner and a card for the point picked. */
 @Composable
 internal fun MapPane(
     map: GameMap,
@@ -72,7 +68,10 @@ internal fun MapPane(
     highlight: MapHighlight?,
     onClearHighlight: () -> Unit,
     selected: MapPoint?,
+    /** Also called with null for a tap on none of the points. */
     onSelect: (MapPoint?) -> Unit,
+    legendOpen: Boolean,
+    onLegendOpenChange: (Boolean) -> Unit,
     onShowAll: () -> Unit,
     onOpenLink: (EntryLink) -> Unit,
     modifier: Modifier = Modifier
@@ -110,8 +109,6 @@ internal fun MapPane(
                 },
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
-        } else {
-            KindChips(counts, hidden, onToggle, onSetHidden)
         }
         HorizontalDivider()
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -141,15 +138,39 @@ internal fun MapPane(
                     .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f))
                     .padding(horizontal = 8.dp, vertical = 2.dp)
             )
-            if (selected != null) {
-                PointCard(
-                    point = selected,
-                    links = links,
-                    showExpansionBadge = Campaign.of(map.id).showsExpansionBadge,
-                    onOpenLink = onOpenLink,
-                    onClose = { onSelect(null) },
-                    modifier = Modifier.align(Alignment.BottomCenter)
-                )
+            // The button keeps clear of the card, and the legend takes what height is left above the button.
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (legendOpen) {
+                    MapLegend(
+                        counts = counts,
+                        hidden = hidden,
+                        onToggle = onToggle,
+                        onSetHidden = onSetHidden,
+                        modifier = Modifier.weight(1f, fill = false).align(Alignment.End)
+                    )
+                }
+                FloatingActionButton(
+                    onClick = { onLegendOpenChange(!legendOpen) },
+                    modifier = Modifier.align(Alignment.End)
+                ) {
+                    Icon(
+                        if (legendOpen) Icons.Filled.Close else Icons.Filled.Layers,
+                        contentDescription = if (legendOpen) "Close the legend" else "Open the legend"
+                    )
+                }
+                if (selected != null) {
+                    PointCard(
+                        point = selected,
+                        links = links,
+                        showExpansionBadge = Campaign.of(map.id).showsExpansionBadge,
+                        onOpenLink = onOpenLink,
+                        onClose = { onSelect(null) }
+                    )
+                }
             }
         }
     }
@@ -185,45 +206,6 @@ private fun MapTitle(map: GameMap, onShowAll: () -> Unit) {
     }
 }
 
-/** What each marker means, and the switch for it. */
-@Composable
-private fun KindChips(
-    counts: Map<MapKind, Int>,
-    hidden: Set<MapKind>,
-    onToggle: (MapKind) -> Unit,
-    onSetHidden: (Collection<MapKind>, Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        val anyShown = counts.keys.any { it !in hidden }
-        AssistChip(
-            onClick = { onSetHidden(MapKind.entries, anyShown) },
-            label = { Text(if (anyShown) "Hide all" else "Show all") }
-        )
-        counts.forEach { (kind, count) ->
-            FilterChip(
-                selected = kind !in hidden,
-                onClick = { onToggle(kind) },
-                label = { Text("${kind.label} ($count)") },
-                leadingIcon = { KindBadge(kind, Modifier.size(FilterChipDefaults.IconSize + 4.dp)) }
-            )
-        }
-    }
-}
-
-/** A marker the way the map draws it. */
-@Composable
-private fun KindBadge(kind: MapKind, modifier: Modifier = Modifier) {
-    Surface(shape = CircleShape, color = kind.color, contentColor = contentColorOn(kind.color), modifier = modifier) {
-        Icon(kind.icon, contentDescription = null, modifier = Modifier.padding(3.dp))
-    }
-}
-
 @Composable
 private fun MapButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     Surface(
@@ -255,13 +237,12 @@ private fun PointCard(
         shape = RoundedCornerShape(16.dp),
         shadowElevation = 4.dp,
         modifier = modifier
-            .padding(12.dp)
             .widthIn(max = 480.dp)
             .fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(bottom = 8.dp)) {
             Row(modifier = Modifier.padding(start = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                KindBadge(point.kind, Modifier.size(28.dp))
+                PointBadge(point, Modifier.size(32.dp))
                 Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -273,7 +254,7 @@ private fun PointCard(
                     }
                     if (point.name != null) {
                         Text(
-                            text = point.kind.single,
+                            text = point.label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

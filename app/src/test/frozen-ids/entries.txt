@@ -4073,6 +4073,7 @@ shops/shop_14
 shops/shop_140
 shops/shop_141
 shops/shop_142
+shops/shop_143
 shops/shop_144
 shops/shop_145
 shops/shop_146

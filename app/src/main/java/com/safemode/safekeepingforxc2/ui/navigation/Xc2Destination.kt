@@ -57,6 +57,7 @@ import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_ID
 import com.safemode.safekeepingforxc2.data.reference.DRIVER_CHARTS_LABEL
 import com.safemode.safekeepingforxc2.data.reference.MAPS_ID
 import com.safemode.safekeepingforxc2.data.reference.MAPS_LABEL
+import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 
 /**
  * Everything the drawer needs to know about a screen.
@@ -114,7 +115,8 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
 
     data object Settings : Xc2Destination("settings", "Settings", Icons.Filled.Settings)
 
-    class Checklist(val category: ChecklistCategory, icon: ImageVector) :
+    /** [art] is the game's own icon for what is in the list, used in place of [icon] where there is one. */
+    class Checklist(val category: ChecklistCategory, icon: ImageVector, val art: GameIcon? = null) :
         Xc2Destination(category.id, category.label, icon) {
         override val trackProgress get() = category.trackProgress
     }
@@ -190,13 +192,13 @@ val drawerLayout: List<DrawerEntry> = listOf(
         icon = Icons.Filled.Inventory2,
         destinations = listOf(
             Xc2Destination.Checklist(Categories.shops, Icons.Filled.Storefront),
-            Xc2Destination.Checklist(Categories.treasures, Icons.Filled.Paid),
-            Xc2Destination.Checklist(Categories.accessories, Icons.Filled.Checkroom),
-            Xc2Destination.Checklist(Categories.auxCores, Icons.Filled.Memory),
-            Xc2Destination.Checklist(Categories.coreChips, Icons.Filled.Hexagon),
-            Xc2Destination.Checklist(Categories.pouchItems, Icons.Filled.LocalCafe),
-            Xc2Destination.Checklist(Categories.collectibles, Icons.Filled.LocalFlorist),
-            Xc2Destination.Checklist(Categories.miscItems, Icons.Filled.Diamond),
+            Xc2Destination.Checklist(Categories.treasures, Icons.Filled.Paid, GameIcon.ITEM_TREASURE),
+            Xc2Destination.Checklist(Categories.accessories, Icons.Filled.Checkroom, GameIcon.ACC_JEWELRY),
+            Xc2Destination.Checklist(Categories.auxCores, Icons.Filled.Memory, GameIcon.ITEM_AUX_CORE),
+            Xc2Destination.Checklist(Categories.coreChips, Icons.Filled.Hexagon, GameIcon.ITEM_CORE_CHIP),
+            Xc2Destination.Checklist(Categories.pouchItems, Icons.Filled.LocalCafe, GameIcon.POUCH_DRINKS),
+            Xc2Destination.Checklist(Categories.collectibles, Icons.Filled.LocalFlorist, GameIcon.COL_FLOWER),
+            Xc2Destination.Checklist(Categories.miscItems, Icons.Filled.Diamond, GameIcon.ITEM_CORE_CRYSTAL),
             Xc2Destination.Checklist(Categories.expansionGifts, Icons.Filled.CardGiftcard)
         )
     ),
@@ -208,7 +210,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.BladeCombos,
             Xc2Destination.Checklist(Categories.combatGuide, Icons.Filled.TipsAndUpdates),
             Xc2Destination.Checklist(Categories.fieldSkills, Icons.Filled.Extension),
-            Xc2Destination.Checklist(Categories.bestiary, Icons.Filled.Pets),
+            Xc2Destination.Checklist(Categories.bestiary, Icons.Filled.Pets, GameIcon.ENEMY),
             Xc2Destination.Checklist(Categories.poppiParts, Icons.Filled.PrecisionManufacturing),
             Xc2Destination.Checklist(Categories.eventTheater, Icons.Filled.Theaters)
         )
@@ -233,12 +235,12 @@ val drawerLayout: List<DrawerEntry> = listOf(
             Xc2Destination.Checklist(Categories.tornaLocations, Icons.Filled.Place),
             Xc2Destination.Checklist(Categories.tornaSecrets, Icons.Filled.Search),
             Xc2Destination.Checklist(Categories.tornaShops, Icons.Filled.Storefront),
-            Xc2Destination.Checklist(Categories.tornaAccessories, Icons.Filled.Checkroom),
-            Xc2Destination.Checklist(Categories.tornaAuxCores, Icons.Filled.Memory),
-            Xc2Destination.Checklist(Categories.tornaCoreChips, Icons.Filled.Hexagon),
-            Xc2Destination.Checklist(Categories.tornaPouchItems, Icons.Filled.LocalCafe),
-            Xc2Destination.Checklist(Categories.tornaCollectibles, Icons.Filled.LocalFlorist),
-            Xc2Destination.Checklist(Categories.tornaBestiary, Icons.Filled.Pets),
+            Xc2Destination.Checklist(Categories.tornaAccessories, Icons.Filled.Checkroom, GameIcon.ACC_JEWELRY),
+            Xc2Destination.Checklist(Categories.tornaAuxCores, Icons.Filled.Memory, GameIcon.ITEM_AUX_CORE),
+            Xc2Destination.Checklist(Categories.tornaCoreChips, Icons.Filled.Hexagon, GameIcon.ITEM_CORE_CHIP),
+            Xc2Destination.Checklist(Categories.tornaPouchItems, Icons.Filled.LocalCafe, GameIcon.POUCH_DRINKS),
+            Xc2Destination.Checklist(Categories.tornaCollectibles, Icons.Filled.LocalFlorist, GameIcon.COL_FLOWER),
+            Xc2Destination.Checklist(Categories.tornaBestiary, Icons.Filled.Pets, GameIcon.ENEMY),
             Xc2Destination.Checklist(Categories.tornaEventTheater, Icons.Filled.Theaters),
             Xc2Destination.Checklist(Categories.tornaGuide, Icons.Filled.TipsAndUpdates)
         )

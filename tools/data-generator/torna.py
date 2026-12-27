@@ -510,7 +510,7 @@ for n_ in ('collectibles', 'pouch_items', 'accessories', 'core_chips'):
     for x in L['torna_' + n_]: ITEMS.setdefault(x['title'], ('torna_' + n_, x['id']))
 CORES = {x['title']: ('torna_aux_cores', x['id']) for x in aux}
 WANTED = {'Pestronella': 'Further Feeding Issues', 'Purestone': 'Helping the Helper', 'Panacellin': 'The Malcontent Doctor', 'Golden Sand Cocoon': 'A Small Promise', 'Vault Key': 'What Matters Most'}
-ORDER = ['travel', 'place', 'secret', 'camp', 'treasure', 'barrel', 'unique', 'quest', 'slate', 'barney', 'core', 'miasma', 'machine', 'gate', 'climb', 'botany', 'entomology', 'forestry', 'ichthyology', 'mineralogy', 'patch']
+ORDER = ['travel', 'place', 'secret', 'camp', 'treasure', 'barrel', 'unique', 'quest', 'slate', 'barney', 'core', 'miasma', 'machine', 'gate', 'climb', 'elevator', 'door', 'botany', 'entomology', 'forestry', 'ichthyology', 'mineralogy', 'patch']
 def odds_of(got): return [f'{x}: {c}%' for x, c in sorted(got.items(), key=lambda g: -g[1])]
 def quest_point(title, about, lines_=()): return dict(k='quest', t=about, e=QUEST_ID[title], s=[f'Only during "{title}"', *lines_])
 def collect(t, gates):
@@ -563,6 +563,9 @@ for m in sorted(NAV.maps(), key=lambda m: (region(m['data']['game_name']) == GOR
         elif t['type'] == 'Location': p = place(t)
         elif t['type'] == 'InteractionPoint': p = gimmick(t)
         elif t['type'] == 'ClimbingPoint': p = dict(k='climb')
+        elif t['type'] == 'JumpPoint': p = leap(t)
+        elif t['type'] == 'ElevatorPoint': p = dict(k='elevator')
+        elif t['type'] == 'DoorPoint': continue
         elif t['type'] == 'KeyItemPoint':
             i = t['data']['game_name']
             if i in SECRET_AT: p = dict(k='slate', t=SECRET_AT[i]['title'], e=('torna_secrets', SECRET_AT[i]['id']))
@@ -570,7 +573,7 @@ for m in sorted(NAV.maps(), key=lambda m: (region(m['data']['game_name']) == GOR
         if p is None: skipped[t['type'] if t else 'no target'] += 1; continue
         p = point(f, p)
         if p not in points_: points_.append(p)      # two in one spot that give the same are one to the player
-    thin_climbs(points_); points_.sort(key=lambda p: (ORDER.index(p['k']), p.get('t', ''), p['y']))
+    points_ += [point(f, p) for f, p in doors(feats)]; thin_climbs(points_); points_.sort(key=lambda p: (ORDER.index(p['k']), p.get('t', ''), p['y']))
     name = m['data']['name'].replace(' (Map)', '').replace('Tornan Titan Interior - ', '').replace(', Royal Capital', '')
     head = area if area in (INSIDE, GORMOTT) else TORNA; where = f'Titan Interior: {name}' if area == INSIDE else name; mid = 'torna_' + code.replace('dlc3_', '')
     for p in points_:

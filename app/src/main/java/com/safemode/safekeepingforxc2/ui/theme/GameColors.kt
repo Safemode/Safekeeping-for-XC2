@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import com.safemode.safekeepingforxc2.data.reference.Element
 import com.safemode.safekeepingforxc2.data.reference.MapKind
+import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
 
 /*
@@ -71,6 +72,15 @@ val MapKind.color: Color
         MapKind.MACHINE -> Color(0xFF9A8F7A)
         MapKind.GATE -> Color(0xFF2B8C7E)
         MapKind.CLIMB -> Color(0xFF7A5230)
+        MapKind.INTEREST -> Color(0xFFC6D23C)
+        MapKind.ELEVATOR -> Color(0xFF37678F)
+        MapKind.DOOR -> Color(0xFF4A4A55)
+        MapKind.SHOP -> Color(0xFFFF8A70)
+        MapKind.EXCHANGE -> Color(0xFF4FC3A1)
+        MapKind.REFINERY -> Color(0xFFB9A2E8)
+        MapKind.INN -> Color(0xFF9C2F6E)
+        MapKind.ENEMY -> Color(0xFF7E1F1F)
+        MapKind.KEY -> Color(0xFFFFE7A0)
         MapKind.AGRONOMY -> Color(0xFFE08A2E)
         MapKind.BOTANY -> Color(0xFF3FA04B)
         MapKind.ENTOMOLOGY -> Color(0xFFA24FC0)
@@ -79,3 +89,14 @@ val MapKind.color: Color
         MapKind.MINERALOGY -> Color(0xFF7C8794)
         MapKind.PATCH -> Color(0xFFD7E06A)
     }
+
+/** Bosses and unique monsters stand out from the other enemies. */
+val MapPoint.color: Color
+    get() = when (rank) {
+        "boss" -> Color(0xFF9A35B5)
+        "unique" -> Color(0xFFC77F16)
+        else -> kind.color
+    }
+
+/** Behind the icons that bring their own colors, which are made for a dark background. */
+val MarkerDisc = Color(0xFF1A2033)

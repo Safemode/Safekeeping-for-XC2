@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.domain.ProgressCount
+import com.safemode.safekeepingforxc2.ui.components.GameIconImage
 
 @Composable
 fun AppDrawerContent(
@@ -169,7 +170,10 @@ private fun DrawerItem(
 ) {
     NavigationDrawerItem(
         label = { Text(destination.label) },
-        icon = { Icon(destination.icon, contentDescription = null) },
+        icon = {
+            val art = (destination as? Xc2Destination.Checklist)?.art
+            if (art != null) GameIconImage(art, size = 24.dp) else Icon(destination.icon, contentDescription = null)
+        },
         selected = destination.route == currentBase,
         onClick = { onClick(destination) },
         modifier = Modifier
