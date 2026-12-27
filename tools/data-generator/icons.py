@@ -11,7 +11,7 @@ RES = os.environ.get('RES', os.path.join(DEST, '..', '..', 'res', 'drawable-nodp
 SOURCE = os.path.join(PICTURES, 'icons')
 
 def named(folder, prefix, **other):
-    names = {f[:-4]: prefix + '_' + f[:-4].replace('-', '_') for f in sorted(os.listdir(os.path.join(SOURCE, 'base', folder))) if not f.endswith(('_thumbnail.png', '.csv'))}
+    names = {f[:-4]: prefix + '_' + f[:-4].replace('-', '_') for f in sorted(os.listdir(os.path.join(SOURCE, 'base', folder))) if f.endswith('.png') and not f.endswith('_thumbnail.png')}
     return {f'base/{folder}/{f}.png': other.get(i, i) for f, i in names.items()}
 # White shapes, which the app draws in the color it needs.
 PLAIN = {**named('accessory-types', 'acc', acc_other_accessory_type='acc_other'), **named('collectible-categories', 'col'), **named('pouch-item-categories', 'pouch'),
@@ -19,7 +19,7 @@ PLAIN = {**named('accessory-types', 'acc', acc_other_accessory_type='acc_other')
     'base/point-types/exchange.png': 'point_exchange', 'base/point-types/inn.png': 'point_inn'}
 # Finished pictures, drawn as they are. Where there are two sizes this is the larger one.
 P = 'base/point-types/'; Z = 'base/location-categories/'
-ART = {**named('weapon-types', 'weapon'), Z + 'landmark.png': 'point_travel', Z + 'location-location-category.png': 'point_location', Z + 'secret-area.png': 'point_secret',
+ART = {**named('weapon-types', 'weapon'), 'base/weapon-types/XC2_Bunnie_icon.webp': 'weapon_bunnie', Z + 'landmark.png': 'point_travel', Z + 'location-location-category.png': 'point_location', Z + 'secret-area.png': 'point_secret',
     P + 'climbing-point.png': 'point_climb', P + 'collection-point_thumbnail.png': 'point_collection', P + 'door-point.png': 'point_door', P + 'elevator-point.png': 'point_elevator',
     P + 'field-action_thumbnail.png': 'point_action', P + 'heart-to-heart_thumbnail.png': 'point_heart', P + 'new-quest_thumbnail.png': 'point_quest', P + 'point-of-interest.png': 'point_interest',
     P + 'quest-objective_thumbnail.png': 'point_objective', P + 'salvage-point_thumbnail.png': 'point_salvage', P + 'shop.png': 'point_shop', P + 'tombstone-point.png': 'point_tombstone',

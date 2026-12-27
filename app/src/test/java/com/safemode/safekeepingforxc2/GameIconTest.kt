@@ -39,6 +39,7 @@ class GameIconTest {
         assertEquals("acc_belt", icon("accessories", "Silver Belt"))
         assertEquals("col_insect", icon("collectibles", "Rib Grasshopper"))
         assertEquals("weapon_dual_scythes", icon("rare_blades", "Roc"))
+        assertEquals("weapon_bunnie", icon("rare_blades", "MOMO"))
         // Every one of these has a kind to show.
         listOf("shops", "torna_shops", "pouch_items", "collectibles", "accessories", "torna_accessories", "misc_items", "collection_points").forEach { list ->
             assertEquals(list, emptyList<String>(), reference.items(list).filter { it.icon == null }.map { it.title })
@@ -46,8 +47,8 @@ class GameIconTest {
     }
 
     @Test
-    fun `only three weapons in the affinity charts have no icon`() = runBlocking {
+    fun `only two weapons in the affinity charts have no icon`() = runBlocking {
         val weapons = Campaign.entries.flatMap { reference.blades(it) }.map { it.weapon }.toSet()
-        assertEquals(setOf("Bunnie", "Crosier", "Gunknives"), weapons.filter { GameIcon.ofWeapon(it) == null }.toSet())
+        assertEquals(setOf("Crosier", "Gunknives"), weapons.filter { GameIcon.ofWeapon(it) == null }.toSet())
     }
 }

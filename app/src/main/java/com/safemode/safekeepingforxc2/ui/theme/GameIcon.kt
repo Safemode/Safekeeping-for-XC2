@@ -74,6 +74,7 @@ enum class GameIcon(@param:DrawableRes val drawable: Int, val isArt: Boolean = f
     WEAPON_BITBALL(R.drawable.icon_weapon_bitball, isArt = true),
     WEAPON_BRILLIANT_TWINBLADES(R.drawable.icon_weapon_brilliant_twinblades, isArt = true),
     WEAPON_BROADSWORD(R.drawable.icon_weapon_broadsword, isArt = true),
+    WEAPON_BUNNIE(R.drawable.icon_weapon_bunnie, isArt = true),
     WEAPON_CALAMITY_SCYTHE(R.drawable.icon_weapon_calamity_scythe, isArt = true),
     WEAPON_CATALYST_SCIMITAR(R.drawable.icon_weapon_catalyst_scimitar, isArt = true),
     WEAPON_CHROMA_KATANA(R.drawable.icon_weapon_chroma_katana, isArt = true),

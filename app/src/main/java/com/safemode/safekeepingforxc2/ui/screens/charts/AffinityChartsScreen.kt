@@ -236,7 +236,7 @@ private fun BladeCard(row: BladeRow, onClick: () -> Unit, modifier: Modifier = M
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            // The three weapons without an icon leave the line as it was.
+            // Torna's two weapons without an icon leave the line as it was.
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
                 GameIcon.ofWeapon(row.blade.weapon)?.let { GameIconImage(it, Modifier.padding(end = 8.dp), size = 24.dp) }
                 Text(
