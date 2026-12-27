@@ -38,7 +38,7 @@ data class ReferenceItem(
     val sw2: Boolean = false,
     /** A rare Blade whose affinity chart can be opened from here. */
     val chart: Boolean = false,
-    /** What the entry needs that has an entry of its own. */
+    /** What the entry names that has an entry of its own. */
     val links: List<EntryLink> = emptyList(),
     /** The maps it can be found on. */
     val maps: List<MapSpot> = emptyList(),

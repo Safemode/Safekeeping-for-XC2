@@ -24,8 +24,11 @@ KINDS = {
     'skill': ['field_skills'],
     'core': ['aux_cores'],
     'part': ['poppi_parts'],
+    'shop': ['shops'],
+    'point': ['salvage'],
 }
 LISTS = {n: load(n) for n in dict.fromkeys(n for ns in KINDS.values() for n in ns)}
+for x in LISTS['salvage']: x['title'] = x['name']
 # Blades the story hands over need no looking up, and are named in half the quests.
 STORY = {b['title'] for b in LISTS['rare_blades'] if b['location'].startswith('Story')}
 NAMES = Names(KINDS, LISTS, skip=lambda kind, title: kind == 'blade' and title in STORY)
@@ -90,6 +93,46 @@ def spots(x):
             assert len(found) == 1, (area, kind, found)
             out.append((f'{area}: {kind}', 'collection_points', found[0]))
     return out
+# The other direction: where an item comes from, and what an enemy, a quest or a shop gives.
+def names(text):
+    """The names in a list such as "Zalidor Guldo (Lv. 53, Land of Morytha), Elidor Parisax (Lv. 55) and 3 more", each with what is in its brackets."""
+    text = re.sub(r' and \d+ more$', '', text)
+    return [(re.sub(r'^\d+x ', '', n.strip()), note or '') for n, note in re.findall(r'([^,()]+(?:\([ivx]+\))?)(?: \(([^)]*)\))?(?:, |; |$)', text)]
+def goods(text):
+    """Items, Aux Cores, chips and Poppi parts. A rank at the end is not part of the entry's name."""
+    out = []
+    for p in text.split(', '):
+        name = re.sub(r'^\d+x ', '', p.strip()); plain = re.sub(r' [IVX]+$', '', name)
+        for n in dict.fromkeys((name, plain)):
+            hit = next((INDEX[k][n.lower()] for k in ('item', 'core', 'part') if n.lower() in INDEX[k]), None)
+            if hit: out.append((n, *hit)); break
+    return out
+FOES = collections.defaultdict(list)
+for n in ('uniques', 'bestiary'):
+    for x in LISTS[n]: FOES[x['title'].lower()].append((x.get('level'), n, x['id']))
+def foes(text):
+    out = []
+    for name, note in names(text):
+        level = re.search(r'Lv\. (\d+)', note); found = FOES.get(name.lower(), [])
+        found = [f for f in found if level and f[0] == int(level.group(1))] or found
+        if found: out.append((name, *found[0][1:]))
+    return out
+SOLD = collections.defaultdict(list)
+for x in LISTS['shops']: SOLD[x['title'].lower()].append(x)
+def shops(text):
+    """Two shops can share a name, so the place beside it decides."""
+    text = re.sub(r', during .*', '', text)
+    return [(name, 'shops', next((x['id'] for x in SOLD[name.lower()] if note and note in x['section']), SOLD[name.lower()][0]['id'])) for name, note in names(text) if name.lower() in SOLD]
+PEOPLE = {b['title'].lower(): b['id'] for b in LISTS['rare_blades']}
+def people(text): return [(name, 'rare_blades', PEOPLE[name.lower()]) for name, _ in names(text) if name.lower() in PEOPLE]
+def spots_in(text): return [(name, *INDEX['point'][name.lower()]) for name, _ in names(text) if name.lower() in INDEX['point']]
+SOURCES = {'Shop': shops, 'Dropped by': foes, 'Drops': goods, 'Rewards': goods, 'First-time rewards': goods, 'Repeat rewards': goods, 'Favorite of': people, 'Affinity nodes': people, 'Salvage': spots_in,
+    'Where': shops, 'Rare Blades with': people, 'Quest': lambda t: parts(t, 'quest'), 'Merc Mission': lambda t: parts(t, 'mission')}
+def sources(x):
+    out = [l for k, v in x.get('facts', []) for label, find in SOURCES.items() if k == label or k == label + 's' or label in ('Rewards', 'Rare Blades with') and k.startswith(label + ' ') for l in find(v)]
+    if x.get('location', '').startswith('Best at '): out += spots_in(x['location'][8:])
+    return out
+def stock(x): return [l for s in x.get('steps', []) for l in goods(re.split(r' - |: ', s)[0])]
 RULES = {
     'story': lambda x: [l for s in x.get('steps', []) for l in step(s)] + quoted(x.get('detail', '')),
     'quests_side': quest, 'quests_blade': quest, 'quests_dlc': quest,
@@ -111,10 +154,11 @@ RULES = {
 }
 
 total = collections.Counter()
-for n, rule in RULES.items():
-    d = load(n)
+GIVES = ['accessories', 'aux_cores', 'core_chips', 'misc_items', 'collectibles', 'pouch_items', 'treasures', 'poppi_parts', 'outfits', 'bestiary', 'uniques', 'quests_side', 'quests_blade', 'quests_dlc', 'merc_missions', 'rare_blades']
+for n in dict.fromkeys([*RULES, *GIVES]):
+    d = load(n); rule = RULES.get(n, lambda x: [])
     for x in d:
-        links = unique(rule(x), x['id'], texts(x))
+        links = unique(rule(x) + (sources(x) if n in GIVES else stock(x) if n == 'shops' else []), x['id'], texts(x))
         if links: x['links'] = links; total[n] += len(links)
     save(n, d)
 charts = load('charts')

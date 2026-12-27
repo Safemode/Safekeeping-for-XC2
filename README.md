@@ -46,7 +46,8 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 - Maps - collection points, travel points and other locations, shops, exchanges, Aux Core refineries, inns, treasure,
   tombstones, salvage, quest, field skill and climbing spots, key items, points of interest, doors, elevators and enemies
   on 76 maps. The legend shows or hides each kind, and enemies start hidden. Entries link to their place on the map and
-  back.
+  back. Quests, unique monsters, salvage points and places can be ticked off on the map, and hidden once done. A number on
+  a marker means more than one thing is on that spot.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
 - Collection Points - what each type of point gives in every region, with the odds
 - Unique Monsters, Locations & Landmarks, Secret Areas, Hidden Collectibles and Shop Deeds

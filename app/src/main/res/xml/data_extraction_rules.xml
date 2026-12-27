@@ -10,7 +10,7 @@
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- ffx_tracker.db and its -wal / -shm files, so a restore is never missing recent writes. -->
+        <!-- The progress database and its -wal / -shm files, so a restore is never missing recent writes. -->
         <include domain="database" path="." />
         <!-- files/datastore/settings.preferences_pb -->
         <include domain="file" path="datastore/" />

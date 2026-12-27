@@ -1,11 +1,13 @@
 package com.safemode.safekeepingforxc2.ui.screens.maps
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ZoomOutMap
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,17 +40,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
@@ -65,10 +72,22 @@ internal fun MapPane(
     hidden: Set<MapKind>,
     onToggle: (MapKind) -> Unit,
     onSetHidden: (kinds: Collection<MapKind>, hidden: Boolean) -> Unit,
+    /** What is ticked off, of the points that have an entry to tick. */
+    done: Set<MapPoint>,
+    /** The ticked points left out while [hideDone] is on. */
+    heldBack: Set<MapPoint>,
+    hideDone: Boolean,
+    onHideDoneChange: (Boolean) -> Unit,
+    /** Ticks a point's entry. */
+    onDoneChange: (MapPoint, Boolean) -> Unit,
     highlight: MapHighlight?,
     onClearHighlight: () -> Unit,
     selected: MapPoint?,
-    /** Also called with null for a tap on none of the points. */
+    /** The points that lie on one spot, when one of them was tapped. */
+    stack: List<MapPoint>,
+    /** What was tapped: one point, several on one spot, or none. */
+    onTap: (List<MapPoint>) -> Unit,
+    /** One of the [stack], or null to go back to it. */
     onSelect: (MapPoint?) -> Unit,
     legendOpen: Boolean,
     onLegendOpenChange: (Boolean) -> Unit,
@@ -79,8 +98,11 @@ internal fun MapPane(
     val bounds = remember(map) { map.bounds() }
     val viewport = rememberSaveable(map.id, saver = MapViewport.saver(bounds)) { MapViewport(bounds) }
     val counts = remember(map) { map.points.groupingBy { it.kind }.eachCount().toSortedMap() }
+    // A few points are in the data twice over, which would read as two things on one spot.
     // Drawn from the last kind to the first, so the landmarks you steer by stay on top of the rest.
-    val shown = remember(map, hidden) { map.points.filter { it.kind !in hidden }.asReversed() }
+    val shown = remember(map, hidden, heldBack) {
+        map.points.filter { it.kind !in hidden && it !in heldBack }.distinct().asReversed()
+    }
 
     // A link to a single point goes straight to it. Once only, so a rotation keeps the player's own view.
     var pointedOut by rememberSaveable(map.id, highlight?.label) { mutableStateOf(false) }
@@ -88,7 +110,7 @@ internal fun MapPane(
         val only = highlight?.points?.singleOrNull()
         if (only != null && !pointedOut) {
             viewport.show(only)
-            onSelect(only)
+            onTap(listOf(only))
         }
         pointedOut = true
     }
@@ -118,8 +140,9 @@ internal fun MapPane(
                 points = shown,
                 highlighted = highlight?.points,
                 selected = selected?.takeIf { it in shown || highlight != null && it in highlight.points },
-                onTap = onSelect,
-                modifier = Modifier.fillMaxSize()
+                onTap = onTap,
+                modifier = Modifier.fillMaxSize(),
+                done = done
             )
             Column(
                 modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
@@ -150,6 +173,9 @@ internal fun MapPane(
                         hidden = hidden,
                         onToggle = onToggle,
                         onSetHidden = onSetHidden,
+                        canHideDone = done.isNotEmpty() || hideDone,
+                        hideDone = hideDone,
+                        onHideDoneChange = onHideDoneChange,
                         modifier = Modifier.weight(1f, fill = false).align(Alignment.End)
                     )
                 }
@@ -167,9 +193,15 @@ internal fun MapPane(
                         point = selected,
                         links = links,
                         showExpansionBadge = Campaign.of(map.id).showsExpansionBadge,
+                        isDone = selected in done,
+                        onDoneChange = { onDoneChange(selected, it) },
+                        stackSize = stack.size,
+                        onShowStack = { onSelect(null) },
                         onOpenLink = onOpenLink,
-                        onClose = { onSelect(null) }
+                        onClose = { onTap(emptyList()) }
                     )
+                } else if (stack.size > 1) {
+                    StackCard(stack, done, onSelect = onSelect, onClose = { onTap(emptyList()) })
                 }
             }
         }
@@ -225,6 +257,11 @@ private fun PointCard(
     point: MapPoint,
     links: List<EntryLink>,
     showExpansionBadge: Boolean,
+    isDone: Boolean,
+    onDoneChange: (Boolean) -> Unit,
+    /** How many points share its spot, itself included. */
+    stackSize: Int,
+    onShowStack: () -> Unit,
     onOpenLink: (EntryLink) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
@@ -267,8 +304,90 @@ private fun PointCard(
             PointLines(point, named, onOpenLink)
             point.entry?.let { entry ->
                 val list = Categories.byId(entry.categoryId)?.label
-                TextButton(onClick = { onOpenLink(entry) }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                    Text(if (list == null) "Details" else "See it in $list")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { onOpenLink(entry) }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                        Text(if (list == null) "Details" else "See it in $list")
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if (point.canTick) {
+                        Row(
+                            modifier = Modifier
+                                .toggleable(value = isDone, role = Role.Checkbox, onValueChange = onDoneChange)
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Done", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
+                            Checkbox(checked = isDone, onCheckedChange = null)
+                        }
+                    }
+                }
+            }
+            if (stackSize > 1) {
+                TextButton(onClick = onShowStack, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text("Show all $stackSize here")
+                }
+            }
+        }
+    }
+}
+
+/** Everything on one spot, to pick from. */
+@Composable
+private fun StackCard(
+    stack: List<MapPoint>,
+    done: Set<MapPoint>,
+    onSelect: (MapPoint) -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 4.dp,
+        modifier = modifier
+            .widthIn(max = 480.dp)
+            .fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(bottom = 8.dp)) {
+            Row(modifier = Modifier.padding(start = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "${stack.size} things here",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Close the list") }
+            }
+            Column(modifier = Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
+                stack.forEach { point ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { onSelect(point) }
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        PointBadge(point, Modifier.size(28.dp))
+                        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(
+                                text = point.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textDecoration = if (point in done) TextDecoration.LineThrough else null
+                            )
+                            // A point without a name is called by its kind already.
+                            (if (point.name != null) point.label else point.lines.firstOrNull())?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

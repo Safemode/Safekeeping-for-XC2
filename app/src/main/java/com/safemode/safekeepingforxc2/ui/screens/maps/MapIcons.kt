@@ -24,6 +24,7 @@ import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 import com.safemode.safekeepingforxc2.ui.theme.MarkerDisc
+import com.safemode.safekeepingforxc2.ui.theme.artTint
 import com.safemode.safekeepingforxc2.ui.theme.color
 import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
 
@@ -139,7 +140,7 @@ private fun MarkerBadge(kind: MapKind, icon: GameIcon?, color: Color, modifier: 
         Icon(
             painter = icon?.let { painterResource(it.drawable) } ?: rememberVectorPainter(kind.drawnIcon),
             contentDescription = null,
-            tint = if (isArt) Color.Unspecified else LocalContentColor.current,
+            tint = if (isArt) kind.artTint ?: Color.Unspecified else LocalContentColor.current,
             modifier = Modifier.padding(4.dp)
         )
     }

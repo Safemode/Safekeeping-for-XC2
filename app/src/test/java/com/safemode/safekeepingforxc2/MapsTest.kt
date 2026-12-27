@@ -11,18 +11,32 @@ import com.safemode.safekeepingforxc2.data.reference.MapGroup
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
 import com.safemode.safekeepingforxc2.data.reference.pointsAbout
+import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
+import com.safemode.safekeepingforxc2.data.repository.ContentFilter
+import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapViewport
+import com.safemode.safekeepingforxc2.ui.screens.maps.MapsUiState
+import com.safemode.safekeepingforxc2.ui.screens.maps.MapsViewModel
 import com.safemode.safekeepingforxc2.ui.screens.maps.bounds
 import com.safemode.safekeepingforxc2.ui.screens.maps.pick
 import com.safemode.safekeepingforxc2.ui.screens.maps.search
+import com.safemode.safekeepingforxc2.ui.screens.maps.stacks
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class MapsTest {
     private val reference = bundledReference()
     private val data = runBlocking { reference.maps() }
@@ -196,6 +210,67 @@ class MapsTest {
         assertTrue(view.center.x >= map.bounds().left && view.center.y >= map.bounds().top)
         view.reset()
         assertEquals(1f, view.zoom, 0f)
+    }
+
+    @Test
+    fun `points on one spot are counted together`() {
+        val size = Size(1000f, 1600f)
+        (data.maps + torna.maps).forEach { map ->
+            val view = MapViewport(map.bounds())
+            listOf(1f, 3f, 4f).forEach { factor ->
+                view.transform(size, Offset(500f, 800f), Offset.Zero, factor)
+                val stacks = view.stacks(map.points.distinct(), size, 20f)
+                assertTrue(stacks.all { it.size > 1 })
+                assertEquals("a point is in two stacks", stacks.flatten().size, stacks.flatten().toSet().size)
+            }
+        }
+        // A shop someone gives a quest in is on the very same spot from any distance.
+        val shared = data.maps.filter { map ->
+            MapViewport(map.bounds()).stacks(map.points, size, 20f).any { stack -> stack.map { it.kind }.containsAll(listOf(MapKind.SHOP, MapKind.QUEST)) }
+        }
+        assertTrue(shared.isNotEmpty())
+        assertTrue(MapViewport(data.maps.first().bounds()).stacks(emptyList(), size, 20f).isEmpty())
+    }
+
+    @Test
+    fun `only points with an entry to tick can be done`() {
+        assertTrue(points.filter { it.kind == MapKind.UNIQUE || it.kind == MapKind.SALVAGE }.all { it.canTick })
+        assertTrue(points.filter { it.kind in listOf(MapKind.SHOP, MapKind.CLIMB, MapKind.TREASURE) }.none { it.canTick })
+    }
+
+    @Test
+    fun `ticked points can be left off, but not the one just ticked`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            val settings = SettingsRepository(FakeDataStore())
+            val checklist = ChecklistRepository(FakeChecklistDao(), FakeCounterDao(), reference, MutableStateFlow(ContentFilter()))
+            val model = MapsViewModel(Campaign.MAIN, reference, settings, checklist)
+            suspend fun state(ready: (MapsUiState) -> Boolean) = withTimeout(10_000) { model.uiState.first(ready) }
+            val (first, second) = points.filter { it.kind == MapKind.UNIQUE }.distinctBy { it.itemId }
+
+            model.setDone(first, true)
+            assertTrue(state { first in it.done }.heldBack.isEmpty())
+            model.setHideDone(true)
+            assertTrue(first in state { it.hideDone && it.heldBack.isNotEmpty() }.heldBack)
+            model.setDone(second, true)
+            assertTrue(second !in state { second in it.done }.heldBack)
+        } finally {
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun `the legend is kept for each game and in a backup`() = runBlocking {
+        val settings = SettingsRepository(FakeDataStore())
+        assertEquals(setOf(MapKind.ENEMY), settings.hiddenOnMaps("maps").first())
+        settings.setHiddenOnMaps("maps", listOf(MapKind.ENEMY), hidden = false)
+        assertEquals("nothing hidden is a choice too", emptySet<MapKind>(), settings.hiddenOnMaps("maps").first())
+        settings.setHiddenOnMaps("maps", listOf(MapKind.CLIMB, MapKind.DOOR), hidden = true)
+        assertEquals(setOf(MapKind.ENEMY), settings.hiddenOnMaps("torna_maps").first())
+
+        val other = SettingsRepository(FakeDataStore())
+        other.restore(settings.snapshot())
+        assertEquals(setOf(MapKind.CLIMB, MapKind.DOOR), other.hiddenOnMaps("maps").first())
     }
 
     @Test
