@@ -54,7 +54,10 @@ class BackupRepository(
                     checklistSorts = settings.checklistSorts,
                     hideFound = settings.hideFound,
                     closedSections = settings.closedSections,
-                    mapHidden = settings.mapHidden
+                    mapHidden = settings.mapHidden,
+                    plannerBlades = settings.plannerBlades,
+                    plannerFullyGrown = settings.plannerFullyGrown,
+                    gotItems = settings.gotItems
                 ),
                 checklists = checklistDao.snapshot().map {
                     BackupChecklistEntry(it.categoryId, it.itemId, it.isChecked, it.updatedAt)
@@ -118,7 +121,10 @@ class BackupRepository(
                         checklistSorts = stored.checklistSorts,
                         hideFound = stored.hideFound,
                         closedSections = stored.closedSections,
-                        mapHidden = stored.mapHidden
+                        mapHidden = stored.mapHidden,
+                        plannerBlades = stored.plannerBlades,
+                        plannerFullyGrown = stored.plannerFullyGrown,
+                        gotItems = stored.gotItems
                     )
                 )
                 true

@@ -105,6 +105,37 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         return MapKind.entries.filter { it.id in ids }.toSet()
     }
 
+    /** What the Field Skill Planner works with. [bladeIds] is null while it follows the Rare Blades list. */
+    data class SkillPlanner(val bladeIds: Set<String>?, val fullyGrown: Boolean)
+
+    val skillPlanner: Flow<SkillPlanner> = dataStore.data
+        .map { SkillPlanner(it[PLANNER_BLADES]?.toIdList()?.toSet(), it[PLANNER_FULLY_GROWN] ?: false) }
+        .distinctUntilChanged()
+
+    suspend fun setPlannerBlades(ids: Set<String>?) {
+        dataStore.edit {
+            if (ids == null) it.remove(PLANNER_BLADES) else it[PLANNER_BLADES] = ids.joinToString(ID_DELIMITER)
+        }
+    }
+
+    suspend fun setPlannerFullyGrown(on: Boolean) {
+        dataStore.edit { it[PLANNER_FULLY_GROWN] = on }
+    }
+
+    /** How many of each item on the Shopping List the player said they have, by list and id. */
+    val gotItems: Flow<Map<String, Int>> = dataStore.data.map { it.gotItems() }.distinctUntilChanged()
+
+    suspend fun setGotItem(key: String, count: Int) {
+        dataStore.edit {
+            val items = if (count > 0) it.gotItems() + (key to count) else it.gotItems() - key
+            it[GOT_ITEMS] = items.entries.map { (item, had) -> "$item$COUNT_MARK$had" }.joinToString(ID_DELIMITER)
+        }
+    }
+
+    private fun Preferences.gotItems(): Map<String, Int> = this[GOT_ITEMS].orEmpty().toIdList()
+        .mapNotNull { stored -> stored.substringAfterLast(COUNT_MARK).toIntOrNull()?.let { stored.substringBeforeLast(COUNT_MARK) to it } }
+        .toMap()
+
     /** The sections of one list the player has closed, by title. */
     fun closedSections(listId: String): Flow<Set<String>> =
         dataStore.data.map { it[closedSectionsKey(listId)].toIdList().toSet() }.distinctUntilChanged()
@@ -146,7 +177,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
             hideFound = preferences.byPrefix<Boolean>(HIDE_FOUND_PREFIX),
             closedSections = preferences.byPrefix<String>(CLOSED_SECTIONS_PREFIX).mapValues { it.value.toIdList() },
-            mapHidden = preferences.byPrefix<String>(MAP_HIDDEN_PREFIX).mapValues { it.value.toIdList() }
+            mapHidden = preferences.byPrefix<String>(MAP_HIDDEN_PREFIX).mapValues { it.value.toIdList() },
+            plannerBlades = preferences[PLANNER_BLADES]?.toIdList(),
+            plannerFullyGrown = preferences[PLANNER_FULLY_GROWN],
+            gotItems = preferences[GOT_ITEMS].orEmpty().toIdList()
         )
     }
 
@@ -170,6 +204,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.hideFound.forEach { (id, hide) ->
                 if (id.isNotBlank()) preferences[hideFoundKey(id)] = hide
             }
+            snapshot.plannerBlades?.let { preferences[PLANNER_BLADES] = it.joinToString(ID_DELIMITER) }
+            snapshot.plannerFullyGrown?.let { preferences[PLANNER_FULLY_GROWN] = it }
+            if (snapshot.gotItems.isNotEmpty()) preferences[GOT_ITEMS] = snapshot.gotItems.joinToString(ID_DELIMITER)
             snapshot.mapHidden.forEach { (id, kinds) ->
                 if (id.isNotBlank()) preferences[mapHiddenKey(id)] = kinds.joinToString(ID_DELIMITER)
             }
@@ -192,7 +229,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val checklistSorts: Map<String, String> = emptyMap(),
         val hideFound: Map<String, Boolean> = emptyMap(),
         val closedSections: Map<String, List<String>> = emptyMap(),
-        val mapHidden: Map<String, List<String>> = emptyMap()
+        val mapHidden: Map<String, List<String>> = emptyMap(),
+        val plannerBlades: List<String>? = null,
+        val plannerFullyGrown: Boolean? = null,
+        val gotItems: List<String> = emptyList()
     )
 
     private companion object {
@@ -218,6 +258,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
         const val CLOSED_SECTIONS_PREFIX = "closed_sections_"
         fun closedSectionsKey(listId: String) = stringPreferencesKey("$CLOSED_SECTIONS_PREFIX$listId")
+
+        val PLANNER_BLADES = stringPreferencesKey("planner_blades")
+        val PLANNER_FULLY_GROWN = booleanPreferencesKey("planner_fully_grown")
+        val GOT_ITEMS = stringPreferencesKey("shopping_got")
+
+        /** Between an item and how many of it the player has. */
+        const val COUNT_MARK = "="
 
         const val MAP_HIDDEN_PREFIX = "map_hidden_"
         fun mapHiddenKey(mapsId: String) = stringPreferencesKey("$MAP_HIDDEN_PREFIX$mapsId")

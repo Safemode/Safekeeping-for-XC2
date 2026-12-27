@@ -170,7 +170,7 @@ for m in NAV.maps():
         p = key(f, target) if target['type'] == 'KeyItemPoint' else enemy(f, target, code[:5]) if target['type'] == 'EnemySpawnPoint' else MAKE[target['type']](target) if target['type'] in MAKE else None
         if p is None: skipped[target['type']] += 1; continue
         p = point(f, p)
-        if p['k'] in (*SERVICES.values(), 'enemy') and p in points: continue     # one stand, whose stock the story changes
+        if p in points: continue     # one to the player, such as a stand whose stock the story changes
         points.append(p)
     points += [point(f, p) for f, p in doors(feats)]
     thin_climbs(points)
@@ -190,7 +190,7 @@ for m in NAV.maps():
                 n = known(n)
                 if n:
                     used[n] = ITEMS[n]
-                    if ITEMS[n][0] not in ('field_skills', 'hidden'): here.add(ITEMS[n])
+                    if ITEMS[n][0] != 'hidden': here.add(ITEMS[n])
             foe = re.match(r'(?:\d+x )?(.+): Lv\. \d+$', s)
             if foe and norm(foe.group(1)) in FOES:
                 n = foe.group(1); assert used.get(n, FOES[norm(n)]) == FOES[norm(n)], n
@@ -215,7 +215,7 @@ for n, entries in LISTS.items():
     for x in entries:
         x.pop('maps', None); on = seen_on.get((n, x['id']))
         # Core Crystals turn up nearly everywhere, which is no help in finding one.
-        if on and len(on) <= 20:
+        if on and (len(on) <= 20 or n == 'field_skills'):
             x['maps'] = [dict(m=c, n=v[0] if SHORT.get(v[1], v[1]) in v[0] else f'{SHORT.get(v[1], v[1])}: {v[0]}', p=v[2]) for c, v in on.items()]; touched[n] += 1
     save(n, entries)
 # These say where in words, so their buttons lead to the places they name.

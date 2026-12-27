@@ -26,8 +26,10 @@ import com.safemode.safekeepingforxc2.ui.screens.favorites.FavoritesScreen
 import com.safemode.safekeepingforxc2.ui.screens.home.HomeScreen
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapsScreen
 import com.safemode.safekeepingforxc2.ui.screens.next.WhatsNextScreen
+import com.safemode.safekeepingforxc2.ui.screens.planner.SkillPlannerScreen
 import com.safemode.safekeepingforxc2.ui.screens.salvage.SalvageScreen
 import com.safemode.safekeepingforxc2.ui.screens.settings.SettingsScreen
+import com.safemode.safekeepingforxc2.ui.screens.shopping.ShoppingListScreen
 import com.safemode.safekeepingforxc2.ui.screens.timeline.ChapterTimelineScreen
 
 /** Optional nav argument naming the entry a screen should open on. */
@@ -153,6 +155,22 @@ fun Xc2NavHost(
             WhatsNextScreen(
                 onOpen = { route, itemId -> navController.navigateToEntry(route, itemId) },
                 onHelpChange = helpFor(Xc2Destination.WhatsNext)
+            )
+        }
+
+        composable(Xc2Destination.SkillPlanner.route) {
+            SkillPlannerScreen(
+                onOpenLink = sheet::open,
+                onOpenMap = openMap,
+                onHelpChange = helpFor(Xc2Destination.SkillPlanner)
+            )
+        }
+
+        composable(Xc2Destination.ShoppingList.route) {
+            ShoppingListScreen(
+                onOpenLink = sheet::open,
+                onOpenChart = openChart,
+                onHelpChange = helpFor(Xc2Destination.ShoppingList)
             )
         }
 

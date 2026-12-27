@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Handyman
 import androidx.compose.material.icons.filled.Hexagon
 import androidx.compose.material.icons.filled.Home
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SportsMartialArts
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storefront
@@ -114,6 +116,12 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
     }
 
     data object TornaMaps : Xc2Destination(Campaign.TORNA.mapsId, "Torna $MAPS_LABEL", Icons.Filled.Map)
+
+    /** What the field skills of a player's Blades open. */
+    data object SkillPlanner : Xc2Destination("skill_planner", "Field Skill Planner", Icons.Filled.Handshake)
+
+    /** The items that quests, recipes and charts ask for, added up. */
+    data object ShoppingList : Xc2Destination("shopping_list", "Shopping List", Icons.Filled.ShoppingCart)
 
     data object BladeCombos : Xc2Destination("blade_combos", "Blade Combo Finder", Icons.Filled.FlashOn)
 
@@ -213,6 +221,8 @@ val drawerLayout: List<DrawerEntry> = listOf(
         label = "Tools & Reference",
         icon = Icons.Filled.Handyman,
         destinations = listOf(
+            Xc2Destination.ShoppingList,
+            Xc2Destination.SkillPlanner,
             Xc2Destination.BladeCombos,
             Xc2Destination.Checklist(Categories.combatGuide, Icons.Filled.TipsAndUpdates),
             Xc2Destination.Checklist(Categories.fieldSkills, Icons.Filled.Extension),

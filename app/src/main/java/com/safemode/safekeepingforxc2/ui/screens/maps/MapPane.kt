@@ -98,10 +98,9 @@ internal fun MapPane(
     val bounds = remember(map) { map.bounds() }
     val viewport = rememberSaveable(map.id, saver = MapViewport.saver(bounds)) { MapViewport(bounds) }
     val counts = remember(map) { map.points.groupingBy { it.kind }.eachCount().toSortedMap() }
-    // A few points are in the data twice over, which would read as two things on one spot.
     // Drawn from the last kind to the first, so the landmarks you steer by stay on top of the rest.
     val shown = remember(map, hidden, heldBack) {
-        map.points.filter { it.kind !in hidden && it !in heldBack }.distinct().asReversed()
+        map.points.filter { it.kind !in hidden && it !in heldBack }.asReversed()
     }
 
     // A link to a single point goes straight to it. Once only, so a rotation keeps the player's own view.

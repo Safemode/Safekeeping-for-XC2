@@ -60,6 +60,7 @@ class MapsTest {
             assertTrue("${map.id} has no points", map.points.isNotEmpty())
             val (left, top, right, bottom) = map.art
             assertTrue("${map.id} has a bad picture area", 0f <= left && left < right && right <= 1000f && 0f <= top && top < bottom && bottom <= 1000f)
+            assertEquals("${map.id} has a point twice", map.points.size, map.points.toSet().size)
             assertTrue(map.points.all { it.x in 0f..1000f && it.y in 0f..1000f })
         }
         val regions = data.maps.map { it.region }
@@ -244,7 +245,7 @@ class MapsTest {
             val view = MapViewport(map.bounds())
             listOf(1f, 3f, 4f).forEach { factor ->
                 view.transform(size, Offset(500f, 800f), Offset.Zero, factor)
-                val stacks = view.stacks(map.points.distinct(), size, 20f)
+                val stacks = view.stacks(map.points, size, 20f)
                 assertTrue(stacks.all { it.size > 1 })
                 assertEquals("a point is in two stacks", stacks.flatten().size, stacks.flatten().toSet().size)
             }
