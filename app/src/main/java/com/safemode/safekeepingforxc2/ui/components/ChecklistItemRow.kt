@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
@@ -36,6 +38,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
+import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 
 /**
  * One entry of any list.
@@ -68,6 +71,10 @@ fun ChecklistItemRow(
     sourceLabel: String? = null,
     /** False on a list where every entry needs the Expansion Pass. */
     showExpansionBadge: Boolean = true,
+    /** False on a list where every entry has the same icon, which would say nothing. */
+    showIcon: Boolean = true,
+    /** Leaves room for an icon on an entry that has none, so its text lines up with the rest of its list. */
+    keepIconSpace: Boolean = false,
     details: (@Composable () -> Unit)? = null
 ) {
     val expandable = onExpandedChange != null && details != null
@@ -95,6 +102,12 @@ fun ChecklistItemRow(
     // A checkbox that takes its own taps brings 48dp of touch target, so the row gives back its
     // start inset to keep the box and the title where a list row has them.
     val tickInPlace = onCheckedChange == null && onTickInPlace != null
+    val textInset = when {
+        onCheckedChange != null -> 16.dp
+        tickInPlace -> 4.dp
+        else -> 0.dp
+    }
+    val icon = if (showIcon) GameIcon.of(item.reference.icon) else null
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -119,17 +132,12 @@ fun ChecklistItemRow(
                     modifier = Modifier.semantics { contentDescription = "Done: ${item.title}" }
                 )
             }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(
-                        start = when {
-                            onCheckedChange != null -> 16.dp
-                            tickInPlace -> 4.dp
-                            else -> 0.dp
-                        }
-                    )
-            ) {
+            if (icon != null) {
+                GameIconImage(icon, Modifier.padding(start = textInset), size = ICON_SIZE)
+            } else if (keepIconSpace) {
+                Spacer(Modifier.padding(start = textInset).width(ICON_SIZE))
+            }
+            Column(modifier = Modifier.weight(1f).padding(start = if (icon != null || keepIconSpace) 12.dp else textInset)) {
                 // Flows rather than a plain Row: a long title with two badges is wider than a phone.
                 FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -231,6 +239,8 @@ fun ExpandButton(
         )
     }
 }
+
+private val ICON_SIZE = 28.dp
 
 const val NEW_GAME_PLUS_BADGE = "NG+"
 const val EXPANSION_BADGE = "Expansion Pass"

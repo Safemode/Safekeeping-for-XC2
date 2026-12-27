@@ -32,7 +32,7 @@ def flat(f):
     return (lon + 180) / 360 * SIZE, (180 - y) / 360 * SIZE
 
 def point(f, p):
-    x, y = flat(f); return {'k': p['k'], 'x': round(x, 1), 'y': round(y, 1), **{a: p[a] for a in ('t', 'e', 's') if p.get(a)}}
+    x, y = flat(f); return {'k': p['k'], 'x': round(x, 1), 'y': round(y, 1), **{a: p[a] for a in ('t', 'e', 's', 'r') if p.get(a)}}
 
 def thin_climbs(points):
     """A ladder or vine is stored at its top and at its bottom, one on the other from above."""

@@ -62,7 +62,7 @@ private fun mapTips(campaign: Campaign) = listOf(
     HelpTip(
         Icons.Outlined.Info,
         "The button at the bottom right opens the legend, where you can show and hide each kind of point. " +
-            "Collection points are shovels, colored by type. More names appear as you zoom in." +
+            "Collection points show what they give, from vegetables to ore. More names appear as you zoom in." +
             if (campaign == Campaign.TORNA) "" else " Enemies start hidden, as there are so many."
     ),
     HelpTip(

@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,8 +28,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.MapKind
-import com.safemode.safekeepingforxc2.ui.theme.color
-import com.safemode.safekeepingforxc2.ui.theme.contentColorOn
 
 /** What each marker on the map means, with a switch for every kind and one for each group of them. */
 @Composable
@@ -122,7 +118,7 @@ private fun KindRow(kind: MapKind, count: Int, shown: Boolean, onToggle: () -> U
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        KindBadge(kind, Modifier.size(24.dp))
+        KindBadge(kind, Modifier.size(28.dp))
         Text(
             text = kind.label,
             style = MaterialTheme.typography.bodyMedium,
@@ -135,13 +131,5 @@ private fun KindRow(kind: MapKind, count: Int, shown: Boolean, onToggle: () -> U
             modifier = Modifier.padding(end = 12.dp)
         )
         Checkbox(checked = shown, onCheckedChange = null)
-    }
-}
-
-/** A marker the way the map draws it. */
-@Composable
-internal fun KindBadge(kind: MapKind, modifier: Modifier = Modifier) {
-    Surface(shape = CircleShape, color = kind.color, contentColor = contentColorOn(kind.color), modifier = modifier) {
-        Icon(kind.icon, contentDescription = null, modifier = Modifier.padding(3.dp))
     }
 }

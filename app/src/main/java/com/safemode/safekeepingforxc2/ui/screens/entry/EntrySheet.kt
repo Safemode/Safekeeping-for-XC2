@@ -29,10 +29,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
+import com.safemode.safekeepingforxc2.ui.components.GameIconImage
 import com.safemode.safekeepingforxc2.ui.components.ItemDetails
 import com.safemode.safekeepingforxc2.ui.components.NEW_GAME_PLUS_BADGE
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.components.TagBadge
+import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 
 /**
  * One entry of another list, opened over the screen that needs it so the player keeps their place.
@@ -66,11 +68,10 @@ fun EntrySheet(
                     )
                 }
             }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = if (trail.size > 1) 4.dp else 16.dp)
-            ) {
+            val inset = if (trail.size > 1) 4.dp else 16.dp
+            val icon = GameIcon.of(item.icon)
+            icon?.let { GameIconImage(it, Modifier.padding(start = inset), size = 36.dp) }
+            Column(modifier = Modifier.weight(1f).padding(start = if (icon != null) 12.dp else inset)) {
                 FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = item.title,

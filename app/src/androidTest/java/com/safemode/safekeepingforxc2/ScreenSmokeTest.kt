@@ -449,6 +449,26 @@ class ScreenSmokeTest {
         picture("map_town")
     }
 
+    /** Lists whose entries are of different kinds show an icon for each. */
+    @Test
+    fun listsShowWhatKindOfThingEachEntryIs() {
+        listOf("shops", "accessories", "collectibles", "pouch_items").forEach { list ->
+            open(list, "items_shops")
+            compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+            compose.waitForIdle()
+            picture("icons_$list")
+        }
+        listOf("rare_blades", "affinity_charts", "driver_arts").forEach { list ->
+            open(list, "blades_drivers")
+            compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+            compose.waitForIdle()
+            picture("icons_$list")
+        }
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.waitForIdle()
+        picture("icons_menu")
+    }
+
     /** Enemies start hidden, and are still picked out when a search or a link asks for them. */
     @Test
     fun anEnemyIsPickedOutOnTheMap() {

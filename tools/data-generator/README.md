@@ -34,6 +34,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
 | `maps.py` | Maps: points, pictures (WebP in `assets/maps`), and the maps each entry is on |
 | `torna.py` | Everything for Torna ~ The Golden Country, maps included. Its files all start with `torna_`. |
+| `icons.py` | The icon of each entry, and the icon pictures (WebP in `res/drawable-nodpi`) from `maps/icons` |
 | `spoilers.py` | What "Hide story spoilers" blanks out, from `hand/spoilers.txt` |
 | `choices.py` | Quest answers and endings from `hand/quest_choices.txt`, for both games |
 | `linker.py`, `navmap.py` | Shared by both games: finding names in a text, and reading positions and pictures |

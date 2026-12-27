@@ -40,7 +40,9 @@ data class ReferenceItem(
     /** What the entry needs that has an entry of its own. */
     val links: List<EntryLink> = emptyList(),
     /** The maps it can be found on. */
-    val maps: List<MapSpot> = emptyList()
+    val maps: List<MapSpot> = emptyList(),
+    /** The id of a game icon that says what kind of thing it is. */
+    val icon: String? = null
 ) {
     /** Everything a search looks at, folded once so typing doesn't redo it for every entry. */
     val searchText: String by lazy(LazyThreadSafetyMode.PUBLICATION) {

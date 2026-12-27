@@ -40,6 +40,8 @@ data class ChecklistUiState(
     val sort: ChecklistSort = ChecklistSort.GROUPED,
     /** Whether any entry names something that can be opened from it. */
     val hasLinks: Boolean = false,
+    /** Whether the entries' icons tell any of them apart. */
+    val showIcons: Boolean = false,
     val isLoading: Boolean = true
 ) {
     val isSearching: Boolean get() = query.isNotBlank()
@@ -112,6 +114,7 @@ class ChecklistViewModel(
             totalCount = items.size,
             sort = display.sort,
             hasLinks = items.any { it.reference.links.isNotEmpty() },
+            showIcons = items.asSequence().mapNotNull { it.reference.icon }.distinct().take(2).count() == 2,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default).stateIn(

@@ -44,11 +44,13 @@ import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.ElementChips
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
+import com.safemode.safekeepingforxc2.ui.components.GameIconImage
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
+import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 
 private fun listTips(campaign: Campaign) = listOf(
     HelpTip(Icons.Outlined.TouchApp, "Pick a Blade to open its chart."),
@@ -234,7 +236,10 @@ private fun BladeCard(row: BladeRow, onClick: () -> Unit, modifier: Modifier = M
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Text(
+            // The three weapons without an icon leave the line as it was.
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                GameIcon.ofWeapon(row.blade.weapon)?.let { GameIconImage(it, Modifier.padding(end = 8.dp), size = 24.dp) }
+                Text(
                 text = listOfNotNull(
                     row.blade.element,
                     row.blade.weapon,
@@ -242,9 +247,9 @@ private fun BladeCard(row: BladeRow, onClick: () -> Unit, modifier: Modifier = M
                     "Awakened".takeIf { row.isAwakened }
                 ).joinToString(" - "),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp)
-            )
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             row.matchingRequirements.take(MAX_MATCH_LINES).forEach { requirement ->
                 Text(
                     text = requirement,

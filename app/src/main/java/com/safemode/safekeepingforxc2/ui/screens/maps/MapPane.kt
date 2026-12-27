@@ -242,7 +242,7 @@ private fun PointCard(
     ) {
         Column(modifier = Modifier.padding(bottom = 8.dp)) {
             Row(modifier = Modifier.padding(start = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                KindBadge(point.kind, Modifier.size(28.dp))
+                PointBadge(point, Modifier.size(32.dp))
                 Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -254,7 +254,7 @@ private fun PointCard(
                     }
                     if (point.name != null) {
                         Text(
-                            text = point.kind.single,
+                            text = point.label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

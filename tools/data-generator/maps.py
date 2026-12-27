@@ -141,7 +141,8 @@ def enemy(f, x, area):
         when_ += chapters(r) + ([TIMES[r['POP_TIME']]] if r['POP_TIME'] in TIMES else []) + weather(r, area)
     else: when_ = []
     if x['data'].get('quest') and not when_: when_ = ['Only during a quest or the story']
-    return dict(k='enemy', t=', '.join(names), e=e, s=lines + when_)
+    ranks = [BY_ID[FOES[norm(n)]].get('tag') for n in names if norm(n) in FOES]
+    return dict(k='enemy', t=', '.join(names), e=e, s=lines + when_, r='boss' if 'Boss' in ranks else 'unique' if 'Unique' in ranks else None)
 MAKE = {'CollectionPoint': collect, 'Location': place, 'TreasurePoint': chest, 'TombstonePoint': tomb, 'SalvagePoint': salvage, 'Quest': quest,
     'HeartToHeart': heart, 'ClimbingPoint': lambda x: dict(k='climb'), 'ElevatorPoint': lambda x: dict(k='elevator'),
     'InteractionPoint': spot, 'JumpPoint': leap, 'WarpPoint': leap, 'Shop': shop, 'Exchange': shop, 'AuxCoreShop': shop, 'Inn': shop}

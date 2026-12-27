@@ -41,6 +41,8 @@ data class MapPoint(
     /** The entry about it, when a list has one. */
     @Json(name = "c") val categoryId: String? = null,
     @Json(name = "i") val itemId: String? = null,
+    /** "unique" or "boss" for an enemy that is one. */
+    @Json(name = "r") val rank: String? = null,
     val dlc: Boolean = false,
     val ng: Boolean = false,
     val sw2: Boolean = false
@@ -48,6 +50,17 @@ data class MapPoint(
     val kind: MapKind get() = MapKind.of(kindId)
 
     val title: String get() = name ?: kind.single
+
+    /** What kind of thing it is, for the line under its name. */
+    val label: String
+        get() = when (rank) {
+            "boss" -> "Boss"
+            "unique" -> "Unique monster"
+            else -> kind.single
+        }
+
+    /** Something a quest asks for, rather than where the quest starts. */
+    val isObjective: Boolean get() = kind == MapKind.QUEST && lines.isNotEmpty()
 
     val entry: EntryLink? get() = if (categoryId == null || itemId == null) null else EntryLink(title, categoryId, itemId)
 }
