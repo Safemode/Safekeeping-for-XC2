@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.domain.ProgressCount
 import com.safemode.safekeepingforxc2.ui.components.GameIconImage
 
@@ -45,6 +47,9 @@ fun AppDrawerContent(
     /** The ids of the groups that are open. Every other group is collapsed. */
     expandedGroups: Set<String>,
     onToggleGroup: (groupId: String) -> Unit,
+    /** How far the player is, while story spoilers are hidden. */
+    storyReached: StoryChapter?,
+    onChapterClick: () -> Unit,
     /** Opens the feedback options. Not a screen, so it never shows as selected. */
     onFeedbackClick: () -> Unit
 ) {
@@ -68,6 +73,16 @@ fun AppDrawerContent(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
+            storyReached?.let { chapter ->
+                NavigationDrawerItem(
+                    label = { Text("Your chapter") },
+                    icon = { Icon(Icons.Filled.Flag, contentDescription = null) },
+                    badge = { Text(text = chapter.label, style = MaterialTheme.typography.labelLarge) },
+                    selected = false,
+                    onClick = onChapterClick,
+                    modifier = Modifier.drawerRow().testTag(drawerTag("chapter"))
+                )
+            }
             drawerLayout.forEach { entry ->
                 when (entry) {
                     is DrawerEntry.Single ->

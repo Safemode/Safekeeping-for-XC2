@@ -31,12 +31,13 @@ import com.safemode.safekeepingforxc2.ui.components.HideFoundToggle
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
+import com.safemode.safekeepingforxc2.ui.components.sectionTip
 import kotlinx.coroutines.launch
 
 private sealed interface TimelineRow {
     val key: String
 
-    data class Chapter(val label: String, val done: String) : TimelineRow {
+    data class Chapter(val label: String, val done: String, val isOpen: Boolean) : TimelineRow {
         override val key get() = "chapter_$label"
     }
 
@@ -45,10 +46,12 @@ private sealed interface TimelineRow {
     }
 }
 
-private fun timelineRows(chapters: List<TimelineChapter>): List<TimelineRow> =
+private fun timelineRows(chapters: List<TimelineChapter>, closed: Set<String>): List<TimelineRow> =
     chapters.flatMap { chapter ->
-        listOf(TimelineRow.Chapter(chapter.chapter.label, "${chapter.doneCount} / ${chapter.totalCount}")) +
-            chapter.items.map { TimelineRow.Entry(it) }
+        val label = chapter.chapter.label
+        val open = label !in closed
+        listOf(TimelineRow.Chapter(label, "${chapter.doneCount} / ${chapter.totalCount}", open)) +
+            if (open) chapter.items.map { TimelineRow.Entry(it) } else emptyList()
     }
 
 private val TIPS = listOf(
@@ -57,7 +60,8 @@ private val TIPS = listOf(
         "Quests, heart-to-hearts, Merc Missions and unique monsters under the chapter that opens " +
             "them. Tick an entry here, or tap the row to open it in its own list. Entries with no " +
             "chapter in the game data are only in their own lists."
-    )
+    ),
+    sectionTip(canTick = false)
 )
 
 @Composable
@@ -68,7 +72,7 @@ fun ChapterTimelineScreen(
     viewModel: ChapterTimelineViewModel = viewModel(factory = ChapterTimelineViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val rows = remember(state.chapters) { timelineRows(state.chapters) }
+    val rows = remember(state.chapters, state.closedChapters) { timelineRows(state.chapters, state.closedChapters) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
@@ -92,9 +96,13 @@ fun ChapterTimelineScreen(
                     .weight(1f)
                     .padding(vertical = 12.dp)
             )
+            val labels = state.chapters.map { it.chapter.label }
             SectionJump(
-                sections = state.chapters.map { it.chapter.label },
+                sections = labels,
+                closed = state.closedChapters,
+                onSetAllOpen = { viewModel.setChaptersOpen(labels, it) },
                 onJump = { label ->
+                    if (label in state.closedChapters) viewModel.setChaptersOpen(listOf(label), true)
                     val index = rows.indexOfFirst { it is TimelineRow.Chapter && it.label == label }
                     if (index >= 0) scope.launch { listState.scrollToItem(index) }
                 }
@@ -112,7 +120,13 @@ fun ChapterTimelineScreen(
         LazyColumn(state = listState) {
             items(rows, key = { it.key }, contentType = { it::class }) { row ->
                 when (row) {
-                    is TimelineRow.Chapter -> SectionHeader(row.label, trailing = row.done)
+                    is TimelineRow.Chapter -> SectionHeader(
+                        title = row.label,
+                        trailing = row.done,
+                        open = row.isOpen,
+                        onOpenChange = { viewModel.setChaptersOpen(listOf(row.label), it) }
+                    )
+
                     is TimelineRow.Entry -> {
                         val entry = row.entry
                         ChecklistItemRow(

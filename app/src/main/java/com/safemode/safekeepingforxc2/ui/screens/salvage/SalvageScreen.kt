@@ -43,6 +43,7 @@ import com.safemode.safekeepingforxc2.data.reference.MapSpot
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
 import com.safemode.safekeepingforxc2.data.reference.asPercent
+import com.safemode.safekeepingforxc2.domain.SectionState
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.DetailPanel
@@ -55,11 +56,15 @@ import com.safemode.safekeepingforxc2.ui.components.MapSpots
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
+import com.safemode.safekeepingforxc2.ui.components.SectionClearDialog
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
+import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
+import com.safemode.safekeepingforxc2.ui.components.sectionTip
 import kotlinx.coroutines.launch
 
 private val TIPS = listOf(
+    sectionTip(canTick = true),
     HelpTip(
         Icons.Outlined.Info,
         "Open a point and pick a cylinder to see its odds. Chest and Enemies are the chance of each " +
@@ -82,7 +87,7 @@ private val TIPS = listOf(
 private sealed interface SalvageListRow {
     val key: String
 
-    data class Area(val name: String, val done: String?) : SalvageListRow {
+    data class Area(val name: String, val isOpen: Boolean, val state: SectionState?) : SalvageListRow {
         override val key get() = "area_$name"
     }
 
@@ -113,13 +118,16 @@ fun SalvageScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    val rows = remember(state.rows, state.hideFound, state.query) {
-        val countAreas = !state.hideFound && state.query.isBlank()
+    // A search looks inside closed areas too.
+    val isSearching = state.query.isNotBlank()
+    val rows = remember(state) {
         state.rows.groupBy { it.point.area }.flatMap { (area, points) ->
-            val done = if (countAreas) "${points.count { it.item.isChecked }} / ${points.size}" else null
-            listOf(SalvageListRow.Area(area, done)) + points.map { SalvageListRow.Point(it) }
+            val open = isSearching || area !in state.closedAreas
+            listOf(SalvageListRow.Area(area, open, state.areas[area].takeUnless { isSearching })) +
+                if (open) points.map { SalvageListRow.Point(it) } else emptyList()
         }
     }
+    val ticker = rememberSectionTicker(onSet = viewModel::setChecked)
 
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
     SearchDismissEffect(
@@ -131,6 +139,11 @@ fun SalvageScreen(
     LaunchedEffect(focusPointId) { focusPointId?.let(viewModel::reveal) }
     var focusApplied by rememberSaveable(focusPointId) { mutableStateOf(false) }
     val focusIndex = remember(rows, focusPointId) { rows.indexOfFirst { it.key == focusPointId } }
+    LaunchedEffect(focusPointId, state.isLoading) {
+        if (state.isLoading || focusApplied) return@LaunchedEffect
+        val area = state.areas.values.firstOrNull { focusPointId in it.checkedIds || focusPointId in it.uncheckedIds }
+        if (area != null && area.title in state.closedAreas) viewModel.setAreasOpen(listOf(area.title), true)
+    }
     LaunchedEffect(focusPointId, focusIndex >= 0) {
         if (focusPointId == null || focusIndex < 0 || focusApplied) return@LaunchedEffect
         focusApplied = true
@@ -146,9 +159,13 @@ fun SalvageScreen(
             onReset = { showReset = true },
             action = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    val areas = rows.filterIsInstance<SalvageListRow.Area>().map { it.name }
                     SectionJump(
-                        sections = rows.filterIsInstance<SalvageListRow.Area>().map { it.name },
+                        sections = areas,
+                        closed = state.closedAreas,
+                        onSetAllOpen = { open: Boolean -> viewModel.setAreasOpen(areas, open) }.takeUnless { isSearching },
                         onJump = { area ->
+                            if (area in state.closedAreas) viewModel.setAreasOpen(listOf(area), true)
                             val index = rows.indexOfFirst { it is SalvageListRow.Area && it.name == area }
                             if (index >= 0) scope.launch { listState.scrollToItem(LEADING_ITEMS + index) }
                         }
@@ -196,7 +213,16 @@ fun SalvageScreen(
             }
             items(rows.size, key = { rows[it].key }, contentType = { rows[it]::class }) { index ->
                 when (val row = rows[index]) {
-                    is SalvageListRow.Area -> SectionHeader(row.name, trailing = row.done)
+                    is SalvageListRow.Area -> SectionHeader(
+                        title = row.name,
+                        trailing = row.state?.progress,
+                        open = row.isOpen,
+                        onOpenChange = { open: Boolean -> viewModel.setAreasOpen(listOf(row.name), open) }
+                            .takeUnless { isSearching },
+                        checks = row.state,
+                        onCheckAll = ticker::toggle
+                    )
+
                     is SalvageListRow.Point -> {
                         val id = row.row.item.id
                         ChecklistItemRow(
@@ -239,6 +265,8 @@ fun SalvageScreen(
             }
         }
     }
+
+    SectionClearDialog(ticker, onClear = { viewModel.setChecked(it, false) })
 
     if (showReset) {
         AlertDialog(

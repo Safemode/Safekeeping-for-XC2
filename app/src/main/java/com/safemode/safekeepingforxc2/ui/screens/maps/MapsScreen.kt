@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,10 +39,13 @@ import com.safemode.safekeepingforxc2.data.reference.foldForSearch
 import com.safemode.safekeepingforxc2.data.reference.pointsAbout
 import com.safemode.safekeepingforxc2.data.reference.pointsMatching
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
+import com.safemode.safekeepingforxc2.ui.components.MIN_JUMP_SECTIONS
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+import com.safemode.safekeepingforxc2.ui.components.SectionJump
+import kotlinx.coroutines.launch
 
 private fun listTips(campaign: Campaign) = listOf(
     HelpTip(Icons.Outlined.TouchApp, "Pick a map to open it."),
@@ -101,6 +105,7 @@ fun MapsScreen(
     var selectedIndex by rememberSaveable(openMapId) { mutableStateOf<Int?>(null) }
     var legendOpen by rememberSaveable(openMapId) { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
     val highlight = remember(map, focus, focusCleared, searched) {
         when {
@@ -168,12 +173,33 @@ fun MapsScreen(
         )
 
         else -> Column(modifier = modifier.fillMaxSize()) {
-            SearchField(
-                query = query,
-                onQueryChange = viewModel::setQuery,
-                placeholder = "Search maps, locations or items",
-                modifier = Modifier.padding(top = 12.dp)
-            )
+            val byRegion = remember(state.rows) { state.rows.groupBy { it.map.region } }
+            val regions = byRegion.keys.toList()
+            val closed = if (state.isSearching) emptySet() else state.closedRegions
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SearchField(
+                    query = query,
+                    onQueryChange = viewModel::setQuery,
+                    placeholder = "Search maps or items",
+                    modifier = Modifier.weight(1f).padding(top = 12.dp)
+                )
+                if (regions.size >= MIN_JUMP_SECTIONS) {
+                    SectionJump(
+                        sections = regions,
+                        closed = closed,
+                        onSetAllOpen = { open: Boolean -> viewModel.setRegionsOpen(regions, open) }
+                            .takeUnless { state.isSearching },
+                        onJump = { region ->
+                            if (region in closed) viewModel.setRegionsOpen(listOf(region), true)
+                            // One row for each region before it, and its maps where it is open.
+                            val index = regions.takeWhile { it != region }
+                                .sumOf { 1 + if (it in closed) 0 else byRegion.getValue(it).size }
+                            scope.launch { listState.scrollToItem(index) }
+                        },
+                        modifier = Modifier.padding(end = 4.dp)
+                    )
+                }
+            }
             HorizontalDivider()
             if (state.rows.isEmpty()) {
                 Text(
@@ -188,9 +214,18 @@ fun MapsScreen(
                 )
             }
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                state.rows.groupBy { it.map.region }.forEach { (region, rows) ->
-                    item(key = "region_$region") { SectionHeader(region) }
-                    items(rows, key = { it.map.id }) { row ->
+                byRegion.forEach { (region, rows) ->
+                    val open = region !in closed
+                    item(key = "region_$region") {
+                        SectionHeader(
+                            title = region,
+                            trailing = "${rows.size}",
+                            open = open,
+                            onOpenChange = { it: Boolean -> viewModel.setRegionsOpen(listOf(region), it) }
+                                .takeUnless { state.isSearching }
+                        )
+                    }
+                    if (open) items(rows, key = { it.map.id }) { row ->
                         MapListRow(
                             row = row,
                             onClick = {

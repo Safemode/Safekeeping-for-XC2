@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -54,13 +54,16 @@ import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.ChartColumn
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
+import com.safemode.safekeepingforxc2.domain.SectionState
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.CountStepper
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
 import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
+import com.safemode.safekeepingforxc2.ui.components.SectionClearDialog
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
+import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.theme.color
 
 /** "Special 1: Flame Nova", or plain "Affinity" for the spoke that has no name of its own. */
@@ -78,13 +81,17 @@ internal fun BladeChartPane(
     onShowAll: () -> Unit,
     onUnlockedChange: (NodeState, Boolean) -> Unit,
     onCountChange: (NodeState, Int) -> Unit,
-    onUnlockAll: (List<NodeState>) -> Unit,
+    onSetUnlocked: (nodeIds: List<String>, unlocked: Boolean) -> Unit,
+    onLockAll: (nodeIds: List<String>) -> Unit,
     onReset: (ChartState) -> Unit,
     onOpenLink: (EntryLink) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val selected = chart.nodes.firstOrNull { it.id == selectedId }
     var showReset by rememberSaveable { mutableStateOf(false) }
+    // Closed for this visit only: every Blade has skills of its own.
+    var closedSections by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val ticker = rememberSectionTicker(done = "unlocked", onSet = onSetUnlocked)
 
     val sections = remember(chart.nodes, order) {
         when (order) {
@@ -141,9 +148,8 @@ internal fun BladeChartPane(
             onUnlockedChange = onUnlockedChange,
             onCountChange = onCountChange,
             onOpenLink = onOpenLink,
-            onUnlockUpTo = { node ->
-                onUnlockAll(chart.nodes.filter { it.column == node.column && it.node.ring <= node.node.ring })
-            }
+            unlocks = remember(chart.nodes, selected) { selected?.let { unlocksFrom(it, chart.nodes) }.orEmpty() },
+            onUnlock = { ticker.tick(it.nodeIds, it.title) }
         )
     }
     val picture: @Composable (Dp) -> Unit = { maxSize ->
@@ -160,10 +166,20 @@ internal fun BladeChartPane(
     }
     val nodeList: LazyListScope.() -> Unit = {
         sections.forEach { (title, nodes) ->
+            val open = title !in closedSections
             item(key = "section_$title") {
-                SectionHeader(title, trailing = "${nodes.count { it.isUnlocked }} / ${nodes.size}")
+                val (unlocked, locked) = nodes.partition { it.isUnlocked }
+                val section = SectionState(title, unlocked.map { it.id }, locked.map { it.id })
+                SectionHeader(
+                    title = title,
+                    trailing = section.progress,
+                    open = open,
+                    onOpenChange = { closedSections = if (it) closedSections - title else closedSections + title },
+                    checks = section,
+                    onCheckAll = ticker::toggle
+                )
             }
-            items(nodes, key = { it.id }) { state ->
+            if (open) items(nodes, key = { it.id }) { state ->
                 NodeRow(
                     state = state,
                     showSkill = order == NodeOrder.RING,
@@ -243,6 +259,10 @@ internal fun BladeChartPane(
         }
     }
 
+    SectionClearDialog(ticker, onClear = onLockAll, verb = "Lock") {
+        "All $it nodes in it will be locked and their counts cleared. This can't be undone."
+    }
+
     if (showReset) {
         AlertDialog(
             onDismissRequest = { showReset = false },
@@ -291,6 +311,25 @@ private fun ChartLegend() {
     }
 }
 
+/** Several nodes the card of one can unlock together. [nodeIds] are the ones still locked. */
+internal data class GroupUnlock(val label: String, val title: String, val nodeIds: List<String>)
+
+/** Leaves out what would do the same as another: at the end of a skill, up to here is all of it. */
+internal fun unlocksFrom(node: NodeState, nodes: List<NodeState>): List<GroupUnlock> {
+    val skill = nodes.filter { it.column == node.column }
+    val upToHere = skill.filter { it.node.ring <= node.node.ring }
+    val skillName = node.column.name
+    return listOfNotNull(
+        GroupUnlock("Unlock up to here", skillName, upToHere.locked())
+            .takeIf { node.node.ring > 1 && !node.isUnlocked && upToHere.size < skill.size },
+        GroupUnlock("Unlock whole skill", skillName, skill.locked()),
+        GroupUnlock("Unlock whole ring", "Ring ${node.node.ring}", nodes.filter { it.node.ring == node.node.ring }.locked())
+    ).filter { it.nodeIds.isNotEmpty() }
+}
+
+private fun List<NodeState>.locked(): List<String> = filterNot { it.isUnlocked }.map { it.id }
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SelectedNodeCard(
     state: NodeState?,
@@ -298,7 +337,8 @@ private fun SelectedNodeCard(
     onUnlockedChange: (NodeState, Boolean) -> Unit,
     onCountChange: (NodeState, Int) -> Unit,
     onOpenLink: (EntryLink) -> Unit,
-    onUnlockUpTo: (NodeState) -> Unit
+    unlocks: List<GroupUnlock>,
+    onUnlock: (GroupUnlock) -> Unit
 ) {
     Card(
         modifier = Modifier
@@ -350,12 +390,12 @@ private fun SelectedNodeCard(
                     label = state.node.requirement.orEmpty()
                 )
             }
-            Row {
+            FlowRow {
                 TextButton(onClick = { onUnlockedChange(state, !state.isUnlocked) }) {
                     Text(if (state.isUnlocked) "Lock" else "Unlock")
                 }
-                if (state.node.ring > 1 && !state.isUnlocked) {
-                    TextButton(onClick = { onUnlockUpTo(state) }) { Text("Unlock up to here") }
+                unlocks.forEach { unlock ->
+                    TextButton(onClick = { onUnlock(unlock) }) { Text(unlock.label) }
                 }
             }
         }

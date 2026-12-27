@@ -36,6 +36,8 @@ data class FavoriteEntry(
 data class FavoritesUiState(
     val entries: List<FavoriteEntry> = emptyList(),
     val sort: FavoritesSort = FavoritesSort.DEFAULT,
+    /** The names of the lists the player has closed here. */
+    val closedLists: Set<String> = emptySet(),
     val isLoading: Boolean = true
 ) {
     val totalCount: Int get() = entries.size
@@ -62,8 +64,9 @@ class FavoritesViewModel(
         checklistRepository.observeCheckedByCategory(),
         sort,
         // Which spoilers are hidden decides what the entries say, so a change has to run this again.
-        settingsRepository.storyReached
-    ) { favorites, checked, sort, _ ->
+        settingsRepository.storyReached,
+        settingsRepository.closedSections(FAVORITES_SORT_KEY)
+    ) { favorites, checked, sort, _, closed ->
         val byCategory = favorites.groupBy { it.categoryId }
         val entries = listCategories.flatMap { category ->
             val starred = byCategory[category.id] ?: return@flatMap emptyList()
@@ -81,7 +84,7 @@ class FavoritesViewModel(
                 }
             }
         }
-        FavoritesUiState(entries = entries.inOrder(sort), sort = sort, isLoading = false)
+        FavoritesUiState(entries = entries.inOrder(sort), sort = sort, closedLists = closed, isLoading = false)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FavoritesUiState())
 
@@ -92,6 +95,10 @@ class FavoritesViewModel(
     fun setChecked(entry: FavoriteEntry, checked: Boolean) {
         if (!entry.canTick) return
         viewModelScope.launch { checklistRepository.setChecked(entry.categoryId, entry.item.id, checked) }
+    }
+
+    fun setListsOpen(labels: Collection<String>, open: Boolean) {
+        viewModelScope.launch { settingsRepository.setSectionsOpen(FAVORITES_SORT_KEY, labels, open) }
     }
 
     fun setSort(sort: FavoritesSort) {

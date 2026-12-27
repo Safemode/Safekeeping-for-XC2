@@ -76,6 +76,11 @@ private val CHART_TIPS = listOf(
         Icons.Outlined.Info,
         "Use the plus and minus to count towards a requirement. The node unlocks itself at the " +
             "last one. A ring opens once its Affinity node is unlocked."
+    ),
+    HelpTip(
+        Icons.Outlined.TouchApp,
+        "The box on a banner in the list unlocks everything under it. Order the list by skill or by ring " +
+            "to choose which. A node's card can do the same. Tap a banner to close or open it."
     )
 )
 
@@ -131,7 +136,8 @@ fun AffinityChartsScreen(
             onShowAll = { openBladeId = null },
             onUnlockedChange = viewModel::setUnlocked,
             onCountChange = viewModel::setCount,
-            onUnlockAll = viewModel::unlockAll,
+            onSetUnlocked = viewModel::setUnlocked,
+            onLockAll = viewModel::lockAll,
             onReset = viewModel::resetChart,
             onOpenLink = onOpenLink,
             modifier = modifier

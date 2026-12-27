@@ -29,13 +29,18 @@ data class DriverState(val id: String, val name: String, val skills: List<SkillS
     val remainingSp: Int get() = totalSp - spentSp
 }
 
-data class DriverChartsUiState(val drivers: List<DriverState> = emptyList(), val isLoading: Boolean = true)
+data class DriverChartsUiState(
+    val drivers: List<DriverState> = emptyList(),
+    /** The columns the player has closed, for every Driver alike. */
+    val closedSections: Set<String> = emptySet(),
+    val isLoading: Boolean = true
+)
 
 class DriverChartsViewModel(
     private val campaign: Campaign,
     reference: ReferenceRepository,
     private val repository: ChecklistRepository,
-    settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     /** Where the ticks are kept. */
@@ -44,11 +49,13 @@ class DriverChartsViewModel(
     val uiState = combine(
         reference.observeDriverCharts(campaign),
         repository.observeChecked(routeId),
-        settingsRepository.contentFilter
-    ) { charts, learned, content ->
+        settingsRepository.contentFilter,
+        settingsRepository.closedSections(routeId)
+    ) { charts, learned, content, closed ->
         DriverChartsUiState(
             drivers = charts.filter { campaign == Campaign.MAIN || content.expansionPass }
                 .map { driverState(it, learned, includeSecondPage = content.newGamePlus) },
+            closedSections = closed,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default)
@@ -56,6 +63,14 @@ class DriverChartsViewModel(
 
     fun setLearned(skillId: String, learned: Boolean) {
         viewModelScope.launch { repository.setChecked(routeId, skillId, learned) }
+    }
+
+    fun setLearned(skillIds: List<String>, learned: Boolean) {
+        viewModelScope.launch { repository.setChecked(routeId, skillIds, learned) }
+    }
+
+    fun setSectionsOpen(sections: Collection<String>, open: Boolean) {
+        viewModelScope.launch { settingsRepository.setSectionsOpen(routeId, sections, open) }
     }
 
     fun reset(driver: DriverState) {

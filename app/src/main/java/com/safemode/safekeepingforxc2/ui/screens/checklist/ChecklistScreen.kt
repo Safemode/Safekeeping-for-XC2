@@ -39,6 +39,7 @@ import com.safemode.safekeepingforxc2.data.reference.ChecklistCategory
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
+import com.safemode.safekeepingforxc2.domain.SectionState
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.FOUND_ITEMS
@@ -50,9 +51,12 @@ import com.safemode.safekeepingforxc2.ui.components.MIN_JUMP_SECTIONS
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchDismissEffect
 import com.safemode.safekeepingforxc2.ui.components.SearchField
+import com.safemode.safekeepingforxc2.ui.components.SectionClearDialog
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
+import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
+import com.safemode.safekeepingforxc2.ui.components.sectionTip
 import com.safemode.safekeepingforxc2.ui.util.rememberLeadingItemsScrollRoom
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -69,7 +73,8 @@ private val LINK_TIP = HelpTip(
 private sealed interface ChecklistRow {
     val key: String
 
-    data class Section(val title: String, val done: String?) : ChecklistRow {
+    /** [state] is null during a search, when the rows under it are only part of the section. */
+    data class Section(val title: String, val isOpen: Boolean, val state: SectionState?) : ChecklistRow {
         override val key get() = "section_$title"
     }
 
@@ -79,10 +84,11 @@ private sealed interface ChecklistRow {
 }
 
 /** groupBy keeps insertion order, so sections appear in the order the list has them. */
-private fun checklistRows(items: List<ChecklistItem>, countDone: Boolean): List<ChecklistRow> =
-    items.groupBy { it.section }.flatMap { (section, entries) ->
-        val done = if (countDone) "${entries.count { it.isChecked }} / ${entries.size}" else null
-        listOfNotNull(section?.let { ChecklistRow.Section(it, done) }) + entries.map { ChecklistRow.Entry(it) }
+private fun checklistRows(state: ChecklistUiState): List<ChecklistRow> =
+    state.visibleItems.groupBy { it.section }.flatMap { (section, entries) ->
+        val open = state.isSearching || section !in state.closedSections
+        val header = section?.let { ChecklistRow.Section(it, open, state.sections[it].takeUnless { state.isSearching }) }
+        listOfNotNull(header) + if (open) entries.map { ChecklistRow.Entry(it) } else emptyList()
     }
 
 @Composable
@@ -116,11 +122,10 @@ fun ChecklistScreen(
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
-    // Per-section counts only make sense while every row of the section is there to be counted.
-    val countSections = category.trackProgress && !state.hideFound && !state.isSearching
     // Flattened once so section headers and rows share one index space - the only way to scroll to
     // a given item without guessing how many headers sit above it.
-    val rows = remember(state.visibleItems, countSections) { checklistRows(state.visibleItems, countSections) }
+    val rows = remember(state) { checklistRows(state) }
+    val ticker = rememberSectionTicker(onSet = viewModel::setChecked)
     val sections = remember(rows) { rows.filterIsInstance<ChecklistRow.Section>().map { it.title } }
 
     // The search field and the divider, which lead the list as items of it. They scroll away with
@@ -129,9 +134,10 @@ fun ChecklistScreen(
     val leadingItemCount = 2
 
     ScreenHelpEffect(
-        tips = remember(category, state.hasLinks) {
+        tips = remember(category, state.hasLinks, sections.isEmpty()) {
             listOfNotNull(
                 category.note?.let { HelpTip(Icons.Outlined.Info, it) },
+                sectionTip(category.trackProgress).takeIf { sections.isNotEmpty() },
                 LINK_TIP.takeIf { state.hasLinks }
             )
         },
@@ -171,6 +177,12 @@ fun ChecklistScreen(
         viewModel.reveal(target)
         if (!focusApplied) viewModel.setQuery("")
     }
+    // A link opens the section its entry is in. The rows follow, and the scroll waits for them.
+    LaunchedEffect(focusItemId, state.isLoading) {
+        if (state.isLoading || focusApplied) return@LaunchedEffect
+        val section = state.sections.values.firstOrNull { focusItemId in it.checkedIds || focusItemId in it.uncheckedIds }
+        if (section != null && section.title in state.closedSections) viewModel.setSectionsOpen(listOf(section.title), true)
+    }
     LaunchedEffect(focusItemId, focusReady) {
         if (!focusReady || focusApplied) return@LaunchedEffect
         val target = focusItemId ?: return@LaunchedEffect
@@ -194,7 +206,10 @@ fun ChecklistScreen(
             if (sections.size >= MIN_JUMP_SECTIONS) {
                 SectionJump(
                     sections = sections,
+                    closed = state.closedSections,
+                    onSetAllOpen = { open: Boolean -> viewModel.setSectionsOpen(sections, open) }.takeUnless { state.isSearching },
                     onJump = { section ->
+                        if (section in state.closedSections) viewModel.setSectionsOpen(listOf(section), true)
                         val index = rows.indexOfFirst { it is ChecklistRow.Section && it.title == section }
                         if (index >= 0) scope.launch { listState.scrollToItem(leadingItemCount + index) }
                     }
@@ -284,7 +299,16 @@ fun ChecklistScreen(
 
             items(rows, key = { it.key }, contentType = { it::class }) { row ->
                 when (row) {
-                    is ChecklistRow.Section -> SectionHeader(row.title, trailing = row.done)
+                    is ChecklistRow.Section -> SectionHeader(
+                        title = row.title,
+                        trailing = row.state?.let { if (category.trackProgress) it.progress else "${it.total}" },
+                        open = row.isOpen,
+                        onOpenChange = { open: Boolean -> viewModel.setSectionsOpen(listOf(row.title), open) }
+                            .takeUnless { state.isSearching },
+                        checks = row.state.takeIf { category.trackProgress },
+                        onCheckAll = ticker::toggle
+                    )
+
                     is ChecklistRow.Entry -> {
                         val entry = row.item
                         Box(
@@ -346,6 +370,8 @@ fun ChecklistScreen(
             item(key = "scroll_room") { Spacer(Modifier.height(scrollRoom)) }
         }
     }
+
+    SectionClearDialog(ticker, onClear = { viewModel.setChecked(it, false) })
 
     if (showResetDialog) {
         AlertDialog(

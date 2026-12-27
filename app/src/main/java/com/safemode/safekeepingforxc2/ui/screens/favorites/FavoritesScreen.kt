@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,14 +26,17 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.ui.components.ChecklistItemRow
+import com.safemode.safekeepingforxc2.ui.components.MIN_JUMP_SECTIONS
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
+import kotlinx.coroutines.launch
 
 /** One rendered row: either a list's name or a starred item. */
 private sealed interface FavoriteRow {
     val key: String
 
-    data class Header(val label: String) : FavoriteRow {
+    data class Header(val label: String, val count: Int, val isOpen: Boolean) : FavoriteRow {
         override val key get() = "header_$label"
     }
 
@@ -52,10 +56,14 @@ private sealed interface FavoriteRow {
  */
 private fun favoriteRows(
     entries: List<FavoriteEntry>,
-    sort: FavoritesSort
+    sort: FavoritesSort,
+    closed: Set<String>
 ): List<FavoriteRow> = when (sort) {
     FavoritesSort.GROUPED -> entries.groupBy { it.categoryId }.flatMap { (_, group) ->
-        listOf(FavoriteRow.Header(group.first().categoryLabel)) + group.map { FavoriteRow.Entry(it) }
+        val label = group.first().categoryLabel
+        val open = label !in closed
+        listOf(FavoriteRow.Header(label, group.size, open)) +
+            if (open) group.map { FavoriteRow.Entry(it) } else emptyList()
     }
 
     FavoritesSort.RECENT -> entries.map { FavoriteRow.Entry(it) }
@@ -79,8 +87,9 @@ fun FavoritesScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
 
-    val rows = remember(state.entries, state.sort) { favoriteRows(state.entries, state.sort) }
+    val rows = remember(state) { favoriteRows(state.entries, state.sort, state.closedLists) }
 
     // Re-ordering shuffles every row, so the old scroll offset means nothing afterwards. The stored
     // order lands after the screen is composed, so the first loaded value is recorded as the
@@ -119,6 +128,19 @@ fun FavoritesScreen(
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
+            val lists = rows.filterIsInstance<FavoriteRow.Header>().map { it.label }
+            if (lists.size >= MIN_JUMP_SECTIONS) {
+                SectionJump(
+                    sections = lists,
+                    closed = state.closedLists,
+                    onSetAllOpen = { viewModel.setListsOpen(lists, it) },
+                    onJump = { label ->
+                        if (label in state.closedLists) viewModel.setListsOpen(listOf(label), true)
+                        val index = rows.indexOfFirst { it is FavoriteRow.Header && it.label == label }
+                        if (index >= 0) scope.launch { listState.scrollToItem(index) }
+                    }
+                )
+            }
             // Rides in the count row's spare width rather than claiming a row of its own, the same
             // way the checklists carry theirs. Hidden while there is nothing to order.
             if (state.totalCount > 0) {
@@ -147,7 +169,13 @@ fun FavoritesScreen(
         LazyColumn(state = listState) {
             items(rows, key = { it.key }) { row ->
                 when (row) {
-                    is FavoriteRow.Header -> SectionHeader(row.label)
+                    is FavoriteRow.Header -> SectionHeader(
+                        title = row.label,
+                        trailing = "${row.count}",
+                        open = row.isOpen,
+                        onOpenChange = { viewModel.setListsOpen(listOf(row.label), it) }
+                    )
+
                     is FavoriteRow.Entry -> {
                         val entry = row.entry
                         ChecklistItemRow(
