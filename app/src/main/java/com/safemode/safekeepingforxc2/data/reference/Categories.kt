@@ -219,8 +219,8 @@ object Categories {
         label = "Field Skills",
         trackProgress = false,
         sorts = setOf(NAME),
-        note = "Levels add up across every Blade engaged in the active party. The level shown for " +
-            "each Blade is the highest its affinity chart reaches."
+        note = "Levels add up across every Blade equipped in the active party, or in the Switch 2 Edition every " +
+            "Blade you have. The level shown for each Blade is the highest its affinity chart reaches."
     )
     val poppiParts = ChecklistCategory(
         id = "poppi_parts",

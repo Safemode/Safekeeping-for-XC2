@@ -7,12 +7,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
 import com.safemode.safekeepingforxc2.data.reference.AFFINITY_CHARTS_ID
+import com.safemode.safekeepingforxc2.data.reference.BladeChart
+import com.safemode.safekeepingforxc2.data.reference.BladeInfo
 import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.SPOILER_BAR
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
+import com.safemode.safekeepingforxc2.domain.ENGAGED_BLADES
 import com.safemode.safekeepingforxc2.domain.SkillPlan
 import com.safemode.safekeepingforxc2.domain.SkillSpot
 import com.safemode.safekeepingforxc2.domain.chestSpots
@@ -43,6 +46,8 @@ data class PlannerUiState(
     val isCustom: Boolean = false,
     /** Counts the levels the Blades can reach, not the ones they have. */
     val fullyGrown: Boolean = false,
+    /** Whether Blades help without being equipped, as in the Switch 2 Edition. */
+    val countsEveryBlade: Boolean = false,
     val possible: List<SkillPlan> = emptyList(),
     val short: List<SkillPlan> = emptyList(),
     val isLoading: Boolean = true
@@ -60,6 +65,8 @@ class SkillPlannerViewModel(
     private val kind = MutableStateFlow(SpotKind.CHESTS)
 
     private data class Spots(val byKind: Map<SpotKind, List<SkillSpot>>)
+
+    private data class Roster(val blades: List<BladeInfo>, val charts: List<BladeChart>, val isSwitch2: Boolean)
 
     private val spots = combine(
         reference.observeItems(listOf(CHESTS, MISSIONS)),
@@ -81,7 +88,8 @@ class SkillPlannerViewModel(
         settings.contentFilter
     ) { blades, charts, filter ->
         // A Blade whose name is still a spoiler is no help as a suggestion.
-        blades.filter { it.name != SPOILER_BAR && filter.includes(it.dlc, it.ng, it.sw2) }.sortedBy { it.name } to charts
+        val known = blades.filter { it.name != SPOILER_BAR && filter.includes(it.dlc, it.ng, it.sw2) }.sortedBy { it.name }
+        Roster(known, charts, filter.switch2)
     }
 
     val uiState = combine(
@@ -90,7 +98,7 @@ class SkillPlannerViewModel(
         checklist.observeCheckedByCategory(),
         settings.skillPlanner,
         kind
-    ) { spots, (blades, charts), checked, planner, kind ->
+    ) { spots, (blades, charts, isSwitch2), checked, planner, kind ->
         val awakened = checked[Categories.rareBlades.id].orEmpty()
         val picked = planner.bladeIds ?: awakened
         val unlocked = if (planner.fullyGrown) null else checked[AFFINITY_CHARTS_ID].orEmpty()
@@ -98,15 +106,19 @@ class SkillPlannerViewModel(
         val team = skilledBlades(mine, charts, unlocked)
         // What a Blade yet to join could do for the player is what it can grow into.
         val rest = skilledBlades(others, charts, null)
+        // Blades still have to be sent on a mission.
+        val countsEveryBlade = isSwitch2 && kind != SpotKind.MISSIONS
+        val limit = if (countsEveryBlade) Int.MAX_VALUE else ENGAGED_BLADES
         val plans = spots.byKind.getValue(kind)
             .filterNot { it.itemId != null && it.itemId in checked[it.categoryId].orEmpty() }
-            .map { it.plan(team, rest) }
+            .map { it.plan(team, rest, limit) }
         val (possible, short) = plans.partition { it.isPossible }
         PlannerUiState(
             kind = kind,
             blades = blades.map { PlannerBlade(it.id, it.name, it.id in picked) },
             isCustom = planner.bladeIds != null,
             fullyGrown = planner.fullyGrown,
+            countsEveryBlade = countsEveryBlade,
             possible = possible,
             short = short.sortedBy { it.missing.values.sum() },
             isLoading = false

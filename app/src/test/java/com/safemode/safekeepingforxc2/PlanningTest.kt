@@ -2,6 +2,7 @@ package com.safemode.safekeepingforxc2
 
 import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
+import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.ENGAGED_BLADES
 import com.safemode.safekeepingforxc2.domain.SkillSpot
@@ -17,9 +18,16 @@ import com.safemode.safekeepingforxc2.domain.plan
 import com.safemode.safekeepingforxc2.domain.recipeNeeds
 import com.safemode.safekeepingforxc2.domain.shoppingList
 import com.safemode.safekeepingforxc2.domain.skilledBlades
+import com.safemode.safekeepingforxc2.ui.screens.planner.PlannerUiState
+import com.safemode.safekeepingforxc2.ui.screens.planner.SkillPlannerViewModel
+import com.safemode.safekeepingforxc2.ui.screens.planner.SpotKind
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -51,6 +59,29 @@ class PlanningTest {
         val plan = spot("Focus" to 10).plan(many)
         assertEquals(ENGAGED_BLADES, plan.team.size)
         assertEquals(mapOf("Focus" to 1), plan.missing)
+    }
+
+    @Test
+    fun `the Switch 2 Edition counts every Blade, equipped or not`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            val settings = SettingsRepository(FakeDataStore())
+            settings.setPlannerBlades(reference.blades().map { it.id }.toSet())
+            settings.setPlannerFullyGrown(true)
+            val checklist = ChecklistRepository(FakeChecklistDao(), FakeCounterDao(), reference, settings.contentFilter)
+            val planner = SkillPlannerViewModel(reference, checklist, settings)
+            suspend fun state(test: (PlannerUiState) -> Boolean) = withTimeout(10_000) { planner.uiState.first { !it.isLoading && test(it) } }
+
+            assertTrue(state { it.countsEveryBlade }.possible.isNotEmpty())
+            planner.setKind(SpotKind.MISSIONS)
+            assertFalse("a mission still has to be given its Blades", state { it.kind == SpotKind.MISSIONS }.countsEveryBlade)
+            planner.setKind(SpotKind.CHESTS)
+            settings.setSwitch2(false)
+            val original = state { it.kind == SpotKind.CHESTS && !it.countsEveryBlade }
+            assertTrue((original.possible + original.short).all { it.team.size <= ENGAGED_BLADES })
+        } finally {
+            Dispatchers.resetMain()
+        }
     }
 
     @Test

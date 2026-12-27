@@ -49,13 +49,19 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 private val TIPS = listOf(
     HelpTip(
         Icons.Outlined.Info,
-        "Shows what your Blades' field skills open between them, and the fewest to engage for it. Levels add up, and " +
-            "$ENGAGED_BLADES Blades fit: three for each of three Drivers. What you have ticked off is left out."
+        "Shows what your Blades' field skills open between them, and the fewest it takes. Levels add up. What you have " +
+            "ticked off is left out."
+    ),
+    HelpTip(
+        Icons.Outlined.Info,
+        "In the Switch 2 Edition every Blade you have counts without being equipped, unless it is out on a Merc Mission. " +
+            "On the original Switch only the $ENGAGED_BLADES equipped in your party do. Turn off Switch 2 Edition in " +
+            "Settings to plan for that."
     ),
     HelpTip(
         Icons.Outlined.Info,
         "It starts with the Blades ticked in Rare Blades, at the levels unlocked in their Affinity Charts. Common " +
-            "Blades have random skills, so they aren't counted."
+            "Blades have random skills, so they aren't counted here, but theirs add to yours in the game."
     ),
     HelpTip(
         Icons.Outlined.Info,
@@ -126,16 +132,28 @@ fun SkillPlannerScreen(
                         FilterChip(selected = kind == state.kind, onClick = { viewModel.setKind(kind) }, label = { Text(kind.label) })
                     }
                 }
+                if (state.kind != SpotKind.MISSIONS) {
+                    Text(
+                        text = if (state.countsEveryBlade) {
+                            "Switch 2 Edition: no need to equip them"
+                        } else {
+                            "Original Switch: equip them in your party, $ENGAGED_BLADES at most"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
             }
         }
         item(key = "possible") {
             SectionHeader("Ready", trailing = "${state.possible.size}", open = possibleOpen, onOpenChange = { possibleOpen = it })
         }
-        if (possibleOpen) plans(state.possible, open)
+        if (possibleOpen) plans(state.possible, state.countsEveryBlade, open)
         item(key = "short") {
             SectionHeader("Skills missing", trailing = "${state.short.size}", open = shortOpen, onOpenChange = { shortOpen = it })
         }
-        if (shortOpen) plans(state.short, open)
+        if (shortOpen) plans(state.short, state.countsEveryBlade, open)
     }
 
     if (picking) {
@@ -148,15 +166,15 @@ fun SkillPlannerScreen(
     }
 }
 
-private fun LazyListScope.plans(plans: List<SkillPlan>, onOpen: (SkillPlan) -> Unit) {
+private fun LazyListScope.plans(plans: List<SkillPlan>, countsEveryBlade: Boolean, onOpen: (SkillPlan) -> Unit) {
     items(plans, key = { it.spot.key }, contentType = { "plan" }) { plan ->
-        PlanRow(plan, onClick = { onOpen(plan) })
+        PlanRow(plan, countsEveryBlade, onClick = { onOpen(plan) })
         HorizontalDivider()
     }
 }
 
 @Composable
-private fun PlanRow(plan: SkillPlan, onClick: () -> Unit) {
+private fun PlanRow(plan: SkillPlan, countsEveryBlade: Boolean, onClick: () -> Unit) {
     fun Map<String, Int>.said() = entries.joinToString(", ") { "${it.key} ${it.value}" }
     // A mission takes any level.
     val isMission = plan.spot.categoryId == Categories.mercMissions.id
@@ -175,7 +193,7 @@ private fun PlanRow(plan: SkillPlan, onClick: () -> Unit) {
         )
         if (plan.team.isNotEmpty()) {
             Text(
-                text = (if (plan.isPossible) "Take " else "You have ") + plan.team.joinToString(", "),
+                text = (if (!plan.isPossible) "You have " else if (countsEveryBlade) "Enough with " else "Take ") + plan.team.joinToString(", "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary
             )
