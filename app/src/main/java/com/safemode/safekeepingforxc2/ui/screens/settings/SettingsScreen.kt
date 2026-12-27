@@ -142,7 +142,7 @@ fun SettingsScreen(
         SwitchRow(
             label = "Switch 2 Edition",
             description = "MOMO and the quests added by the Nintendo Switch 2 Edition. When off they " +
-                "are hidden and left out of every count.",
+                "are hidden and left out of every count, and the Field Skill Planner goes by equipped Blades.",
             checked = switch2,
             onCheckedChange = viewModel::setSwitch2
         )

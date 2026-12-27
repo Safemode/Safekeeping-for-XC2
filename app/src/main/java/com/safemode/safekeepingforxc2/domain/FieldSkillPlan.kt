@@ -8,7 +8,10 @@ import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.NodeGroup
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 
-/** Three Drivers with three Blades each. Their levels in a field skill add up. */
+/**
+ * Three Drivers with three Blades each. Their levels in a field skill add up. The Switch 2 Edition counts every Blade the
+ * player has, equipped or not, so the limit only holds on the original Switch and for who goes on a Merc Mission.
+ */
 const val ENGAGED_BLADES = 9
 
 /** A Blade and the level of each of its field skills. */
@@ -31,7 +34,7 @@ data class SkillSpot(
 /** How a set of Blades does at a spot. */
 data class SkillPlan(
     val spot: SkillSpot,
-    /** The Blades to engage, the most useful first. */
+    /** The Blades it takes, the most useful first. */
     val team: List<String>,
     /** What they still lack: skill to levels. Empty when they can do it. */
     val missing: Map<String, Int>,

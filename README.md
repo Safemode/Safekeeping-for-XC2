@@ -63,8 +63,8 @@ places, chests, items and enemies.
 - Shops, Salvage Treasure, Accessories, Aux Cores with what refines them, Core Chips, Pouch Items, Collectibles,
   Crystals & Boosters and Expansion Pass Gifts
 - Shopping List - what your quests, starred recipes and affinity charts ask for, added up, with where to get each item
-- Field Skill Planner - which chests, field skill spots and Merc Missions your Blades can open between them, who to take,
-  and what is missing
+- Field Skill Planner - which chests, field skill spots and Merc Missions your Blades can open between them, which of
+  them it takes and what is missing. In the Switch 2 Edition they don't have to be equipped
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish
 - Combat & System Guide, Field Skills, Bestiary and Poppi Parts
 - Events Theater - all 372 scenes, to tick off as you unlock them
