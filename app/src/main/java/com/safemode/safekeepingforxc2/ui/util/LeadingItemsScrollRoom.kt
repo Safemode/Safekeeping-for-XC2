@@ -32,7 +32,11 @@ fun rememberLeadingItemsScrollRoom(listState: LazyListState, leadingItemCount: I
     LaunchedEffect(listState, leadingItemCount) {
         snapshotFlow { listState.layoutInfo }.collect { info ->
             roomPx = leadingItemsScrollRoom(
-                visible = info.visibleItemsInfo.map { ItemSpan(it.index, it.offset, it.size) },
+                // A header held at the top is not where it lies in the list, so it is left out or put back.
+                visible = info.visibleItemsInfo.filter { it.index >= listState.firstVisibleItemIndex }.map {
+                    val offset = if (it.index == listState.firstVisibleItemIndex) -listState.firstVisibleItemScrollOffset else it.offset
+                    ItemSpan(it.index, offset, it.size)
+                },
                 leadingItemCount = leadingItemCount,
                 // The last item is the spacer itself, which never counts towards its own height.
                 lastContentIndex = info.totalItemsCount - 2,

@@ -61,6 +61,9 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
+import com.safemode.safekeepingforxc2.ui.util.scrollToRow
+import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.launch
 
 private val TIPS = listOf(
@@ -148,7 +151,7 @@ fun SalvageScreen(
         if (focusPointId == null || focusIndex < 0 || focusApplied) return@LaunchedEffect
         focusApplied = true
         if (focusPointId !in expandedIds) expandedIds = expandedIds + focusPointId
-        listState.scrollToItem(LEADING_ITEMS + focusIndex)
+        listState.scrollToRow(LEADING_ITEMS + focusIndex)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -163,7 +166,10 @@ fun SalvageScreen(
                     SectionJump(
                         sections = areas,
                         closed = state.closedAreas,
-                        onSetAllOpen = { open: Boolean -> viewModel.setAreasOpen(areas, open) }.takeUnless { isSearching },
+                        onSetAllOpen = { open: Boolean ->
+                            if (!open) listState.returnToPinnedHeader()
+                            viewModel.setAreasOpen(areas, open)
+                        }.takeUnless { isSearching },
                         onJump = { area ->
                             if (area in state.closedAreas) viewModel.setAreasOpen(listOf(area), true)
                             val index = rows.indexOfFirst { it is SalvageListRow.Area && it.name == area }
@@ -211,14 +217,16 @@ fun SalvageScreen(
                     )
                 }
             }
-            items(rows.size, key = { rows[it].key }, contentType = { rows[it]::class }) { index ->
-                when (val row = rows[index]) {
+            sectionedItems(rows, isHeader = { it is SalvageListRow.Area }, key = { it.key }) { row ->
+                when (row) {
                     is SalvageListRow.Area -> SectionHeader(
                         title = row.name,
                         trailing = row.state?.progress,
                         open = row.isOpen,
-                        onOpenChange = { open: Boolean -> viewModel.setAreasOpen(listOf(row.name), open) }
-                            .takeUnless { isSearching },
+                        onOpenChange = { open: Boolean ->
+                            if (!open) listState.returnToPinnedHeader(row.key)
+                            viewModel.setAreasOpen(listOf(row.name), open)
+                        }.takeUnless { isSearching },
                         checks = row.state,
                         onCheckAll = ticker::toggle
                     )

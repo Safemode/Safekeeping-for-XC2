@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Info
@@ -46,6 +47,8 @@ import com.safemode.safekeepingforxc2.ui.components.LocalSnackbar
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.StoryChapterDialog
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
+import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.launch
 
 private sealed interface NextRow {
@@ -108,6 +111,7 @@ fun WhatsNextScreen(
     var waitingOpen by rememberSaveable { mutableStateOf(false) }
     var picking by rememberSaveable { mutableStateOf(false) }
     val rows = remember(state, waitingOpen) { nextRows(state.lists, state.chapter, state.closed, waitingOpen) }
+    val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbar.current
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
@@ -152,14 +156,17 @@ fun WhatsNextScreen(
         }
         HorizontalDivider()
 
-        LazyColumn {
-            items(rows, key = { it.key }, contentType = { it::class }) { row ->
+        LazyColumn(state = listState) {
+            sectionedItems(rows, isHeader = { it is NextRow.Header }, key = { it.key }) { row ->
                 when (row) {
                     is NextRow.Header -> SectionHeader(
                         title = row.title,
                         trailing = "${row.count}",
                         open = row.isOpen,
-                        onOpenChange = { if (row.key == WAITING) waitingOpen = it else viewModel.setOpen(row.key, it) }
+                        onOpenChange = {
+                            if (!it) listState.returnToPinnedHeader(row.key)
+                            if (row.key == WAITING) waitingOpen = it else viewModel.setOpen(row.key, it)
+                        }
                     )
 
                     is NextRow.StoryDone -> Column(

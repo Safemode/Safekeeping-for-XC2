@@ -30,6 +30,8 @@ import com.safemode.safekeepingforxc2.ui.components.MIN_JUMP_SECTIONS
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
+import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.launch
 
 /** One rendered row: either a list's name or a starred item. */
@@ -133,7 +135,10 @@ fun FavoritesScreen(
                 SectionJump(
                     sections = lists,
                     closed = state.closedLists,
-                    onSetAllOpen = { viewModel.setListsOpen(lists, it) },
+                    onSetAllOpen = {
+                        if (!it) listState.returnToPinnedHeader()
+                        viewModel.setListsOpen(lists, it)
+                    },
                     onJump = { label ->
                         if (label in state.closedLists) viewModel.setListsOpen(listOf(label), true)
                         val index = rows.indexOfFirst { it is FavoriteRow.Header && it.label == label }
@@ -171,13 +176,16 @@ fun FavoritesScreen(
         }
 
         LazyColumn(state = listState) {
-            items(rows, key = { it.key }) { row ->
+            sectionedItems(rows, isHeader = { it is FavoriteRow.Header }, key = { it.key }) { row ->
                 when (row) {
                     is FavoriteRow.Header -> SectionHeader(
                         title = row.label,
                         trailing = "${row.count}",
                         open = row.isOpen,
-                        onOpenChange = { viewModel.setListsOpen(listOf(row.label), it) }
+                        onOpenChange = {
+                            if (!it) listState.returnToPinnedHeader(row.key)
+                            viewModel.setListsOpen(listOf(row.label), it)
+                        }
                     )
 
                     is FavoriteRow.Entry -> {

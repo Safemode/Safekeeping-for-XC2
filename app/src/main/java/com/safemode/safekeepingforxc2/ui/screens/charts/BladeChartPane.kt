@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -65,6 +66,7 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SortSelector
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.theme.color
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 
 /** "Special 1: Flame Nova", or plain "Affinity" for the spoke that has no name of its own. */
 private val ChartColumn.title: String get() = if (name == kind) name else "$kind: $name"
@@ -164,17 +166,20 @@ internal fun BladeChartPane(
         )
         ChartLegend()
     }
-    val nodeList: LazyListScope.() -> Unit = {
+    val nodeList: LazyListScope.(LazyListState) -> Unit = { listState ->
         sections.forEach { (title, nodes) ->
             val open = title !in closedSections
-            item(key = "section_$title") {
+            stickyHeader(key = "section_$title") {
                 val (unlocked, locked) = nodes.partition { it.isUnlocked }
                 val section = SectionState(title, unlocked.map { it.id }, locked.map { it.id })
                 SectionHeader(
                     title = title,
                     trailing = section.progress,
                     open = open,
-                    onOpenChange = { closedSections = if (it) closedSections - title else closedSections + title },
+                    onOpenChange = {
+                        if (!it) listState.returnToPinnedHeader("section_$title")
+                        closedSections = if (it) closedSections - title else closedSections + title
+                    },
                     checks = section,
                     onCheckAll = ticker::toggle
                 )
@@ -215,7 +220,7 @@ internal fun BladeChartPane(
                     LazyColumn(modifier = Modifier.weight(1f), state = listState) {
                         if (selected != null) item(key = "card") { nodeCard() }
                         item(key = "progress") { progress() }
-                        nodeList()
+                        nodeList(listState)
                     }
                 }
             }
@@ -238,11 +243,13 @@ internal fun BladeChartPane(
                             nodeCard()
                         }
                         VerticalDivider()
-                        LazyColumn(modifier = Modifier.weight(1f).fillMaxHeight(), content = nodeList)
+                        val listState = rememberLazyListState()
+                        LazyColumn(modifier = Modifier.weight(1f).fillMaxHeight(), state = listState) { nodeList(listState) }
                     }
                 } else {
                     // The chart leads the list and scrolls away with it.
-                    LazyColumn(modifier = Modifier.weight(1f)) {
+                    val listState = rememberLazyListState()
+                    LazyColumn(modifier = Modifier.weight(1f), state = listState) {
                         item(key = "chart") {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
@@ -252,7 +259,7 @@ internal fun BladeChartPane(
                                 nodeCard()
                             }
                         }
-                        nodeList()
+                        nodeList(listState)
                     }
                 }
             }

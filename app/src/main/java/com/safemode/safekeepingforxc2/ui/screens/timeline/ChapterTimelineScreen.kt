@@ -32,6 +32,8 @@ import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
+import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.launch
 
 private sealed interface TimelineRow {
@@ -100,7 +102,10 @@ fun ChapterTimelineScreen(
             SectionJump(
                 sections = labels,
                 closed = state.closedChapters,
-                onSetAllOpen = { viewModel.setChaptersOpen(labels, it) },
+                onSetAllOpen = {
+                    if (!it) listState.returnToPinnedHeader()
+                    viewModel.setChaptersOpen(labels, it)
+                },
                 onJump = { label ->
                     if (label in state.closedChapters) viewModel.setChaptersOpen(listOf(label), true)
                     val index = rows.indexOfFirst { it is TimelineRow.Chapter && it.label == label }
@@ -118,13 +123,16 @@ fun ChapterTimelineScreen(
         HorizontalDivider()
 
         LazyColumn(state = listState) {
-            items(rows, key = { it.key }, contentType = { it::class }) { row ->
+            sectionedItems(rows, isHeader = { it is TimelineRow.Chapter }, key = { it.key }) { row ->
                 when (row) {
                     is TimelineRow.Chapter -> SectionHeader(
                         title = row.label,
                         trailing = row.done,
                         open = row.isOpen,
-                        onOpenChange = { viewModel.setChaptersOpen(listOf(row.label), it) }
+                        onOpenChange = {
+                            if (!it) listState.returnToPinnedHeader(row.key)
+                            viewModel.setChaptersOpen(listOf(row.label), it)
+                        }
                     )
 
                     is TimelineRow.Entry -> {

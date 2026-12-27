@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -45,6 +46,7 @@ import com.safemode.safekeepingforxc2.domain.SkillPlan
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 
 private val TIPS = listOf(
     HelpTip(
@@ -82,6 +84,7 @@ fun SkillPlannerScreen(
     var picking by rememberSaveable { mutableStateOf(false) }
     var possibleOpen by rememberSaveable { mutableStateOf(true) }
     var shortOpen by rememberSaveable { mutableStateOf(true) }
+    val listState = rememberLazyListState()
     ScreenHelpEffect(tips = TIPS, onHelpChange = onHelpChange)
 
     if (state.isLoading) {
@@ -95,7 +98,7 @@ fun SkillPlannerScreen(
         if (list != null && item != null) onOpenLink(EntryLink(plan.spot.title, list, item)) else plan.spot.focus?.let(onOpenMap)
     }
 
-    LazyColumn(modifier = modifier.fillMaxSize()) {
+    LazyColumn(state = listState, modifier = modifier.fillMaxSize()) {
         item(key = "setup") {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 Row(modifier = Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -146,12 +149,28 @@ fun SkillPlannerScreen(
                 }
             }
         }
-        item(key = "possible") {
-            SectionHeader("Ready", trailing = "${state.possible.size}", open = possibleOpen, onOpenChange = { possibleOpen = it })
+        stickyHeader(key = "possible") {
+            SectionHeader(
+                title = "Ready",
+                trailing = "${state.possible.size}",
+                open = possibleOpen,
+                onOpenChange = {
+                    if (!it) listState.returnToPinnedHeader("possible")
+                    possibleOpen = it
+                }
+            )
         }
         if (possibleOpen) plans(state.possible, state.countsEveryBlade, open)
-        item(key = "short") {
-            SectionHeader("Skills missing", trailing = "${state.short.size}", open = shortOpen, onOpenChange = { shortOpen = it })
+        stickyHeader(key = "short") {
+            SectionHeader(
+                title = "Skills missing",
+                trailing = "${state.short.size}",
+                open = shortOpen,
+                onOpenChange = {
+                    if (!it) listState.returnToPinnedHeader("short")
+                    shortOpen = it
+                }
+            )
         }
         if (shortOpen) plans(state.short, state.countsEveryBlade, open)
     }
