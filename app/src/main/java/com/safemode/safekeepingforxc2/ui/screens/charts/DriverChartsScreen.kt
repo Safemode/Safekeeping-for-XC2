@@ -48,6 +48,7 @@ import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import java.util.Locale
 import kotlinx.coroutines.launch
 
@@ -127,7 +128,10 @@ fun DriverChartsScreen(
                 SectionJump(
                     sections = titles,
                     closed = state.closedSections,
-                    onSetAllOpen = { viewModel.setSectionsOpen(titles, it) },
+                    onSetAllOpen = {
+                        if (!it) listState.returnToPinnedHeader()
+                        viewModel.setSectionsOpen(titles, it)
+                    },
                     onJump = { title ->
                         if (title in state.closedSections) viewModel.setSectionsOpen(listOf(title), true)
                         // One row for each column before it, and its skills where it is open.
@@ -148,12 +152,15 @@ fun DriverChartsScreen(
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             sections.forEach { (title, skills) ->
                 val open = title !in state.closedSections
-                item(key = "section_$title") {
+                stickyHeader(key = "section_$title") {
                     SectionHeader(
                         title = title,
                         trailing = formatSp(skills.sumOf { it.skill.sp }),
                         open = open,
-                        onOpenChange = { viewModel.setSectionsOpen(listOf(title), it) },
+                        onOpenChange = {
+                            if (!it) listState.returnToPinnedHeader("section_$title")
+                            viewModel.setSectionsOpen(listOf(title), it)
+                        },
                         checks = states[title],
                         onCheckAll = ticker::toggle
                     )

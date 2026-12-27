@@ -388,7 +388,7 @@ private fun SearchResultList(
 
         sections.forEach { (label, hits) ->
             val total = results.perCategory[label] ?: hits.size
-            item(key = "section_$label") {
+            stickyHeader(key = "section_$label") {
                 SectionHeader(
                     title = label,
                     trailing = if (total > hits.size) "${hits.size} of $total" else "$total"

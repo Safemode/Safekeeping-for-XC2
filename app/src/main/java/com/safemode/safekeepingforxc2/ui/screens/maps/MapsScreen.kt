@@ -48,6 +48,7 @@ import com.safemode.safekeepingforxc2.ui.components.SearchField
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
 import com.safemode.safekeepingforxc2.ui.components.SectionJump
 import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
 import kotlinx.coroutines.launch
 
 private fun listTips(campaign: Campaign) = listOf(
@@ -231,8 +232,10 @@ fun MapsScreen(
                     SectionJump(
                         sections = regions,
                         closed = closed,
-                        onSetAllOpen = { open: Boolean -> viewModel.setRegionsOpen(regions, open) }
-                            .takeUnless { state.isSearching },
+                        onSetAllOpen = { open: Boolean ->
+                            if (!open) listState.returnToPinnedHeader()
+                            viewModel.setRegionsOpen(regions, open)
+                        }.takeUnless { state.isSearching },
                         onJump = { region ->
                             if (region in closed) viewModel.setRegionsOpen(listOf(region), true)
                             // One row for each region before it, and its maps where it is open.
@@ -260,13 +263,15 @@ fun MapsScreen(
             LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 byRegion.forEach { (region, rows) ->
                     val open = region !in closed
-                    item(key = "region_$region") {
+                    stickyHeader(key = "region_$region") {
                         SectionHeader(
                             title = region,
                             trailing = "${rows.size}",
                             open = open,
-                            onOpenChange = { it: Boolean -> viewModel.setRegionsOpen(listOf(region), it) }
-                                .takeUnless { state.isSearching }
+                            onOpenChange = { it: Boolean ->
+                                if (!it) listState.returnToPinnedHeader("region_$region")
+                                viewModel.setRegionsOpen(listOf(region), it)
+                            }.takeUnless { state.isSearching }
                         )
                     }
                     if (open) items(rows, key = { it.map.id }) { row ->

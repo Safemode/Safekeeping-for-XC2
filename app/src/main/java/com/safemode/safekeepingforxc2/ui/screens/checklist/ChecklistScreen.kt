@@ -58,6 +58,9 @@ import com.safemode.safekeepingforxc2.ui.components.SortSelector
 import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
 import com.safemode.safekeepingforxc2.ui.components.sectionTip
 import com.safemode.safekeepingforxc2.ui.util.rememberLeadingItemsScrollRoom
+import com.safemode.safekeepingforxc2.ui.util.returnToPinnedHeader
+import com.safemode.safekeepingforxc2.ui.util.scrollToRow
+import com.safemode.safekeepingforxc2.ui.util.sectionedItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -188,7 +191,7 @@ fun ChecklistScreen(
         val target = focusItemId ?: return@LaunchedEffect
         focusApplied = true
         if (target !in expandedIds) expandedIds = expandedIds + target
-        listState.scrollToItem(leadingItemCount + focusIndex)
+        listState.scrollToRow(leadingItemCount + focusIndex)
         highlightedId = target
         try {
             delay(HIGHLIGHT_DURATION_MS)
@@ -207,7 +210,10 @@ fun ChecklistScreen(
                 SectionJump(
                     sections = sections,
                     closed = state.closedSections,
-                    onSetAllOpen = { open: Boolean -> viewModel.setSectionsOpen(sections, open) }.takeUnless { state.isSearching },
+                    onSetAllOpen = { open: Boolean ->
+                        if (!open) listState.returnToPinnedHeader()
+                        viewModel.setSectionsOpen(sections, open)
+                    }.takeUnless { state.isSearching },
                     onJump = { section ->
                         if (section in state.closedSections) viewModel.setSectionsOpen(listOf(section), true)
                         val index = rows.indexOfFirst { it is ChecklistRow.Section && it.title == section }
@@ -297,14 +303,16 @@ fun ChecklistScreen(
                 }
             }
 
-            items(rows, key = { it.key }, contentType = { it::class }) { row ->
+            sectionedItems(rows, isHeader = { it is ChecklistRow.Section }, key = { it.key }) { row ->
                 when (row) {
                     is ChecklistRow.Section -> SectionHeader(
                         title = row.title,
                         trailing = row.state?.let { if (category.trackProgress) it.progress else "${it.total}" },
                         open = row.isOpen,
-                        onOpenChange = { open: Boolean -> viewModel.setSectionsOpen(listOf(row.title), open) }
-                            .takeUnless { state.isSearching },
+                        onOpenChange = { open: Boolean ->
+                            if (!open) listState.returnToPinnedHeader(row.key)
+                            viewModel.setSectionsOpen(listOf(row.title), open)
+                        }.takeUnless { state.isSearching },
                         checks = row.state.takeIf { category.trackProgress },
                         onCheckAll = ticker::toggle
                     )

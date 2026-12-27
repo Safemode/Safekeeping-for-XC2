@@ -96,7 +96,7 @@ fun BladeCombosScreen(
             }
         }
         state.groups.forEach { group ->
-            item(key = "group_${group.finisher}") {
+            stickyHeader(key = "group_${group.finisher}") {
                 SectionHeader(
                     title = "Ends in ${group.finisher}",
                     trailing = group.seal?.let { "Seals $it" }
