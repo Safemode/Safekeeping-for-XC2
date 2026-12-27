@@ -158,8 +158,14 @@ class AffinityChartsViewModel(
         viewModelScope.launch { repository.setCount(routeId, node.id, count, target) }
     }
 
-    fun unlockAll(nodes: List<NodeState>) {
-        viewModelScope.launch { repository.setChecked(routeId, nodes.map { it.id }, true) }
+    /** Leaves the counts alone, so undoing it brings them back. */
+    fun setUnlocked(nodeIds: List<String>, unlocked: Boolean) {
+        viewModelScope.launch { repository.setChecked(routeId, nodeIds, unlocked) }
+    }
+
+    /** Locks nodes and starts their counts over. */
+    fun lockAll(nodeIds: List<String>) {
+        viewModelScope.launch { repository.clearItems(routeId, nodeIds) }
     }
 
     fun resetChart(chart: ChartState) {

@@ -14,10 +14,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -35,6 +38,9 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.safemode.safekeepingforxc2.ui.components.HelpDialog
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
+import com.safemode.safekeepingforxc2.ui.components.LocalChapterPicker
+import com.safemode.safekeepingforxc2.ui.components.LocalSnackbar
+import com.safemode.safekeepingforxc2.ui.components.StoryChapterDialog
 import com.safemode.safekeepingforxc2.ui.feedback.FeedbackDialog
 import com.safemode.safekeepingforxc2.ui.navigation.AppDrawerContent
 import com.safemode.safekeepingforxc2.ui.navigation.DrawerViewModel
@@ -101,6 +107,12 @@ fun AppScaffold() {
     // Saved so a rotation keeps the feedback options open.
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
 
+    // Only there while spoilers are hidden, which is also the only time anything opens it.
+    val storyReached by drawerViewModel.storyReached.collectAsStateWithLifecycle()
+    var chapterPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val openChapterPicker = remember { { chapterPickerOpen = true } }
+    val snackbar = remember { SnackbarHostState() }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -116,6 +128,11 @@ fun AppScaffold() {
                     expandedGroups =
                         if (groupId in expandedGroups) expandedGroups - groupId else expandedGroups + groupId
                 },
+                storyReached = storyReached,
+                onChapterClick = {
+                    scope.launch { drawerState.close() }
+                    chapterPickerOpen = true
+                },
                 onFeedbackClick = {
                     scope.launch { drawerState.close() }
                     feedbackOpen = true
@@ -125,6 +142,7 @@ fun AppScaffold() {
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
                     title = { Text(currentDestination.label) },
@@ -146,20 +164,36 @@ fun AppScaffold() {
                 )
             }
         ) { innerPadding ->
-            Xc2NavHost(
-                navController = navController,
-                onScreenBackHandlerChange = { key, handler ->
-                    if (handler == null) {
-                        screenBackHandlers.remove(key)
-                    } else {
-                        screenBackHandlers[key] = handler
-                    }
-                },
-                onScreenHelpChange = { key, tips ->
-                    if (tips == null) screenHelp.remove(key) else screenHelp[key] = tips
-                },
-                modifier = Modifier.padding(innerPadding)
-            )
+            CompositionLocalProvider(
+                LocalSnackbar provides snackbar,
+                LocalChapterPicker provides openChapterPicker
+            ) {
+                Xc2NavHost(
+                    navController = navController,
+                    onScreenBackHandlerChange = { key, handler ->
+                        if (handler == null) {
+                            screenBackHandlers.remove(key)
+                        } else {
+                            screenBackHandlers[key] = handler
+                        }
+                    },
+                    onScreenHelpChange = { key, tips ->
+                        if (tips == null) screenHelp.remove(key) else screenHelp[key] = tips
+                    },
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
+
+            storyReached?.takeIf { chapterPickerOpen }?.let { chapter ->
+                StoryChapterDialog(
+                    current = chapter,
+                    onPick = {
+                        drawerViewModel.setStoryReached(it)
+                        chapterPickerOpen = false
+                    },
+                    onDismiss = { chapterPickerOpen = false }
+                )
+            }
 
             if (helpOpen && currentHelp != null) {
                 HelpDialog(

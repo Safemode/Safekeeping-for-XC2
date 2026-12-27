@@ -13,7 +13,9 @@ import com.safemode.safekeepingforxc2.data.repository.FavoritesRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
+import com.safemode.safekeepingforxc2.domain.SectionState
 import com.safemode.safekeepingforxc2.domain.hidingFound
+import com.safemode.safekeepingforxc2.domain.sectionStates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,6 +44,10 @@ data class ChecklistUiState(
     val hasLinks: Boolean = false,
     /** Whether the entries' icons tell any of them apart. */
     val showIcons: Boolean = false,
+    /** Every section of the list as it is ordered, with what is ticked in it. */
+    val sections: Map<String, SectionState> = emptyMap(),
+    /** The titles of the sections the player has closed. A search looks inside them all the same. */
+    val closedSections: Set<String> = emptySet(),
     val isLoading: Boolean = true
 ) {
     val isSearching: Boolean get() = query.isNotBlank()
@@ -95,7 +101,7 @@ class ChecklistViewModel(
     /** Sorted before the search is applied, so typing only filters. */
     private val ordered = combine(listing, display) { items, display -> items.inOrder(display.sort) to display }
 
-    val uiState = combine(ordered, query) { (items, display), text ->
+    val uiState = combine(ordered, query, settingsRepository.closedSections(category.id)) { (items, display), text, closed ->
         val needle = text.foldForSearch()
         val visible = items
             .filter { it.reference.matches(needle) }
@@ -115,6 +121,8 @@ class ChecklistViewModel(
             sort = display.sort,
             hasLinks = items.any { it.reference.links.isNotEmpty() },
             showIcons = items.asSequence().mapNotNull { it.reference.icon }.distinct().take(2).count() == 2,
+            sections = items.sectionStates(title = { it.section }, id = { it.id }, isChecked = { it.isChecked }),
+            closedSections = closed,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default).stateIn(
@@ -153,6 +161,16 @@ class ChecklistViewModel(
         // pulls the row out from under the thumb.
         if (checked) keptVisible.update { it + itemId }
         viewModelScope.launch { repository.setChecked(category.id, itemId, checked) }
+    }
+
+    /** Ticks or unticks a whole section. What was ticked stays in view, as with a single tick. */
+    fun setChecked(itemIds: List<String>, checked: Boolean) {
+        if (checked) keptVisible.update { it + itemIds }
+        viewModelScope.launch { repository.setChecked(category.id, itemIds, checked) }
+    }
+
+    fun setSectionsOpen(sections: Collection<String>, open: Boolean) {
+        viewModelScope.launch { settingsRepository.setSectionsOpen(category.id, sections, open) }
     }
 
     fun setFavorite(itemId: String, favorite: Boolean) {

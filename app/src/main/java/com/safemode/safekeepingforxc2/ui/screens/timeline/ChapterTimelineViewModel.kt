@@ -47,6 +47,8 @@ data class TimelineUiState(
     val totalCount: Int = 0,
     val hideFound: Boolean = false,
     val hiddenCount: Int = 0,
+    /** The labels of the chapters the player has closed. */
+    val closedChapters: Set<String> = emptySet(),
     val isLoading: Boolean = true
 )
 
@@ -65,7 +67,8 @@ class ChapterTimelineViewModel(
     private val display = combine(
         settingsRepository.hideFound(TIMELINE_ID).distinctUntilChanged(),
         keptVisible,
-        ::Pair
+        settingsRepository.closedSections(TIMELINE_ID),
+        ::Triple
     )
 
     val uiState = combine(
@@ -73,7 +76,7 @@ class ChapterTimelineViewModel(
         repository.observeCheckedByCategory(),
         settingsRepository.contentFilter,
         display
-    ) { lists, checked, filter, (hide, kept) ->
+    ) { lists, checked, filter, (hide, kept, closed) ->
         val all = lists.flatMap { (category, items) ->
             val ticked = checked[category.id].orEmpty()
             items.filter { StoryChapter.of(it.chapter) != null && filter.includes(it.dlc, it.ng, it.sw2) }
@@ -100,6 +103,7 @@ class ChapterTimelineViewModel(
             totalCount = all.size,
             hideFound = hide,
             hiddenCount = hiddenCount,
+            closedChapters = closed,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default)
@@ -108,6 +112,10 @@ class ChapterTimelineViewModel(
     fun setHideFound(hide: Boolean) {
         keptVisible.value = emptySet()
         viewModelScope.launch { settingsRepository.setHideFound(TIMELINE_ID, hide) }
+    }
+
+    fun setChaptersOpen(labels: Collection<String>, open: Boolean) {
+        viewModelScope.launch { settingsRepository.setSectionsOpen(TIMELINE_ID, labels, open) }
     }
 
     fun setChecked(entry: TimelineItem, checked: Boolean) {

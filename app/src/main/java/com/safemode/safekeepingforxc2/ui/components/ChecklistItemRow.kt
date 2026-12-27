@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -174,7 +175,22 @@ fun ChecklistItemRow(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                if (item.reference.detail.isNotBlank()) {
+                if (item.reference.hiddenUntil != null) {
+                    // Leads to the chapter setting, where a mistaken tap changes nothing yet.
+                    Text(
+                        text = item.reference.detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = "Set your chapter",
+                                onClick = LocalChapterPicker.current
+                            )
+                            .minimumInteractiveComponentSize()
+                    )
+                } else if (item.reference.detail.isNotBlank()) {
                     Text(
                         text = item.reference.detail,
                         style = MaterialTheme.typography.bodySmall,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,19 +39,28 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.safemode.safekeepingforxc2.data.reference.Campaign
+import com.safemode.safekeepingforxc2.domain.sectionStates
 import com.safemode.safekeepingforxc2.ui.components.ChecklistProgressHeader
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
+import com.safemode.safekeepingforxc2.ui.components.SectionClearDialog
 import com.safemode.safekeepingforxc2.ui.components.SectionHeader
+import com.safemode.safekeepingforxc2.ui.components.SectionJump
+import com.safemode.safekeepingforxc2.ui.components.rememberSectionTicker
+import com.safemode.safekeepingforxc2.ui.components.sectionTip
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val TIPS = listOf(
     HelpTip(
         Icons.Outlined.Info,
         "Tick a skill once it is learned. SP comes from battles, quests and discoveries, and every " +
             "Driver has their own. Page 2 opens in New Game Plus."
-    )
+    ),
+    sectionTip(canTick = true)
 )
+
+private val SkillState.section: String get() = "Page ${skill.round}, column ${skill.col}"
 
 internal fun formatSp(sp: Int): String = "%,d SP".format(Locale.US, sp)
 
@@ -81,9 +92,13 @@ fun DriverChartsScreen(
         }
         return
     }
-    val sections = remember(driver) {
-        driver.skills.groupBy { "Page ${it.skill.round}, column ${it.skill.col}" }
+    val sections = remember(driver) { driver.skills.groupBy { it.section } }
+    val states = remember(driver) {
+        driver.skills.sectionStates(title = { it.section }, id = { it.id }, isChecked = { it.isLearned })
     }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val ticker = rememberSectionTicker(done = "learned", onSet = viewModel::setLearned)
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -106,7 +121,22 @@ fun DriverChartsScreen(
             foundCount = driver.learnedCount,
             totalCount = driver.skills.size,
             noun = "learned",
-            onReset = { showReset = true }
+            onReset = { showReset = true },
+            action = {
+                val titles = sections.keys.toList()
+                SectionJump(
+                    sections = titles,
+                    closed = state.closedSections,
+                    onSetAllOpen = { viewModel.setSectionsOpen(titles, it) },
+                    onJump = { title ->
+                        if (title in state.closedSections) viewModel.setSectionsOpen(listOf(title), true)
+                        // One row for each column before it, and its skills where it is open.
+                        val index = titles.takeWhile { it != title }
+                            .sumOf { 1 + if (it in state.closedSections) 0 else sections.getValue(it).size }
+                        scope.launch { listState.scrollToItem(index) }
+                    }
+                )
+            }
         )
         Text(
             text = "${formatSp(driver.remainingSp)} to go of ${formatSp(driver.totalSp)}",
@@ -115,17 +145,29 @@ fun DriverChartsScreen(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
         )
         HorizontalDivider()
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             sections.forEach { (title, skills) ->
+                val open = title !in state.closedSections
                 item(key = "section_$title") {
-                    SectionHeader(title, trailing = formatSp(skills.sumOf { it.skill.sp }))
+                    SectionHeader(
+                        title = title,
+                        trailing = formatSp(skills.sumOf { it.skill.sp }),
+                        open = open,
+                        onOpenChange = { viewModel.setSectionsOpen(listOf(title), it) },
+                        checks = states[title],
+                        onCheckAll = ticker::toggle
+                    )
                 }
-                items(skills, key = { it.id }) { skill ->
+                if (open) items(skills, key = { it.id }) { skill ->
                     SkillRow(skill, onLearnedChange = { viewModel.setLearned(skill.id, it) })
                     HorizontalDivider()
                 }
             }
         }
+    }
+
+    SectionClearDialog(ticker, onClear = { viewModel.setLearned(it, false) }) {
+        "All $it skills in it will be unticked. This can't be undone."
     }
 
     if (showReset) {

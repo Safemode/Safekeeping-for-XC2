@@ -320,6 +320,19 @@ class ScreenSmokeTest {
             compose.onNode(hasSetTextAction()).performTextInput("story spoiler")
             compose.waitUntilAtLeastOneExists(hasText("Story spoiler, hidden until Chapter 7"), 10_000)
             picture("spoilers_blades")
+            // A hidden entry leads to the chapter, and so does the menu.
+            compose.onAllNodesWithText("Story spoiler, hidden until Chapter 7", useUnmergedTree = true).onFirst().performClick()
+            compose.waitUntilAtLeastOneExists(hasText("Your chapter"))
+            picture("chapter_picker")
+            compose.onNodeWithText("Next chapter").performClick()
+            compose.waitUntilDoesNotExist(hasText("Story spoiler, hidden until Chapter 4"), 10_000)
+            compose.onNodeWithContentDescription("Open navigation menu").performClick()
+            compose.waitUntilAtLeastOneExists(hasTestTag(drawerTag("chapter")))
+            picture("chapter_menu")
+            compose.onNodeWithTag(drawerTag("chapter")).performScrollTo().performClick()
+            compose.waitUntilAtLeastOneExists(hasTextExactly("Chapter 3"))
+            compose.onAllNodes(hasTextExactly("Chapter 3")).onLast().performClick()
+            compose.waitForIdle()
             open("story")
             compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
             compose.onNode(hasSetTextAction()).performTextInput("hidden until chapter 4")
@@ -343,6 +356,94 @@ class ScreenSmokeTest {
         open("story")
         compose.onNode(hasSetTextAction()).performTextInput("elysium")
         compose.waitUntilAtLeastOneExists(hasText("Ride to Elysium"), 10_000)
+    }
+
+    /** Closing a section is remembered, a search looks inside it, and a link opens it. */
+    @Test
+    fun sectionsCloseAndTickAsOne() {
+        fun banner(title: String, state: String) = hasText(title) and hasStateDescription(state)
+        open("quests_side", "quests")
+        compose.waitUntilAtLeastOneExists(banner("Chapter 2", "Expanded"), 10_000)
+        compose.onNode(banner("Chapter 2", "Expanded")).performClick()
+        compose.waitUntilAtLeastOneExists(banner("Chapter 2", "Collapsed"))
+        picture("sections_one_closed")
+
+        // Ticks the section, takes it back, then ticks and clears it.
+        val all = hasContentDescription("All of Chapter 2")
+        compose.onNode(all).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Undo"))
+        picture("sections_ticked")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 98 done"))
+        compose.onNode(all).performClick()
+        compose.waitUntilDoesNotExist(hasText("0 / 98 done"))
+        compose.onNode(all).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Untick all of Chapter 2?"))
+        compose.waitUntilDoesNotExist(hasText("Undo"))
+        picture("sections_clear")
+        compose.onNodeWithText("Untick all").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 98 done"))
+
+        compose.onNodeWithContentDescription("Sections").performClick()
+        compose.onNodeWithText("Collapse all").performClick()
+        compose.waitUntilAtLeastOneExists(banner("Chapter 5", "Collapsed"))
+        picture("sections_all_closed")
+        open("home")
+        compose.waitUntilAtLeastOneExists(hasText("Your progress"), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("whereabouts unknown")
+        val hit = hasText("Whereabouts Unknown") and hasClickAction()
+        compose.waitUntilAtLeastOneExists(hit, 10_000)
+        compose.onAllNodes(hit).onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Whereabouts Unknown"), 10_000)
+        picture("sections_opened_by_link")
+        compose.onNodeWithContentDescription("Sections").performClick()
+        picture("sections_menu")
+        compose.onNodeWithText("Expand all").performClick()
+
+        open("maps", "exploration")
+        val region = "Argentum Trade Guild"
+        compose.waitUntilAtLeastOneExists(banner(region, "Expanded"), 10_000)
+        compose.onNode(banner(region, "Expanded")).performClick()
+        compose.waitUntilAtLeastOneExists(banner(region, "Collapsed"))
+        picture("sections_maps")
+        compose.onNode(banner(region, "Collapsed")).performClick()
+        compose.waitUntilAtLeastOneExists(banner(region, "Expanded"))
+    }
+
+    @Test
+    fun aWholeRingUnlocksAtOnce() {
+        open("affinity_charts", "blades_drivers")
+        compose.waitUntilAtLeastOneExists(hasText("Mythra"), 10_000)
+        compose.onNodeWithText("Mythra").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"))
+        val chart = hasContentDescription("Affinity chart of Mythra", substring = true)
+        compose.onNode(chart).performTouchInput {
+            click(ChartGeometry(Size(width.toFloat(), height.toFloat())).nodeCenter(spoke = 0, ring = 2))
+        }
+        compose.waitUntilAtLeastOneExists(hasText("Unlock whole ring"))
+        picture("chart_unlocks")
+        compose.onNodeWithText("Unlock whole ring").performScrollTo().performClick()
+        compose.waitUntilDoesNotExist(hasText("0 / 44 unlocked"))
+        compose.waitUntilAtLeastOneExists(hasText("in Ring 2", substring = true))
+        compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(chart)
+        picture("chart_ring_unlocked")
+        compose.onNodeWithText("Undo").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"))
+
+        val box = hasContentDescription("All of", substring = true)
+        val list = compose.onAllNodes(hasScrollToNodeAction()).onFirst()
+        list.performScrollToNode(box)
+        compose.onAllNodes(box).onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("5 / 44 unlocked"))
+        picture("chart_section_unlocked")
+        compose.onAllNodes(box).onFirst().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Lock all"))
+        compose.onNodeWithText("Lock all").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 44 unlocked"))
+
+        open("driver_charts", "blades_drivers")
+        compose.waitUntilAtLeastOneExists(box, 10_000)
+        picture("driver_sections")
     }
 
     /** Torna shares its screens with the main game, so its links have to stay on its own charts and maps. */

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
+import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.ProgressCount
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * The overall progress shown on each drawer group's header. Lives beside the drawer rather than in
@@ -22,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
  */
 class DrawerViewModel(
     checklistRepository: ChecklistRepository,
-    settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     /**
@@ -41,6 +43,15 @@ class DrawerViewModel(
      */
     val showHelp: StateFlow<Boolean> =
         settingsRepository.showHelp.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /** How far the player is, or null while story spoilers aren't hidden. */
+    val storyReached: StateFlow<StoryChapter?> = settingsRepository.storyReached
+        .map { StoryChapter.of(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setStoryReached(chapter: StoryChapter) {
+        viewModelScope.launch { settingsRepository.setStoryReached(chapter) }
+    }
 
     companion object {
         val Factory = viewModelFactory {

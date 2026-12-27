@@ -149,7 +149,8 @@ fun SettingsScreen(
         DropdownRow(
             title = "Hide story spoilers",
             description = "Pick the chapter you are in. Names, places and story steps that give away later " +
-                "chapters are covered with a bar in every list and search, and maps of later places are left out.",
+                "chapters are covered with a bar in every list and search, and maps of later places are left out. " +
+                "The menu shows your chapter, to change it from any screen.",
             options = listOf(null) + StoryChapter.entries,
             selected = storyReached,
             label = { it?.label ?: "Off" },

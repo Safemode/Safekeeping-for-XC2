@@ -77,6 +77,18 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[hideFoundKey(listId)] = hide }
     }
 
+    /** The sections of one list the player has closed, by title. */
+    fun closedSections(listId: String): Flow<Set<String>> =
+        dataStore.data.map { it[closedSectionsKey(listId)].toIdList().toSet() }.distinctUntilChanged()
+
+    suspend fun setSectionsOpen(listId: String, sections: Collection<String>, open: Boolean) {
+        dataStore.edit {
+            val key = closedSectionsKey(listId)
+            val closed = it[key].toIdList().toSet()
+            it[key] = (if (open) closed - sections.toSet() else closed + sections).joinToString(ID_DELIMITER)
+        }
+    }
+
     /** The order of the Home cards. Empty until the player rearranges them. */
     val homeOrder: Flow<List<String>> = dataStore.data.map { it[HOME_ORDER].toIdList() }
 
@@ -103,7 +115,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             homeOrder = preferences[HOME_ORDER]?.toIdList(),
             homeHidden = preferences[HOME_HIDDEN]?.toIdList(),
             checklistSorts = preferences.byPrefix<String>(CHECKLIST_SORT_PREFIX),
-            hideFound = preferences.byPrefix<Boolean>(HIDE_FOUND_PREFIX)
+            hideFound = preferences.byPrefix<Boolean>(HIDE_FOUND_PREFIX),
+            closedSections = preferences.byPrefix<String>(CLOSED_SECTIONS_PREFIX).mapValues { it.value.toIdList() }
         )
     }
 
@@ -126,6 +139,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             snapshot.hideFound.forEach { (id, hide) ->
                 if (id.isNotBlank()) preferences[hideFoundKey(id)] = hide
             }
+            snapshot.closedSections.forEach { (id, sections) ->
+                if (id.isNotBlank()) preferences[closedSectionsKey(id)] = sections.joinToString(ID_DELIMITER)
+            }
         }
     }
 
@@ -139,7 +155,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val homeOrder: List<String>? = null,
         val homeHidden: List<String>? = null,
         val checklistSorts: Map<String, String> = emptyMap(),
-        val hideFound: Map<String, Boolean> = emptyMap()
+        val hideFound: Map<String, Boolean> = emptyMap(),
+        val closedSections: Map<String, List<String>> = emptyMap()
     )
 
     private companion object {
@@ -162,7 +179,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         const val HIDE_FOUND_PREFIX = "hide_found_"
         fun hideFoundKey(listId: String) = booleanPreferencesKey("$HIDE_FOUND_PREFIX$listId")
 
-        /** Ids never contain a line break, so they can be joined on one. */
+        const val CLOSED_SECTIONS_PREFIX = "closed_sections_"
+        fun closedSectionsKey(listId: String) = stringPreferencesKey("$CLOSED_SECTIONS_PREFIX$listId")
+
+        /** Ids and section titles never contain a line break, so they can be joined on one. */
         const val ID_DELIMITER = "\n"
 
         fun String?.toIdList(): List<String> = this?.split(ID_DELIMITER)?.filter { it.isNotEmpty() }.orEmpty()

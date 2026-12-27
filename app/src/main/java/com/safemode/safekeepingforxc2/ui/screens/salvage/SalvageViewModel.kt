@@ -14,7 +14,9 @@ import com.safemode.safekeepingforxc2.data.repository.FavoritesRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.ChecklistItem
+import com.safemode.safekeepingforxc2.domain.SectionState
 import com.safemode.safekeepingforxc2.domain.hidingFound
+import com.safemode.safekeepingforxc2.domain.sectionStates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +42,8 @@ data class SalvageUiState(
     val hiddenCount: Int = 0,
     /** The text these rows answer, which can trail what is typed. */
     val query: String = "",
+    val areas: Map<String, SectionState> = emptyMap(),
+    val closedAreas: Set<String> = emptySet(),
     val isLoading: Boolean = true
 )
 
@@ -70,7 +74,7 @@ class SalvageViewModel(
         ::Pair
     )
 
-    val uiState = combine(listing, query, display) { rows, text, (hide, kept) ->
+    val uiState = combine(listing, query, display, settingsRepository.closedSections(SALVAGE_ID)) { rows, text, (hide, kept), closed ->
         val needle = text.foldForSearch()
         val visible = rows
             .filter { it.item.reference.matches(needle) }
@@ -82,6 +86,8 @@ class SalvageViewModel(
             hideFound = hide,
             hiddenCount = visible.hiddenCount,
             query = text,
+            areas = rows.sectionStates(title = { it.point.area }, id = { it.item.id }, isChecked = { it.item.isChecked }),
+            closedAreas = closed,
             isLoading = false
         )
     }.flowOn(Dispatchers.Default)
@@ -105,6 +111,15 @@ class SalvageViewModel(
     fun setChecked(pointId: String, checked: Boolean) {
         if (checked) keptVisible.update { it + pointId }
         viewModelScope.launch { repository.setChecked(SALVAGE_ID, pointId, checked) }
+    }
+
+    fun setChecked(pointIds: List<String>, checked: Boolean) {
+        if (checked) keptVisible.update { it + pointIds }
+        viewModelScope.launch { repository.setChecked(SALVAGE_ID, pointIds, checked) }
+    }
+
+    fun setAreasOpen(areas: Collection<String>, open: Boolean) {
+        viewModelScope.launch { settingsRepository.setSectionsOpen(SALVAGE_ID, areas, open) }
     }
 
     fun setFavorite(pointId: String, favorite: Boolean) {

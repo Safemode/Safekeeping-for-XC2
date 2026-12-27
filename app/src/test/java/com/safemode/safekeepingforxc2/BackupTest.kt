@@ -46,6 +46,7 @@ class BackupTest {
             settings.setExpansionPass(false)
             settings.setHomeOrder(listOf("uniques", "story"))
             settings.setHideFound("uniques", true)
+            settings.setSectionsOpen("uniques", listOf("Argentum Trade Guild", "Gormott Province"), open = false)
             settings.setStoryReached(StoryChapter.FIVE)
             settings.setChecklistSort("uniques", "LEVEL")
         }

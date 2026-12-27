@@ -38,7 +38,7 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
 **Blades and Drivers**
 - Rare Blades with how to get them, their odds, stats, skills and favorite items
 - Affinity Charts - all 55 charts, laid out like the game's. Tap a node to see what it does and how to unlock
-  it, tick it off, or count toward its goal.
+  it, tick it off, or count toward its goal. A whole ring or skill can be unlocked at once.
 - Driver Skill Charts with SP costs, Driver Arts and Favorite Items
 - Outfits - every Noponstone Exchange costume, with its cost and effect
 
@@ -65,6 +65,9 @@ places, items and enemies.
 
 Anything a quest, recipe, exchange or chart node needs is underlined. Tap it to see where to find it without
 losing your place.
+
+Tap a section's banner to close it, or tick its box to finish everything in it. With story spoilers covered, the menu
+shows your chapter and changes it from any screen.
 
 Search on Home covers every list and shows why each entry matched. Star any entry to keep it in
 Favorites. Backup and Restore in Settings saves all progress to one file.

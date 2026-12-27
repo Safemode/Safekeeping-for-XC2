@@ -97,7 +97,8 @@ class SpoilerGuard(private val data: SpoilerData, private val reached: Int) {
         level = level,
         dlc = dlc,
         ng = ng,
-        sw2 = sw2
+        sw2 = sw2,
+        hiddenUntil = chapter
     )
 
     /** [list] is the Blades' own list, which says who is hidden. */
