@@ -4,8 +4,10 @@ import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.linkSpans
+import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ContentFilter
 import com.safemode.safekeepingforxc2.ui.screens.entry.EntrySheetViewModel
+import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,10 +108,33 @@ class EntryLinksTest {
         assertEquals(emptyList<String>(), unexplained.map { it.title })
     }
 
+    private fun checklist(filter: MutableStateFlow<ContentFilter>) =
+        ChecklistRepository(FakeChecklistDao(), FakeCounterDao(), reference, filter)
+
+    @Test
+    fun `the sheet ticks off what it shows`() = runBlocking {
+        val filter = MutableStateFlow(ContentFilter())
+        val checklist = checklist(filter)
+        val sheet = EntrySheetViewModel(reference, filter, checklist)
+        suspend fun done(ready: (Boolean?) -> Boolean) = withTimeout(10_000) { sheet.isDone.first(ready) }
+
+        val talk = reference.items("heart_to_hearts").first()
+        sheet.open(EntryLink(talk.title, "heart_to_hearts", talk.id), SpotNote(listOf("Only at night"), emptyList()))
+        assertEquals(false, done { it != null })
+        assertEquals(listOf("Only at night"), sheet.trail.value.last().spot?.lines)
+        sheet.setDone(sheet.trail.value.last(), true)
+        assertEquals(true, done { it == true })
+        assertTrue(talk.id in checklist.observeChecked("heart_to_hearts").first())
+
+        val shop = reference.items("shops").first()
+        sheet.open(EntryLink(shop.title, "shops", shop.id))
+        assertEquals("a shop has nothing to tick", null, done { it == null })
+    }
+
     @Test
     fun `the sheet retraces what was opened from it`() = runBlocking {
         val filter = MutableStateFlow(ContentFilter())
-        val sheet = EntrySheetViewModel(reference, filter)
+        val sheet = EntrySheetViewModel(reference, filter, checklist(filter))
         suspend fun openAndWait(link: EntryLink, depth: Int) {
             sheet.open(link)
             withTimeout(10_000) { sheet.trail.first { it.size == depth } }

@@ -1,9 +1,11 @@
 package com.safemode.safekeepingforxc2
 
 import android.graphics.Bitmap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
@@ -33,6 +35,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -211,7 +215,7 @@ class ScreenSmokeTest {
         // An item opens what it needs in the same sheet, and back retraces that first.
         compose.onNodeWithText("Collect Pione Stone").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Open in Collectibles"), 10_000)
-        compose.onNodeWithText("Open in Collectibles").performScrollTo().performClick()
+        compose.onNodeWithText("Open in Collectibles").performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Pione Stone"), 10_000)
         picture("quest_link_in_list")
         Espresso.pressBack()
@@ -280,12 +284,53 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
         picture("maps_search")
         compose.onNodeWithText("Upper Level Right").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Secret Areas"), 10_000)
         waitForMapPicture()
         picture("map_point")
-        compose.onNodeWithText("See it in Secret Areas").performClick()
+        compose.onNode(hasContentDescription("Map of Upper Level Right", substring = true)).performTouchInput { click(center) }
         compose.waitUntilAtLeastOneExists(hasText("Open in Secret Areas"), 10_000)
         picture("map_point_entry")
+    }
+
+    @Test
+    fun draggingAMapLeavesTheDrawerShut() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("reedirait")
+        compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
+        compose.onNodeWithText("Bazaar").performClick()
+        waitForMapPicture()
+
+        // Starting on the map itself, and on what lies around and over it.
+        val home = compose.onNodeWithTag(drawerTag("home"))
+        val starts = listOf(
+            hasContentDescription("Map of Bazaar", substring = true),
+            hasText("Argentum Trade Guild"),
+            hasContentDescription("Zoom in")
+        )
+        starts.forEach { start ->
+            listOf(80L, 400L).forEach { millis ->
+                compose.onAllNodes(start).onFirst().performTouchInput {
+                    swipe(center, center + Offset(500f, 0f), millis)
+                }
+                compose.waitForIdle()
+                home.assertIsNotDisplayed()
+            }
+        }
+
+        // The button still opens it, and it can still be swiped shut.
+        compose.onNodeWithContentDescription("Open navigation menu").performClick()
+        compose.waitForIdle()
+        home.assertIsDisplayed()
+        home.performTouchInput { swipeLeft() }
+        compose.waitForIdle()
+        home.assertIsNotDisplayed()
+
+        // Back on the list of maps there is nothing to drag, so a swipe opens it again.
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 5_000)
+        compose.onNode(hasText("1 found")).performTouchInput { swipe(center, center + Offset(500f, 0f), 200) }
+        compose.waitForIdle()
+        home.assertIsDisplayed()
     }
 
     @Test
@@ -295,25 +340,53 @@ class ScreenSmokeTest {
         compose.onNode(hasSetTextAction()).performTextInput("reedirait")
         compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
         compose.onNodeWithText("Bazaar").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
         waitForMapPicture()
         compose.onNodeWithContentDescription("Show every point", substring = true).performClick()
-        compose.onNodeWithContentDescription("Close Reedirait Bookstore").performClick()
 
         // The shop is in the middle of the map, with a quest on the same spot.
         compose.onNode(hasContentDescription("Map of Bazaar", substring = true)).performTouchInput { click(center) }
         compose.waitUntilAtLeastOneExists(hasText("2 things here"))
         picture("map_stack")
-        compose.onNodeWithText("Dagas's Past: Leftheria").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Show all 2 here"))
+        val quest = "Dagas's Past: Leftheria"
+        fun openQuest() {
+            compose.onNodeWithText(quest).performClick()
+            compose.waitUntilAtLeastOneExists(hasText("Open in Side Quests"), 10_000)
+        }
+        openQuest()
         picture("map_stack_point")
         compose.onNodeWithText("Done").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Done") and isOn(), 5_000)
-        compose.onNodeWithText("Show all 2 here").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("2 things here"))
-        compose.onNodeWithText("Dagas's Past: Leftheria").performClick()
+        // Closing the entry leads back to what else is on the spot.
+        compose.onNodeWithContentDescription("Close $quest").performClick()
+        compose.waitUntilDoesNotExist(hasText("Open in Side Quests"), 5_000)
+        compose.onNodeWithText("2 things here").assertIsDisplayed()
+        openQuest()
         compose.onNodeWithText("Done").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Done") and isOff(), 5_000)
+    }
+
+    @Test
+    fun aHeartToHeartOnTheMapOpensAndCanBeTickedOff() {
+        open("maps", "exploration")
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 10_000)
+        compose.onNode(hasSetTextAction()).performTextInput("sheba's dream")
+        compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
+        compose.onNode(hasText("1 found")).performClick()
+        waitForMapPicture()
+        compose.onNodeWithText("Done").assertDoesNotExist()
+        compose.onNode(hasContentDescription("Map of ", substring = true)).performTouchInput { click(center) }
+        compose.waitUntilAtLeastOneExists(hasText("Open in Heart-to-Hearts"), 10_000)
+        compose.onNodeWithText("Done").assertIsDisplayed().performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Done") and isOn(), 5_000)
+        picture("map_heart")
+        compose.onNodeWithText("Done").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Done") and isOff(), 5_000)
+
+        // One back closes the entry, and the next the map, with nothing in between.
+        Espresso.pressBack()
+        compose.waitUntilDoesNotExist(hasText("Done"), 5_000)
+        Espresso.pressBack()
+        compose.waitUntilAtLeastOneExists(hasSetTextAction(), 5_000)
     }
 
     @Test
@@ -408,7 +481,7 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(hasText("Contents"))
         picture("chest_open")
         compose.onNodeWithText("Gormott: Upper Level Right").performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Treasure Chests"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Near Lyta Oasis (1)"), 10_000)
         waitForMapPicture()
         picture("chest_map")
     }
@@ -610,7 +683,7 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(spot)
         picture("torna_secret_open")
         compose.onNode(spot).performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Torna Secrets"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Barney Stone at Titan's Ulcer (1)"), 10_000)
         waitForMapPicture()
         picture("torna_map_point")
 
@@ -664,7 +737,7 @@ class ScreenSmokeTest {
         val spot = hasText("Argentum: Flight Deck")
         compose.waitUntilAtLeastOneExists(spot)
         compose.onNode(spot).performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Salvage Guide"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Goldmouth Flight Deck (1)"), 10_000)
         waitForMapPicture()
         picture("map_salvage")
     }
@@ -676,16 +749,16 @@ class ScreenSmokeTest {
         compose.onNode(hasSetTextAction()).performTextInput("lily's aux")
         compose.waitUntilAtLeastOneExists(hasText("1 found"), 10_000)
         compose.onNodeWithText("Torigoth, Upper Level").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
         waitForMapPicture()
         picture("map_shop")
-        compose.onNodeWithText("See it in Shops").performClick()
+        val townMap = hasContentDescription("Map of Torigoth, Upper Level", substring = true)
+        compose.onNode(townMap).performTouchInput { click(center) }
         compose.waitUntilAtLeastOneExists(hasText("Open in Shops"), 10_000)
         picture("map_shop_entry")
         compose.onNode(hasText("Gormott: Torigoth, Upper Level") and hasClickAction()).performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Shops"), 10_000)
-        compose.onNodeWithContentDescription("Close Lily's Aux Cores").performClick()
-        compose.waitUntilDoesNotExist(hasText("See it in Shops"))
+        // Back on the map without the entry it was just opened from.
+        compose.waitUntilDoesNotExist(hasText("Open in Shops"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("Lily's Aux Cores (1)"), 10_000)
         picture("map_town")
     }
 
@@ -728,9 +801,10 @@ class ScreenSmokeTest {
         val spot = hasText("Uraya: ", substring = true) and hasClickAction()
         compose.waitUntilAtLeastOneExists(spot)
         compose.onAllNodes(spot).onFirst().performScrollTo().performClick()
-        compose.waitUntilAtLeastOneExists(hasText("See it in Bestiary"), 10_000)
-        compose.onNodeWithText("Only in falling leaves weather").assertIsDisplayed()
         waitForMapPicture()
+        compose.onNode(hasContentDescription("Map of ", substring = true)).performTouchInput { click(center) }
+        compose.waitUntilAtLeastOneExists(hasText("On this spot"), 10_000)
+        compose.onNodeWithText("Only in falling leaves weather").assertIsDisplayed()
         picture("map_enemy_card")
     }
 
@@ -746,7 +820,7 @@ class ScreenSmokeTest {
         compose.waitUntilAtLeastOneExists(needed)
         compose.onNode(needed).performClick()
         compose.waitUntilAtLeastOneExists(hasText("Open in Side Quests"), 10_000)
-        compose.onNodeWithText("Open in Side Quests").performScrollTo().performClick()
+        compose.onNodeWithText("Open in Side Quests").performClick()
         compose.waitUntilAtLeastOneExists(hasContentDescription("Hide details of Bana's Secret Treasure"), 10_000)
         picture("quest_link_same_list")
     }

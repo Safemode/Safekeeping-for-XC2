@@ -31,7 +31,6 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -264,22 +263,41 @@ class MapsTest {
         assertTrue(points.filter { it.kind in listOf(MapKind.SHOP, MapKind.CLIMB, MapKind.DOOR) }.none { it.canTick })
     }
 
+    /** The sheet stands in for the card, so what only the spot knows has to come along. */
     @Test
-    fun `ticked points can be left off, but not the one just ticked`() = runBlocking {
+    fun `a point's entry is opened with what holds for the spot`() = runBlocking {
+        val points = Campaign.entries.flatMap { reference.maps(it).maps }.flatMap { it.points }
+        fun first(kind: MapKind) = points.first { it.kind == kind && it.entry != null && it.lines.isNotEmpty() }
+        listOf(MapKind.QUEST, MapKind.ENEMY, MapKind.BOTANY, MapKind.BARREL).forEach { assertEquals(first(it).lines, first(it).spotLines) }
+        // These have an entry for each place, which says the same.
+        MapKind.TOLD_BY_ENTRY.forEach { kind ->
+            assertTrue(first(kind).spotLines.isEmpty())
+            val shared = points.filter { it.kind == kind && it.entry != null }.groupBy { it.entry }
+                .count { (_, spots) -> spots.map { spot -> spot.lines.filterNot { it.startsWith("Only during") } }.toSet().size > 1 }
+            assertTrue("$shared entries of kind $kind differ from spot to spot", shared == 0)
+        }
+    }
+
+    @Test
+    fun `ticked points can be left off`() = runBlocking {
         Dispatchers.setMain(Dispatchers.Unconfined)
         try {
             val settings = SettingsRepository(FakeDataStore())
             val checklist = ChecklistRepository(FakeChecklistDao(), FakeCounterDao(), reference, MutableStateFlow(ContentFilter()))
             val model = MapsViewModel(Campaign.MAIN, reference, settings, checklist)
             suspend fun state(ready: (MapsUiState) -> Boolean) = withTimeout(10_000) { model.uiState.first(ready) }
-            val (first, second) = points.filter { it.kind == MapKind.UNIQUE }.distinctBy { it.itemId }
+            val chest = reference.items("chests").first()
+            assertEquals(chest.title, model.nameOf(MapFocus(chest.maps.first().mapId, "chests", chest.id)))
 
-            model.setDone(first, true)
+            val first = points.first { it.kind == MapKind.UNIQUE }
+            suspend fun tick(done: Boolean) = checklist.setChecked(first.categoryId!!, first.itemId!!, done)
+
+            tick(true)
             assertTrue(state { first in it.done }.heldBack.isEmpty())
             model.setHideDone(true)
             assertTrue(first in state { it.hideDone && it.heldBack.isNotEmpty() }.heldBack)
-            model.setDone(second, true)
-            assertTrue(second !in state { second in it.done }.heldBack)
+            tick(false)
+            assertTrue(state { first !in it.done }.heldBack.isEmpty())
         } finally {
             Dispatchers.resetMain()
         }
@@ -300,15 +318,12 @@ class MapsTest {
     }
 
     @Test
-    fun `tapping again goes through the points in one spot`() {
+    fun `a tap picks the nearest point within reach`() {
         val map = data.maps.first { it.id == "ma05a_f02" }
         val size = Size(1000f, 1600f)
         val view = MapViewport(map.bounds())
         val tap = map.points.first { it.name == "Spraywater Caverns" }.let { view.toScreen(it.x, it.y, size) }
-        val first = view.pick(tap, map.points, null, size, reach = 40f)
-        val second = view.pick(tap, map.points, first, size, reach = 40f)
-        assertEquals("Spraywater Caverns", first?.name)
-        assertNotEquals(first, second)
-        assertNull(view.pick(Offset(-500f, -500f), map.points, null, size, reach = 40f))
+        assertEquals("Spraywater Caverns", view.pick(tap, map.points, size, reach = 40f)?.name)
+        assertNull(view.pick(Offset(-500f, -500f), map.points, size, reach = 40f))
     }
 }

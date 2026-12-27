@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -27,7 +25,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ZoomOutMap
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,15 +53,15 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.safemode.safekeepingforxc2.data.reference.Campaign
-import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
 import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
+import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
 
-/** One map, with its legend behind a button in the corner and a card for the point picked. */
+/** One map, with its legend behind a button in the corner. A point picked opens its entry, or a card when it has none. */
 @Composable
 internal fun MapPane(
     map: GameMap,
@@ -78,8 +75,6 @@ internal fun MapPane(
     heldBack: Set<MapPoint>,
     hideDone: Boolean,
     onHideDoneChange: (Boolean) -> Unit,
-    /** Ticks a point's entry. */
-    onDoneChange: (MapPoint, Boolean) -> Unit,
     highlight: MapHighlight?,
     onClearHighlight: () -> Unit,
     selected: MapPoint?,
@@ -92,9 +87,12 @@ internal fun MapPane(
     legendOpen: Boolean,
     onLegendOpenChange: (Boolean) -> Unit,
     onShowAll: () -> Unit,
-    onOpenLink: (EntryLink) -> Unit,
+    onOpenEntry: (EntryLink, SpotNote?) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val open: (MapPoint) -> Unit = { point ->
+        point.entry?.let { entry -> onOpenEntry(entry, point.spotLines.ifEmpty { null }?.let { SpotNote(it, point.named(links)) }) }
+    }
     val bounds = remember(map) { map.bounds() }
     val viewport = rememberSaveable(map.id, saver = MapViewport.saver(bounds)) { MapViewport(bounds) }
     val counts = remember(map) { map.points.groupingBy { it.kind }.eachCount().toSortedMap() }
@@ -103,13 +101,14 @@ internal fun MapPane(
         map.points.filter { it.kind !in hidden && it !in heldBack }.asReversed()
     }
 
-    // A link to a single point goes straight to it. Once only, so a rotation keeps the player's own view.
-    var pointedOut by rememberSaveable(map.id, highlight?.label) { mutableStateOf(false) }
-    LaunchedEffect(map.id, highlight?.label) {
+    // A link to a single point goes straight to it. Its entry stays shut, as that is where most links are.
+    // Once only, so a rotation keeps the player's own view.
+    var pointedOut by rememberSaveable(map.id, highlight?.points) { mutableStateOf(false) }
+    LaunchedEffect(map.id, highlight?.points) {
         val only = highlight?.points?.singleOrNull()
         if (only != null && !pointedOut) {
             viewport.show(only)
-            onTap(listOf(only))
+            onSelect(only)
         }
         pointedOut = true
     }
@@ -139,7 +138,10 @@ internal fun MapPane(
                 points = shown,
                 highlighted = highlight?.points,
                 selected = selected?.takeIf { it in shown || highlight != null && it in highlight.points },
-                onTap = onTap,
+                onTap = { tapped ->
+                    onTap(tapped)
+                    tapped.singleOrNull()?.let(open)
+                },
                 modifier = Modifier.fillMaxSize(),
                 done = done
             )
@@ -187,20 +189,26 @@ internal fun MapPane(
                         contentDescription = if (legendOpen) "Close the legend" else "Open the legend"
                     )
                 }
-                if (selected != null) {
+                if (selected != null && selected.entry == null) {
                     PointCard(
                         point = selected,
                         links = links,
                         showExpansionBadge = Campaign.of(map.id).showsExpansionBadge,
-                        isDone = selected in done,
-                        onDoneChange = { onDoneChange(selected, it) },
                         stackSize = stack.size,
                         onShowStack = { onSelect(null) },
-                        onOpenLink = onOpenLink,
+                        onOpenLink = { onOpenEntry(it, null) },
                         onClose = { onTap(emptyList()) }
                     )
                 } else if (stack.size > 1) {
-                    StackCard(stack, done, onSelect = onSelect, onClose = { onTap(emptyList()) })
+                    StackCard(
+                        stack = stack,
+                        done = done,
+                        onSelect = { point ->
+                            onSelect(point)
+                            open(point)
+                        },
+                        onClose = { onTap(emptyList()) }
+                    )
                 }
             }
         }
@@ -250,14 +258,15 @@ private fun MapButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
-/** What the picked point is, gives and needs, over the foot of the map. */
+/** The entries its lines name, out of [links], which covers every map. */
+private fun MapPoint.named(links: List<EntryLink>) = links.filter { link -> lines.any { link.name in it } }
+
+/** What a point without an entry is, gives and needs, over the foot of the map. */
 @Composable
 private fun PointCard(
     point: MapPoint,
     links: List<EntryLink>,
     showExpansionBadge: Boolean,
-    isDone: Boolean,
-    onDoneChange: (Boolean) -> Unit,
     /** How many points share its spot, itself included. */
     stackSize: Int,
     onShowStack: () -> Unit,
@@ -265,8 +274,7 @@ private fun PointCard(
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Only what this point names: the full list covers every map.
-    val named = remember(point, links) { links.filter { link -> point.lines.any { link.name in it } } }
+    val named = remember(point, links) { point.named(links) }
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -301,27 +309,6 @@ private fun PointCard(
                 }
             }
             PointLines(point, named, onOpenLink)
-            point.entry?.let { entry ->
-                val list = Categories.byId(entry.categoryId)?.label
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { onOpenLink(entry) }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                        Text(if (list == null) "Details" else "See it in $list")
-                    }
-                    Spacer(Modifier.weight(1f))
-                    if (point.canTick) {
-                        Row(
-                            modifier = Modifier
-                                .toggleable(value = isDone, role = Role.Checkbox, onValueChange = onDoneChange)
-                                .heightIn(min = 48.dp)
-                                .padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text("Done", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
-                            Checkbox(checked = isDone, onCheckedChange = null)
-                        }
-                    }
-                }
-            }
             if (stackSize > 1) {
                 TextButton(onClick = onShowStack, modifier = Modifier.padding(horizontal = 8.dp)) {
                     Text("Show all $stackSize here")

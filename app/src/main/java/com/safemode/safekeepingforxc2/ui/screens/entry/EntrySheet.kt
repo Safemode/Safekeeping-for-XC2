@@ -1,17 +1,21 @@
 package com.safemode.safekeepingforxc2.ui.screens.entry
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -31,6 +36,7 @@ import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.ui.components.GameIconImage
 import com.safemode.safekeepingforxc2.ui.components.ItemDetails
+import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.NEW_GAME_PLUS_BADGE
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.components.TagBadge
@@ -44,6 +50,9 @@ import com.safemode.safekeepingforxc2.ui.theme.GameIcon
 @Composable
 fun EntrySheet(
     trail: List<SheetEntry>,
+    /** Null for an entry with nothing to tick. */
+    isDone: Boolean?,
+    onDoneChange: (SheetEntry, Boolean) -> Unit,
     onOpenLink: (EntryLink) -> Unit,
     onBack: () -> Unit,
     onClose: () -> Unit,
@@ -118,6 +127,24 @@ fun EntrySheet(
                         modifier = lines
                     )
                 }
+                entry.spot?.let { spot ->
+                    Text(
+                        text = "On this spot",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    )
+                    Column(modifier = lines) {
+                        spot.lines.forEach { line ->
+                            LinkedText(
+                                text = line,
+                                links = spot.links,
+                                onOpenLink = onOpenLink,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                }
                 if (item.hasDetails) {
                     ItemDetails(
                         item = item,
@@ -128,11 +155,30 @@ fun EntrySheet(
                         onOpenMap = { onOpenMap(it.focus(entry.category.id, item.id)) }
                     )
                 }
-                if (entry.isInList) {
-                    OutlinedButton(
-                        onClick = { onOpenInList(entry) },
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    ) { Text("Open in ${entry.category.label}") }
+            }
+        }
+        // Below what scrolls, so a long entry can be ticked off without reading to its end.
+        if (entry.isInList || isDone != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    if (entry.isInList) {
+                        OutlinedButton(onClick = { onOpenInList(entry) }) { Text("Open in ${entry.category.label}") }
+                    }
+                }
+                if (isDone != null) {
+                    Row(
+                        modifier = Modifier
+                            .toggleable(value = isDone, role = Role.Checkbox, onValueChange = { onDoneChange(entry, it) })
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Done", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
+                        Checkbox(checked = isDone, onCheckedChange = null)
+                    }
                 }
             }
         }

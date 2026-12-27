@@ -65,6 +65,9 @@ data class MapPoint(
     /** Whether its entry is one the player ticks off. */
     val canTick: Boolean get() = itemId != null && categoryId?.let(Categories::byId)?.trackProgress == true
 
+    /** What its entry leaves out: this spot's own odds, levels and conditions. */
+    val spotLines: List<String> get() = if (kind in MapKind.TOLD_BY_ENTRY) emptyList() else lines
+
     val entry: EntryLink? get() = if (categoryId == null || itemId == null) null else EntryLink(title, categoryId, itemId)
 }
 
@@ -122,6 +125,9 @@ enum class MapKind(val id: String, val label: String, val single: String, val gr
 
     companion object {
         private val byId = entries.associateBy { it.id }
+
+        /** The kinds whose entry is about that one place, and says all there is to say. */
+        val TOLD_BY_ENTRY: Set<MapKind> = setOf(TREASURE, UNIQUE, INN, BARNEY, CORE)
 
         /** What a map leaves out until the player says otherwise. */
         val HIDDEN_AT_FIRST: Set<MapKind> by lazy { entries.filter { it.startsHidden }.toSet() }

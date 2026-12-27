@@ -167,16 +167,10 @@ internal fun markerRadius(points: Int, zoom: Float): Dp {
     return (smallest + (11.5f - smallest) * ((zoom - 1f) / 4f).coerceIn(0f, 1f)).dp
 }
 
-/**
- * What a tap at [tap] picks: the nearest of [points] within [reach] pixels. Where several lie under
- * the finger, tapping again goes on to the next one.
- */
-internal fun MapViewport.pick(tap: Offset, points: List<MapPoint>, selected: MapPoint?, size: Size, reach: Float): MapPoint? {
-    val near = points.map { it to (toScreen(it.x, it.y, size) - tap).getDistance() }
-        .filter { it.second <= reach }.sortedBy { it.second }.map { it.first }
-    if (near.isEmpty()) return null
-    return near[(near.indexOf(selected) + 1) % near.size]
-}
+/** What a tap at [tap] picks: the nearest of [points] within [reach] pixels. */
+internal fun MapViewport.pick(tap: Offset, points: List<MapPoint>, size: Size, reach: Float): MapPoint? =
+    points.map { it to (toScreen(it.x, it.y, size) - tap).getDistance() }
+        .filter { it.second <= reach }.minByOrNull { it.second }?.first
 
 /** A map's picture, points and names. Drag to move and pinch to zoom. */
 @Composable
@@ -198,7 +192,6 @@ internal fun MapCanvas(
     val currentPoints by rememberUpdatedState(tappable)
     // Dragging the map doesn't change what is stacked, so the last answer is kept.
     val stacks = remember(tappable) { mutableMapOf<Pair<Float, Size>, List<List<MapPoint>>>() }
-    val currentSelected by rememberUpdatedState(selected)
     val currentOnTap by rememberUpdatedState(onTap)
 
     val rim = MaterialTheme.colorScheme.surface
@@ -233,7 +226,7 @@ internal fun MapCanvas(
             .pointerInput(viewport) {
                 detectTapGestures { tap ->
                     val area = Size(size.width.toFloat(), size.height.toFloat())
-                    val point = viewport.pick(tap, currentPoints, currentSelected, area, reach = 22.dp.toPx())
+                    val point = viewport.pick(tap, currentPoints, area, reach = 22.dp.toPx())
                     val radius = markerRadius(currentPoints.size, viewport.zoom).toPx()
                     currentOnTap(
                         viewport.stacks(currentPoints, area, radius).firstOrNull { point in it } ?: listOfNotNull(point)
