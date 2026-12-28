@@ -45,6 +45,7 @@ class BackupTest {
             favorites.upsert(FavoriteEntity("deeds", "deed_82", 13))
             settings.setTheme(ThemePreference.MIDNIGHT)
             settings.setExpansionPass(false)
+            settings.setShowMap(false)
             settings.setHomeOrder(listOf("uniques", "story"))
             settings.setHideFound("uniques", true)
             settings.setSectionsOpen("uniques", listOf("Argentum Trade Guild", "Gormott Province"), open = false)
@@ -68,6 +69,7 @@ class BackupTest {
         assertEquals(old.settings.snapshot(), new.settings.snapshot())
         assertEquals(ThemePreference.MIDNIGHT, new.settings.theme.first())
         assertFalse(new.settings.contentFilter.first().expansionPass)
+        assertFalse(new.settings.showMap.first())
     }
 
     @Test

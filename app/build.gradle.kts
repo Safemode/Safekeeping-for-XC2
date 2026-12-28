@@ -6,7 +6,7 @@ plugins {
 
 // The app's semantic version, MAJOR.MINOR.PATCH. This is the only line to change for a release; see
 // "Versioning" in CLAUDE.md for which part to raise.
-val appVersion = "1.12.7"
+val appVersion = "1.13.0"
 
 // Android only installs an update whose versionCode is higher, so it is worked out from the version
 // instead of being raised by hand: 1.2.3 becomes 10203. That leaves two digits each for minor and

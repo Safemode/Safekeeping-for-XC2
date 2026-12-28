@@ -81,12 +81,22 @@ class SettingsViewModel(
         initialValue = true
     )
 
+    val showMap = settingsRepository.showMap.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = true
+    )
+
     fun setTheme(preference: ThemePreference) {
         viewModelScope.launch { settingsRepository.setTheme(preference) }
     }
 
     fun setShowHelp(show: Boolean) {
         viewModelScope.launch { settingsRepository.setShowHelp(show) }
+    }
+
+    fun setShowMap(show: Boolean) {
+        viewModelScope.launch { settingsRepository.setShowMap(show) }
     }
 
     private val _busy = MutableStateFlow(false)

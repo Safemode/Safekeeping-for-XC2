@@ -18,6 +18,8 @@ import com.safemode.safekeepingforxc2.data.reference.pointsMatching
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
+import com.safemode.safekeepingforxc2.domain.MapMemory
+import com.safemode.safekeepingforxc2.domain.MapView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -53,7 +55,8 @@ class MapsViewModel(
     campaign: Campaign,
     private val reference: ReferenceRepository,
     private val settingsRepository: SettingsRepository,
-    repository: ChecklistRepository
+    repository: ChecklistRepository,
+    private val memory: MapMemory = MapMemory()
 ) : ViewModel() {
 
     private val _query = MutableStateFlow("")
@@ -119,6 +122,18 @@ class MapsViewModel(
         viewModelScope.launch { settingsRepository.setHiddenOnMaps(listId, kinds, hidden) }
     }
 
+    /** Notes [mapId] as the one the map button opens. */
+    fun setLastMap(mapId: String) {
+        viewModelScope.launch { settingsRepository.setLastMap(listId, mapId) }
+    }
+
+    /** Where [mapId] was left, or null when it hasn't been open since the app was started. */
+    fun lastView(mapId: String): MapView? = memory[mapId]
+
+    fun setLastView(mapId: String, view: MapView) {
+        memory[mapId] = view
+    }
+
     /** What the entry a link came from is called. */
     suspend fun nameOf(focus: MapFocus): String? =
         reference.observeItems(focus.categoryId).first().firstOrNull { it.id == focus.itemId }?.title
@@ -131,7 +146,13 @@ class MapsViewModel(
         fun factory(campaign: Campaign) = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Xc2Application
-                MapsViewModel(campaign, app.container.referenceRepository, app.container.settingsRepository, app.container.checklistRepository)
+                MapsViewModel(
+                    campaign,
+                    app.container.referenceRepository,
+                    app.container.settingsRepository,
+                    app.container.checklistRepository,
+                    app.container.mapMemory
+                )
             }
         }
     }

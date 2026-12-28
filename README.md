@@ -47,7 +47,8 @@ sheets and sources. Once I finish XC2, I will probably put together an app for X
   tombstones, salvage, quest, field skill and climbing spots, key items, points of interest, doors, elevators and enemies
   on 76 maps. The legend shows or hides each kind, and enemies start hidden. Entries link to their place on the map and
   back. Quests, unique monsters, salvage points and places can be ticked off on the map, and hidden once done. A number on
-  a marker means more than one thing is on that spot.
+  a marker means more than one thing is on that spot. The map button at the top right of every screen opens the map you
+  last looked at, and back returns to where you were. Settings can turn it off.
 - Salvage Guide - every point, with chest, treasure, material and enemy odds for each cylinder
 - Treasure Chests - all 426, with what is in each, the field skills it asks for and where it is on the map
 - Collection Points - what each type of point gives in every region, with the odds
@@ -76,7 +77,8 @@ The game's icons beside the names show what a shop sells, what type an item is a
 
 Tap a section's banner to close or open it, and tick its box to finish everything in it at once. Each list remembers
 which sections you closed, and starts with the finished ones closed too. The story walkthroughs open at the first
-chapter you haven't finished, with the others closed. With story spoilers covered, the menu shows your chapter and changes it from any screen.
+chapter you haven't finished, with the others closed. With story spoilers covered, the menu shows your chapter and
+changes it from any screen.
 
 What's Next gathers everything unfinished that is open at your chapter, and keeps apart what still waits for another
 quest, heart-to-heart, Merc Mission or Blade.

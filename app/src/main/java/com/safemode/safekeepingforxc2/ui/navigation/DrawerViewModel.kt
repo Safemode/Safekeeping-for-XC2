@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.safemode.safekeepingforxc2.Xc2Application
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
@@ -13,6 +14,7 @@ import com.safemode.safekeepingforxc2.domain.ProgressCount
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -43,6 +45,15 @@ class DrawerViewModel(
      */
     val showHelp: StateFlow<Boolean> =
         settingsRepository.showHelp.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /** Whether the top bar shows the map button. Off until that is read, so it never shows for a moment only to go. */
+    val showMap: StateFlow<Boolean> =
+        settingsRepository.showMap.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    /** The map each game was last looked at on, for the map button. */
+    val lastMaps: StateFlow<Map<Campaign, String?>> =
+        combine(Campaign.entries.map { settingsRepository.lastMap(it.mapsId) }) { Campaign.entries.zip(it).toMap() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** How far the player is, or null while story spoilers aren't hidden. */
     val storyReached: StateFlow<StoryChapter?> = settingsRepository.storyReached

@@ -42,10 +42,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -59,6 +62,7 @@ import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.data.reference.GameMap
 import com.safemode.safekeepingforxc2.data.reference.MapKind
 import com.safemode.safekeepingforxc2.data.reference.MapPoint
+import com.safemode.safekeepingforxc2.domain.MapView
 import com.safemode.safekeepingforxc2.ui.components.LinkedText
 import com.safemode.safekeepingforxc2.ui.components.RequirementBadges
 import com.safemode.safekeepingforxc2.ui.screens.entry.SpotNote
@@ -68,6 +72,9 @@ import com.safemode.safekeepingforxc2.ui.util.openLink
 @Composable
 internal fun MapPane(
     map: GameMap,
+    /** What to start out showing, or null for the whole map. */
+    firstView: MapView?,
+    onViewChange: (MapView) -> Unit,
     links: List<EntryLink>,
     hidden: Set<MapKind>,
     onToggle: (MapKind) -> Unit,
@@ -97,7 +104,13 @@ internal fun MapPane(
         point.entry?.let { entry -> onOpenEntry(entry, point.spotLines.ifEmpty { null }?.let { SpotNote(it, point.named(links)) }) }
     }
     val bounds = remember(map) { map.bounds() }
-    val viewport = rememberSaveable(map.id, saver = MapViewport.saver(bounds)) { MapViewport(bounds) }
+    val viewport = rememberSaveable(map.id, saver = MapViewport.saver(bounds)) {
+        firstView?.let { MapViewport(bounds, Offset(it.x, it.y), it.zoom) } ?: MapViewport(bounds)
+    }
+    val currentOnViewChange by rememberUpdatedState(onViewChange)
+    LaunchedEffect(viewport) {
+        snapshotFlow { MapView(viewport.center.x, viewport.center.y, viewport.zoom) }.collect { currentOnViewChange(it) }
+    }
     val counts = remember(map) { map.points.groupingBy { it.kind }.eachCount().toSortedMap() }
     // Drawn from the last kind to the first, so the landmarks you steer by stay on top of the rest.
     val shown = remember(map, hidden, heldBack) {

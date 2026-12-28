@@ -92,7 +92,7 @@ internal data class MapHighlight(val label: String, val points: Set<MapPoint>)
 fun MapsScreen(
     modifier: Modifier = Modifier,
     campaign: Campaign = Campaign.MAIN,
-    /** A [MapFocus], when a link asked for an entry's place on a map. */
+    /** A [MapFocus], when a link asked for an entry's place on a map, or a map's id alone to pick up where it was left. */
     focusId: String? = null,
     onBackHandlerChange: ((() -> Unit)?) -> Unit = {},
     onHelpChange: (List<HelpTip>?) -> Unit = {},
@@ -107,8 +107,15 @@ fun MapsScreen(
     val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val focus = remember(focusId) { MapFocus.parse(focusId) }
 
-    var openMapId by rememberSaveable(focusId) { mutableStateOf(focus?.mapId) }
+    // The map this screen was opened on, if any.
+    val firstMapId = focus?.mapId ?: focusId
+    var openMapId by rememberSaveable(focusId) { mutableStateOf(firstMapId) }
     val map = openMapId?.let { id -> state.data.maps.firstOrNull { it.id == id } }
+    LaunchedEffect(state.isLoading, openMapId) {
+        if (state.isLoading) return@LaunchedEffect
+        // One that Settings has since taken out, such as a later chapter's, leaves the list of maps.
+        if (map == null) openMapId = null else viewModel.setLastMap(map.id)
+    }
     // A search or a link picks its points out until the player clears it.
     var searched by rememberSaveable(focusId) { mutableStateOf<String?>(null) }
     var focusCleared by rememberSaveable(focusId) { mutableStateOf(false) }
@@ -155,7 +162,7 @@ fun MapsScreen(
 
     // Back closes the legend or the card, then a map opened from this list, then clears the search. A map opened by a
     // link is left to the normal back, which returns to wherever the link was.
-    val closesMap = openMapId != null && openMapId != focus?.mapId
+    val closesMap = openMapId != null && openMapId != firstMapId
     SearchDismissEffect(
         active = (map != null && (legendOpen || cardOpen || stackIndexes.isNotEmpty())) || closesMap || (openMapId == null && query.isNotBlank()),
         onDismiss = {
@@ -181,6 +188,9 @@ fun MapsScreen(
 
         map != null -> MapPane(
             map = map,
+            // A link has a place of its own to show.
+            firstView = if (focus == null && map.id == firstMapId) viewModel.lastView(map.id) else null,
+            onViewChange = { viewModel.setLastView(map.id, it) },
             links = state.data.links,
             hidden = hidden,
             onToggle = viewModel::toggle,

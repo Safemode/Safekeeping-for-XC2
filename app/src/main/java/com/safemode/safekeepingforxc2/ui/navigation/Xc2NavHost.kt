@@ -71,9 +71,9 @@ fun NavHostController.navigateToDestination(route: String, focusId: String? = nu
 
 /**
  * Opens an entry in the screen that owns it, keeping the current screen on the stack. For the
- * places you work through and come back to, such as Favorites.
+ * places you work through and come back to, such as Favorites. Without a [focusId] it only opens the screen.
  */
-fun NavHostController.navigateToEntry(route: String, focusId: String) {
+fun NavHostController.navigateToEntry(route: String, focusId: String?) {
     navigate(routeFor(route, focusId)) { launchSingleTop = true }
 }
 
