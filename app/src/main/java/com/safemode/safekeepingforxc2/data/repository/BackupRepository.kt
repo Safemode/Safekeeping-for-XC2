@@ -47,6 +47,7 @@ class BackupRepository(
                 settings = BackupSettings(
                     theme = settings.theme,
                     showHelp = settings.showHelp,
+                    showMap = settings.showMap,
                     expansionPass = settings.expansionPass,
                     newGamePlus = settings.newGamePlus,
                     switch2 = settings.switch2,
@@ -117,6 +118,7 @@ class BackupRepository(
                     SettingsRepository.Snapshot(
                         theme = stored.theme,
                         showHelp = stored.showHelp,
+                        showMap = stored.showMap,
                         expansionPass = stored.expansionPass,
                         newGamePlus = stored.newGamePlus,
                         switch2 = stored.switch2,

@@ -13,6 +13,7 @@ import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.FavoritesRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
+import com.safemode.safekeepingforxc2.domain.MapMemory
 
 /**
  * A settings file that can't be parsed is replaced with defaults rather than left to throw: every
@@ -32,6 +33,8 @@ class AppContainer(context: Context) {
     private val database by lazy {
         Room.databaseBuilder(appContext, Xc2Database::class.java, Xc2Database.NAME).build()
     }
+
+    val mapMemory = MapMemory()
 
     val settingsRepository by lazy { SettingsRepository(appContext.settingsDataStore) }
 

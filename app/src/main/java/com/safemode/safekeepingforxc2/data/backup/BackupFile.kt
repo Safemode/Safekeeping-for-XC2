@@ -34,6 +34,7 @@ data class BackupFile(
 data class BackupSettings(
     val theme: String? = null,
     val showHelp: Boolean? = null,
+    val showMap: Boolean? = null,
     val expansionPass: Boolean? = null,
     val newGamePlus: Boolean? = null,
     val switch2: Boolean? = null,

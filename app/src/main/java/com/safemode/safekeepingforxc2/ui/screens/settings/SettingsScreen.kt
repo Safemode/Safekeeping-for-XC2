@@ -75,6 +75,7 @@ fun SettingsScreen(
     val resetConfirmed by viewModel.resetConfirmed.collectAsStateWithLifecycle()
     var showResetDialog by rememberSaveable { mutableStateOf(false) }
     val showHelp by viewModel.showHelp.collectAsStateWithLifecycle()
+    val showMap by viewModel.showMap.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val busy by viewModel.busy.collectAsStateWithLifecycle()
@@ -173,6 +174,13 @@ fun SettingsScreen(
                 "read a list.",
             checked = showHelp,
             onCheckedChange = viewModel::setShowHelp
+        )
+        SwitchRow(
+            label = "Show map button",
+            description = "A map button at the top right of every screen. It opens the map you last looked at, and " +
+                "back returns to where you were.",
+            checked = showMap,
+            onCheckedChange = viewModel::setShowMap
         )
 
         HorizontalDivider()

@@ -24,6 +24,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     val showHelp: Flow<Boolean> = dataStore.data.map { it[SHOW_HELP] ?: true }
 
+    val showMap: Flow<Boolean> = dataStore.data.map { it[SHOW_MAP] ?: true }
+
     val expansionPass: Flow<Boolean> = dataStore.data.map { it[EXPANSION_PASS] ?: true }
 
     val newGamePlus: Flow<Boolean> = dataStore.data.map { it[NEW_GAME_PLUS] ?: true }
@@ -61,6 +63,10 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[SHOW_HELP] = show }
     }
 
+    suspend fun setShowMap(show: Boolean) {
+        dataStore.edit { it[SHOW_MAP] = show }
+    }
+
     suspend fun setExpansionPass(on: Boolean) {
         dataStore.edit { it[EXPANSION_PASS] = on }
     }
@@ -85,6 +91,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setHideFound(listId: String, hide: Boolean) {
         dataStore.edit { it[hideFoundKey(listId)] = hide }
+    }
+
+    /** The map of one game that was looked at last. A place to pick up from rather than a setting, so not in a backup. */
+    fun lastMap(mapsId: String): Flow<String?> = dataStore.data.map { it[lastMapKey(mapsId)] }.distinctUntilChanged()
+
+    suspend fun setLastMap(mapsId: String, mapId: String) {
+        dataStore.edit { it[lastMapKey(mapsId)] = mapId }
     }
 
     /** The kinds of point left off one game's maps. */
@@ -178,6 +191,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         return Snapshot(
             theme = preferences[THEME],
             showHelp = preferences[SHOW_HELP],
+            showMap = preferences[SHOW_MAP],
             expansionPass = preferences[EXPANSION_PASS],
             newGamePlus = preferences[NEW_GAME_PLUS],
             switch2 = preferences[SWITCH_2],
@@ -208,6 +222,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 ?.takeIf { stored -> ThemePreference.entries.any { it.name == stored } }
                 ?.let { preferences[THEME] = it }
             snapshot.showHelp?.let { preferences[SHOW_HELP] = it }
+            snapshot.showMap?.let { preferences[SHOW_MAP] = it }
             snapshot.expansionPass?.let { preferences[EXPANSION_PASS] = it }
             snapshot.newGamePlus?.let { preferences[NEW_GAME_PLUS] = it }
             snapshot.switch2?.let { preferences[SWITCH_2] = it }
@@ -236,6 +251,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     data class Snapshot(
         val theme: String? = null,
         val showHelp: Boolean? = null,
+        val showMap: Boolean? = null,
         val expansionPass: Boolean? = null,
         val newGamePlus: Boolean? = null,
         val switch2: Boolean? = null,
@@ -255,6 +271,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private companion object {
         val THEME = stringPreferencesKey("theme")
         val SHOW_HELP = booleanPreferencesKey("show_help")
+        val SHOW_MAP = booleanPreferencesKey("show_map")
         val EXPANSION_PASS = booleanPreferencesKey("expansion_pass")
         val NEW_GAME_PLUS = booleanPreferencesKey("new_game_plus")
         val SWITCH_2 = booleanPreferencesKey("switch_2")
@@ -282,6 +299,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
         /** Between an item and what it is for. */
         const val GOT_FOR = "="
+
+        fun lastMapKey(mapsId: String) = stringPreferencesKey("last_map_$mapsId")
 
         const val MAP_HIDDEN_PREFIX = "map_hidden_"
         fun mapHiddenKey(mapsId: String) = stringPreferencesKey("$MAP_HIDDEN_PREFIX$mapsId")

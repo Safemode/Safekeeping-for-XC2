@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,10 +33,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.safemode.safekeepingforxc2.data.reference.Campaign
 import com.safemode.safekeepingforxc2.ui.components.HelpDialog
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.LocalChapterPicker
@@ -47,6 +50,7 @@ import com.safemode.safekeepingforxc2.ui.navigation.DrawerViewModel
 import com.safemode.safekeepingforxc2.ui.navigation.Xc2NavHost
 import com.safemode.safekeepingforxc2.ui.navigation.destinationForRoute
 import com.safemode.safekeepingforxc2.ui.navigation.navigateToDestination
+import com.safemode.safekeepingforxc2.ui.navigation.navigateToEntry
 import kotlinx.coroutines.launch
 
 /** How long the second back press has to arrive before the confirmation lapses. */
@@ -107,6 +111,9 @@ fun AppScaffold() {
         if (currentRoute != null && helpOpenFor != currentDestination.route) helpOpenFor = null
     }
 
+    val showMap by drawerViewModel.showMap.collectAsStateWithLifecycle()
+    val lastMaps by drawerViewModel.lastMaps.collectAsStateWithLifecycle()
+
     // Saved so a rotation keeps the feedback options open.
     var feedbackOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -150,7 +157,7 @@ fun AppScaffold() {
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
-                    title = { Text(currentDestination.label) },
+                    title = { Text(currentDestination.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(Icons.Filled.Menu, contentDescription = "Open navigation menu")
@@ -163,6 +170,13 @@ fun AppScaffold() {
                                     Icons.AutoMirrored.Outlined.HelpOutline,
                                     contentDescription = "Help for ${currentDestination.label}"
                                 )
+                            }
+                        }
+                        // Torna's screens lead to its own maps.
+                        val campaign = Campaign.of(currentDestination.route)
+                        if (showMap && currentRoute != null && currentDestination.route != campaign.mapsId) {
+                            IconButton(onClick = { navController.navigateToEntry(campaign.mapsId, lastMaps[campaign]) }) {
+                                Icon(Icons.Outlined.Map, contentDescription = "Open the map")
                             }
                         }
                     }

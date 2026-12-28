@@ -14,6 +14,8 @@ import com.safemode.safekeepingforxc2.data.reference.pointsAbout
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ContentFilter
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
+import com.safemode.safekeepingforxc2.domain.MapMemory
+import com.safemode.safekeepingforxc2.domain.MapView
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapViewport
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapsUiState
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapsViewModel
@@ -276,6 +278,28 @@ class MapsTest {
             val shared = points.filter { it.kind == kind && it.entry != null }.groupBy { it.entry }
                 .count { (_, spots) -> spots.map { spot -> spot.lines.filterNot { it.startsWith("Only during") } }.toSet().size > 1 }
             assertTrue("$shared entries of kind $kind differ from spot to spot", shared == 0)
+        }
+    }
+
+    @Test
+    fun `each game remembers its last map, and each map where it was left`() = runBlocking {
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        try {
+            val settings = SettingsRepository(FakeDataStore())
+            val checklist = ChecklistRepository(FakeChecklistDao(), FakeCounterDao(), reference, MutableStateFlow(ContentFilter()))
+            val memory = MapMemory()
+            fun model(campaign: Campaign) = MapsViewModel(campaign, reference, settings, checklist, memory)
+            assertNull(settings.lastMap(Campaign.MAIN.mapsId).first())
+            model(Campaign.MAIN).setLastMap("ma05a_f02")
+            assertEquals("ma05a_f02", settings.lastMap(Campaign.MAIN.mapsId).first())
+            assertNull(settings.lastMap(Campaign.TORNA.mapsId).first())
+
+            assertNull(model(Campaign.MAIN).lastView("ma05a_f02"))
+            model(Campaign.MAIN).setLastView("ma05a_f02", MapView(300f, 400f, 2.5f))
+            // Every visit to the maps has a model of its own.
+            assertEquals(MapView(300f, 400f, 2.5f), model(Campaign.MAIN).lastView("ma05a_f02"))
+        } finally {
+            Dispatchers.resetMain()
         }
     }
 
