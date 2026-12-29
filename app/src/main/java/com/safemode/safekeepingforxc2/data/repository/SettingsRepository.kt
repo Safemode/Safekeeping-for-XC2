@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.safemode.safekeepingforxc2.data.reference.MapKind
+import com.safemode.safekeepingforxc2.data.reference.SAVE_GROUPS
 import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.reference.ThemePreference
 import kotlinx.coroutines.flow.Flow
@@ -135,6 +136,21 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[PLANNER_FULLY_GROWN] = on }
     }
 
+    /** What Rare Blade Odds works with. [group] is a save group from 1 to 5, or null to work it out from the Blades. */
+    data class PullPlan(val group: Int?, val newGamePlus: Boolean)
+
+    val pullPlan: Flow<PullPlan> = dataStore.data
+        .map { PullPlan(it[PULL_GROUP]?.takeIf { group -> group in 1..SAVE_GROUPS }, it[PULL_NEW_GAME_PLUS] ?: false) }
+        .distinctUntilChanged()
+
+    suspend fun setPullGroup(group: Int?) {
+        dataStore.edit { if (group == null) it.remove(PULL_GROUP) else it[PULL_GROUP] = group }
+    }
+
+    suspend fun setPullNewGamePlus(on: Boolean) {
+        dataStore.edit { it[PULL_NEW_GAME_PLUS] = on }
+    }
+
     /**
      * What the player has items for on the Shopping List: the item's list and id, to what needed it when it was ticked.
      * Kept by need, so an item handed in for one quest isn't taken as still there for the next. Up to 1.12.2 it was a
@@ -205,6 +221,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             mapHidden = preferences.byPrefix<String>(MAP_HIDDEN_PREFIX).mapValues { it.value.toIdList() },
             plannerBlades = preferences[PLANNER_BLADES]?.toIdList(),
             plannerFullyGrown = preferences[PLANNER_FULLY_GROWN],
+            pullGroup = preferences[PULL_GROUP],
+            pullNewGamePlus = preferences[PULL_NEW_GAME_PLUS],
             gotItems = preferences[GOT_ITEMS].orEmpty().toIdList()
         )
     }
@@ -238,6 +256,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             }
             snapshot.plannerBlades?.let { preferences[PLANNER_BLADES] = it.joinToString(ID_DELIMITER) }
             snapshot.plannerFullyGrown?.let { preferences[PLANNER_FULLY_GROWN] = it }
+            snapshot.pullGroup?.takeIf { it in 1..SAVE_GROUPS }?.let { preferences[PULL_GROUP] = it }
+            snapshot.pullNewGamePlus?.let { preferences[PULL_NEW_GAME_PLUS] = it }
             if (snapshot.gotItems.isNotEmpty()) preferences[GOT_ITEMS] = snapshot.gotItems.joinToString(ID_DELIMITER)
             snapshot.mapHidden.forEach { (id, kinds) ->
                 if (id.isNotBlank()) preferences[mapHiddenKey(id)] = kinds.joinToString(ID_DELIMITER)
@@ -265,6 +285,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         val mapHidden: Map<String, List<String>> = emptyMap(),
         val plannerBlades: List<String>? = null,
         val plannerFullyGrown: Boolean? = null,
+        val pullGroup: Int? = null,
+        val pullNewGamePlus: Boolean? = null,
         val gotItems: List<String> = emptyList()
     )
 
@@ -295,6 +317,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
         val PLANNER_BLADES = stringPreferencesKey("planner_blades")
         val PLANNER_FULLY_GROWN = booleanPreferencesKey("planner_fully_grown")
+        val PULL_GROUP = intPreferencesKey("pull_group")
+        val PULL_NEW_GAME_PLUS = booleanPreferencesKey("pull_new_game_plus")
         val GOT_ITEMS = stringPreferencesKey("shopping_got")
 
         /** Between an item and what it is for. */

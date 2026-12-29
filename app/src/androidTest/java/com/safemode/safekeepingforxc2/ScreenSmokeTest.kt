@@ -449,6 +449,21 @@ class ScreenSmokeTest {
     }
 
     @Test
+    fun theOddsSayWhichBladesComeNext() {
+        open("pull_odds", "blades_drivers")
+        compose.waitUntilAtLeastOneExists(hasText("Too early to tell your group"), 10_000)
+        picture("odds")
+        compose.onNodeWithText("Group 5: 20%").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Picked here"), 5_000)
+        compose.onNodeWithText("Legendary").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Legendary crystals", substring = true), 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("Pity Blade"), 5_000)
+        picture("odds_group")
+        compose.onNodeWithText("Work it out").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Too early to tell your group"), 5_000)
+    }
+
+    @Test
     fun thePlannerSaysWhichBladesToTake() {
         open("skill_planner", "tools_reference")
         compose.waitUntilAtLeastOneExists(hasText("Choose Blades"), 10_000)

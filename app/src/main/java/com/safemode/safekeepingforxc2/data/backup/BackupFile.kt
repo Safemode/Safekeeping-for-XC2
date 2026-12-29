@@ -48,6 +48,8 @@ data class BackupSettings(
     val mapHidden: Map<String, List<String>> = emptyMap(),
     val plannerBlades: List<String>? = null,
     val plannerFullyGrown: Boolean? = null,
+    val pullGroup: Int? = null,
+    val pullNewGamePlus: Boolean? = null,
     val gotItems: List<String> = emptyList()
 )
 

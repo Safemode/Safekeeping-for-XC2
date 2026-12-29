@@ -61,6 +61,8 @@ class BackupRepository(
                     mapHidden = settings.mapHidden,
                     plannerBlades = settings.plannerBlades,
                     plannerFullyGrown = settings.plannerFullyGrown,
+                    pullGroup = settings.pullGroup,
+                    pullNewGamePlus = settings.pullNewGamePlus,
                     gotItems = settings.gotItems
                 ),
                 checklists = checklistDao.snapshot().map {
@@ -132,6 +134,8 @@ class BackupRepository(
                         mapHidden = stored.mapHidden,
                         plannerBlades = stored.plannerBlades,
                         plannerFullyGrown = stored.plannerFullyGrown,
+                        pullGroup = stored.pullGroup,
+                        pullNewGamePlus = stored.pullNewGamePlus,
                         gotItems = stored.gotItems
                     )
                 )

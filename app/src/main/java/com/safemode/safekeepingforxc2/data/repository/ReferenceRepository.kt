@@ -9,6 +9,7 @@ import com.safemode.safekeepingforxc2.data.reference.ComboStep
 import com.safemode.safekeepingforxc2.data.reference.Drop
 import com.safemode.safekeepingforxc2.data.reference.DriverChart
 import com.safemode.safekeepingforxc2.data.reference.MapData
+import com.safemode.safekeepingforxc2.data.reference.PullOdds
 import com.safemode.safekeepingforxc2.data.reference.ReferenceItem
 import com.safemode.safekeepingforxc2.data.reference.SALVAGE_ID
 import com.safemode.safekeepingforxc2.data.reference.SalvagePoint
@@ -123,6 +124,8 @@ class ReferenceRepository(
 
     suspend fun maps(campaign: Campaign = Campaign.MAIN): MapData =
         parsed(campaign.mapsId, MapData::class.java)
+
+    suspend fun pullOdds(): PullOdds = parsed("pull_odds", PullOdds::class.java)
 
     suspend fun comboRoutes(): List<ComboRoute> {
         val steps = list("combos", ComboStep::class.java)

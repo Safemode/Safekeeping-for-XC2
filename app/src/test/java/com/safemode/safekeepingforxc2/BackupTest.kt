@@ -51,6 +51,8 @@ class BackupTest {
             settings.setSectionsOpen("uniques", listOf("Argentum Trade Guild", "Gormott Province"), open = false)
             settings.setStoryReached(StoryChapter.FIVE)
             settings.setChecklistSort("uniques", "LEVEL")
+            settings.setPullGroup(4)
+            settings.setPullNewGamePlus(true)
         }
         val new = Install().apply {
             checklists.upsert(ChecklistProgressEntity("story", "story_01_01", true, 1))
@@ -70,6 +72,7 @@ class BackupTest {
         assertEquals(ThemePreference.MIDNIGHT, new.settings.theme.first())
         assertFalse(new.settings.contentFilter.first().expansionPass)
         assertFalse(new.settings.showMap.first())
+        assertEquals(SettingsRepository.PullPlan(group = 4, newGamePlus = true), new.settings.pullPlan.first())
     }
 
     @Test
