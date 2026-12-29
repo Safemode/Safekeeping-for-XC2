@@ -60,7 +60,7 @@ def collect(x):
     for j in range(1, 5):
         n = clean(r.get(f'itm{j}ID', ''))
         if ok(n): got[n] = got.get(n, 0) + int(r[f'itm{j}Per'] or 0)
-    lines = [f"{r['randitmPopMin']}-{r['randitmPopMax']} items a visit"] + (['At night only'] if r['POP_TIME'] == 'Nighttime' else []) + when(r['Condition'])
+    lines = [f"{r['randitmPopMin']}-{r['randitmPopMax']} items a visit"] + (['At night only (19:00-7:00)'] if r['POP_TIME'] == 'Nighttime' else []) + when(r['Condition'])
     return dict(k=fs.lower(), e=('collection_points', f'cp_{m}_{fs.lower()}'), s=lines + [f'{n}: {p}%' for n, p in sorted(got.items(), key=lambda g: -g[1])])
 def place(x):
     r = MARKS.get(x['data']['game_name'], (0, None))[1]
@@ -126,7 +126,7 @@ def chapters(r):
     if lo >= 10048: return ['After the story']
     if hi >= 10048: return [f'From Chapter {a}'] if a > 1 else []
     return [f'Only in Chapter {a}' if a == b else f'From Chapter {a} until Chapter {b}' if a > 1 else f'Until Chapter {b}']
-TIMES = {'Nighttime': 'At night only', 'Daytime': 'In the daytime only', 'Morning': 'In the morning only'}
+TIMES = {'Nighttime': 'At night only (19:00-7:00)', 'Daytime': 'In the daytime only (7:00-19:00)', 'Morning': 'In the morning only (7:00-12:00)'}
 # A step of a quest is 0 before it starts, 1 while it is on and 2 when it is done.
 DURING = {('1', '2'): 'Once "{}" is under way', ('2', '2'): 'Once "{}" is under way', ('0', '0'): 'Until "{}" is under way', ('0', '1'): 'Until "{}" is under way'}
 FOES = {norm(x['title']): ('bestiary', x['id']) for x in LISTS['bestiary']}

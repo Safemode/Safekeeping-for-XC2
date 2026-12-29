@@ -215,8 +215,8 @@
 > Find Harman at Coolley Lake in Gormott
 > Tell Chica in Formide Shopping Ward
 # 2040 | Auresco | Gio, Formide Shopping Ward | After the attack on Auresco
-! The Purestone only shows at night.
-> Collect the Purestone near Hangnail Crossing at night
+! The Purestone only shows at night (19:00-7:00).
+> Collect the Purestone near Hangnail Crossing at night (19:00-7:00)
 > Make Sweet Nothings at a camp with Lora
 > Take it to Gio in Formide Shopping Ward
 > Meet Gio in Sachsum Gardens

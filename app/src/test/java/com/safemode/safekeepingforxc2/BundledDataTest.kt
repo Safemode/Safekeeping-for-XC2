@@ -40,6 +40,34 @@ class BundledDataTest {
     }
 
     @Test
+    fun `a quest step says at what hours it can be done`() = runBlocking {
+        val quests = listOf("quests_side", "quests_blade", "quests_dlc", "torna_quests").flatMap { reference.items(it) }
+        fun assertStep(title: String, step: String) =
+            assertTrue("$title: $step", step in quests.single { it.title == title }.steps)
+
+        assertStep("One Step Ahead", "Defeat Kallas Skwaror - on Verdant Plateau, only in the morning, 7:00-12:00")
+        assertStep("One Step Ahead", "Collect Healing Herb - on Verdant Plateau, only in the morning, 7:00-12:00")
+        assertStep("Crane Criminals", "Defeat 2 of: Infallible Tirkin, Resourceful Tirkin - only at night, 19:00-7:00")
+        assertStep("Lost Kingdom", "Go to the hill by the Ardainian Garrison, Temperantia - only at dawn, 5:00-7:00")
+        assertStep("Umon Bounces Back", "Find the beached Titan near Torigoth Flower Patch - only at high tide. Resting at an inn changes the tide")
+        // The hours do not get in the way of the link to what the step is about.
+        assertTrue(quests.single { it.title == "Our Daily Bread" }.links.any { it.name == "Lucky Dawn Bread" })
+    }
+
+    @Test
+    fun `a time of day always comes with its hours`() = runBlocking {
+        val general = Regex("""\b(at night|by day|at dawn|night only|nighttime|daytime|in the (early )?(morning|afternoon|evening))\b""", RegexOption.IGNORE_CASE)
+        val hours = Regex("""\d:00""")
+        val lists = listOf("quests_side", "quests_blade", "quests_dlc", "torna_quests", "merc_missions", "uniques", "torna_uniques", "collection_points", "torna_collection_points")
+        val bare = lists.flatMap { reference.items(it) }.flatMap { item ->
+            (item.steps + listOfNotNull(item.detail) + item.facts.map { it.joinToString(": ") })
+                .filter { general.containsMatchIn(it) && !hours.containsMatchIn(it) }
+                .map { "${item.title}: $it" }
+        }
+        assertEquals(emptyList<String>(), bare)
+    }
+
+    @Test
     fun `every quest has a chapter`() = runBlocking {
         val undated = listOf("quests_side", "quests_blade", "quests_dlc")
             .flatMap { reference.items(it) }.filter { it.chapter == null }

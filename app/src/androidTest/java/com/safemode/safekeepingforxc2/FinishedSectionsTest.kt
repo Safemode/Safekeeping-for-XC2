@@ -120,9 +120,11 @@ class FinishedSectionsTest {
     @Test
     fun theTimelineAndOtherOrdersFollow() {
         val section = "Chapter 1"
-        open("quests_side")
-        finish(section)
-        // Its first chapter is made up of these quests alone.
+        // The timeline's first chapter is made up of the entries of these two lists.
+        listOf("heart_to_hearts", "quests_side").forEach { route ->
+            open(route)
+            finish(section)
+        }
         open("chapter_timeline")
         waitFor(header(section, "Collapsed"))
         compose.onNode(header("Chapter 2", "Expanded")).assertExists()
@@ -152,6 +154,9 @@ class FinishedSectionsTest {
         waitFor(hasContentDescription("Hide details of $QUEST"))
         compose.onNode(header(section, "Expanded")).assertExists()
 
+        clear(section)
+        open("heart_to_hearts")
+        waitFor(header(section, "Collapsed"))
         clear(section)
     }
 

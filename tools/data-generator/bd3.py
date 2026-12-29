@@ -76,7 +76,7 @@ for r in sheet('A_uniques')[2:]:
     wd=w.replace(', Final Chapter','').replace('Final Chapter','Anytime')
     if int(e[1]['Lv'])!=int(re.sub(r'\D','',r[2])): print('  level differs',nm,e[1]['Lv'],r[2])
     if nm not in TIP: print('  no tip',nm)
-    un.append(item('um_'+e[0],nm,location=r[5].replace('\ufffd','é'),section=r[4],detail=TIP.get(nm,''),tag='Lv. '+e[1]['Lv'],facts=[('Type',r[3]),('Nearest travel point',sk if sk!='N/A' else ''),('Appears',wd.replace('Elliot has','Elliott has')),('Available from','After the story' if chap==11 else ''),('Drops',', '.join(drops(e[1])))],chapter=chap,level=int(e[1]['Lv'])))
+    un.append(item('um_'+e[0],nm,location=r[5].replace('\ufffd','é'),section=r[4],detail=TIP.get(nm,''),tag='Lv. '+e[1]['Lv'],facts=[('Type',r[3]),('Nearest travel point',sk if sk!='N/A' else ''),('Appears',wd.replace('Elliot has','Elliott has').replace('Nighttime','Nighttime (19:00-7:00)').replace('(Night)','(night, 19:00-7:00)')),('Available from','After the story' if chap==11 else ''),('Drops',', '.join(drops(e[1])))],chapter=chap,level=int(e[1]['Lv'])))
 print('uniques',len(un),'tables not used',[k for k in EA if k not in {norm(u['title']) for u in un}])
 un.sort(key=lambda u:(MAPNAMES.index(u['section']),u['level'])); write('uniques',un)
 # ---- locations

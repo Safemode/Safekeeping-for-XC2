@@ -1,0 +1,86 @@
+# Quest steps that only work at some hours, tide or weather. From the spawn and event tables and the quest log, checked
+# against the Xeno Series Wiki. The game splits the day into dawn 5:00-7:00, morning 7:00-12:00, noon 12:00-16:00,
+# afternoon 16:00-19:00, evening 19:00-0:00 and late night 0:00-5:00. Day is 7:00-19:00 and night the rest.
+#
+# step | when | where, if the step leaves it out
+#
+# when: dawn, morning, day, afternoon, night, late, high tide, low tide, or the words themselves
+# Into the Open Sky
+Normal2059.1 | low tide | at the Forgotten Waste
+Normal2062.1 | low tide
+# Fame and Family
+Normal2073.1 | day
+Normal2079.1 | day
+# One Step Ahead
+Normal2101.1 | morning | on Verdant Plateau
+Normal2102.1 | morning | on Verdant Plateau
+# Umon Bounces Back
+Normal2145.1 | high tide
+# Sniff out the Spy
+Normal2175.1 | not in falling leaves weather, which only comes between 19:00 and 7:00
+# School is in Session
+Normal2365.1 | day
+Normal2366.1 | day
+Normal2366.2 | day
+Normal2366.3 | day
+Normal2367.1 | day
+Normal2368.1 | day
+Normal2370.1 | day
+Normal2371.1 | day
+Normal2372.1 | day
+Normal2373.1 | day
+Normal2374.1 | day
+Normal2377.1 | day
+# Marvelous Mercenaries
+Normal2531.1 | late | at the Raqura Aquagardens
+Normal2540.1 | late | at the Raqura Aquagardens
+# Midnight Feasting
+Normal2613.1 | late
+# Artisanal Accessories
+Normal2669.1 | not in Ether mist weather
+# Buoy Can't Swim
+Mini1010.1 | day
+# A Young Man's Prize
+Mini1023.1 | dawn | near Seigle Fell
+# Mellica the Chorister
+Mini1081.1 | day
+Mini1082.1 | day
+Mini1083.1 | day
+# Crane Criminals
+Mini1126.1 | night
+Mini1127.1 | night
+# Failure and Success
+Blade5037.1 | late
+Blade5047.1 | late
+# Lost Kingdom
+Blade5063.1 | dawn
+# Nature Boy
+Blade5079.1 | day
+Blade5081.1 | day
+# Our Daily Bread
+Blade5087.1 | dawn | at Tilly Bakery
+# Eternal Spirit
+Blade5142.1 | dawn
+# Girl Power-Off
+Blade5152.1 | afternoon
+# All's Fair
+Blade5158.1 | dawn
+# Bearing Her Soul
+Blade5182.1 | night
+# Tranquility
+Blade5227.1 | day
+Blade5228.1 | day
+Blade5231.1 | day
+Blade5233.1 | day
+Blade5234.1 | day
+Blade5235.1 | day
+Blade5237.1 | day
+Blade5239.1 | day
+# Go for it, Electra!
+Blade5248.1 | the machine on Argentum's Salvage Deck needs a second go between 19:00 and 5:00
+# A Real Challenge
+Blade5258.1 | night
+# The Ties that Bind
+Blade5293.1 | late
+Blade5294.1 | late
+Blade5294.2 | late

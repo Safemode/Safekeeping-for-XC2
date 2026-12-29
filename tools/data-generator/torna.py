@@ -320,7 +320,7 @@ for (area, kind), ps in sorted(groups.items(), key=lambda g: (REGIONS.index(g[0]
     for p in ps: p['entry'] = i
     title = f'{kind} points' if ps[0]['fs'] else kind; CP_TITLE[area, kind] = (title, i)
     listed.append(item(i, title, section=area, location=f'{len(ps)} in {area}', steps=steps, facts=[('Field skill', ps[0]['fs']), ('Items per point', f'{lo}-{hi}' if lo != hi else str(lo)),
-        ('At night only', f'{night} of {len(ps)} points' if night and night < len(ps) else 'All of them' if night else '')]))
+        ('At night only (19:00-7:00)', f'{night} of {len(ps)} points' if night and night < len(ps) else 'All of them' if night else '')]))
 add('collection_points', listed); print('collection kinds', collections.Counter(k for _, k in groups), 'quest points', [(p['row']['name'], p['got']) for p in points.values() if p['quest']][:40])
 
 # ---------- items
@@ -402,7 +402,7 @@ for nm, b in beasts.items():
     zones = sorted(b['zones'], key=REGIONS.index); boss = any(r.get('mBoss') == 'True' for r in b['rows'])
     if nm in UNIQUE_NAMES:
         area, place, how = HUNT.pop(nm); row = next(SPAWN[k] for k in ('CHR_EnArrange#' + r['ID'] for r in b['rows']) if k in SPAWN)
-        seen_at = {'Nighttime': 'At night', 'Daytime': 'By day'}.get(row['POP_TIME'], 'Anytime')
+        seen_at = {'Nighttime': 'At night (19:00-7:00)', 'Daytime': 'By day (7:00-19:00)'}.get(row['POP_TIME'], 'Anytime')
         uniques.append(item('torna_um_' + b['book'], nm, section='Golden Monsters' if 'Golden Beast Info' in how else area, location=place if 'Golden Beast Info' not in how else f'{place}, {area}', detail=how if how != '-' else '', tag=level(lv), facts=[('Appears', seen_at)] + res + extra, level=lv[0]))
         zones = [area]
     bestiary.append(item('torna_en_' + b['book'], nm, section=zones[0] if zones else 'Story and quests', location='Also in ' + ', '.join(zones[1:]) if len(zones) > 1 else '', tag='Unique' if nm in UNIQUE_NAMES else 'Boss' if boss else '',
@@ -520,7 +520,7 @@ def collect(t, gates):
         x = next(iter(p['got']))
         if x in WANTED: return quest_point(WANTED[x], x, odds_of(p['got']))
         return quest_point('What Bars the Way', 'Ether miasma', ['Ether Healing: needs Manipulate Ether 1', *odds_of(p['got'])]) if 'shouki' in p['row']['name'] else None
-    first = f"{p['table']['randitmPopMin']}-{p['table']['randitmPopMax']} items a visit"; night = ['At night only'] if p['row']['POP_TIME'] == 'Nighttime' else []
+    first = f"{p['table']['randitmPopMin']}-{p['table']['randitmPopMax']} items a visit"; night = ['At night only (19:00-7:00)'] if p['row']['POP_TIME'] == 'Nighttime' else []
     e = ('torna_collection_points', p['entry']); rows_ = [first] + night + odds_of(p['got'])
     if p['fs']: return dict(k=p['fs'].lower(), e=e, s=rows_)
     if 'machine' in p['kind']: return dict(k='machine', t=p['kind'], e=e, s=[f"Needs a {'Golden' if 'Large' in p['kind'] else 'Silver'} Seeker"] + rows_)

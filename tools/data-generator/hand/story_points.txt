@@ -1,0 +1,90 @@
+# The story step that has to be done before something opens partway through a chapter.
+# Taken from the story flags in the game tables, matched to the steps in story.txt. A step that leads somewhere
+# counts as being there, so a region opens with the step that takes you to it.
+#
+# kind | what | chapter | step
+#
+# region: everything in it, in the chapter the story first gets there
+region | Argentum Trade Guild | 1 | King Crustip
+region | Kingdom of Uraya | 3 | Reach Umon's Shipyard
+region | Empire of Mor Ardain | 4 | Brigands' Hideout
+region | Leftherian Archipelago | 5 | Travel with Fan la Norne
+region | Indoline Praetorium | 5 | Zeke, round three
+region | Temperantia | 5 | Sail to Temperantia
+region | Kingdom of Tantal | 6 | Giga Rosa
+region | Spirit Crucible Elpys | 7 | Gramps's story
+region | Cliffs of Morytha | 7 | Sail to the cliffs
+region | World Tree | 8 | Board the elevator
+# place: a part of a region the story gets to later. Looked for in the entry's location.
+place | Torigoth | 2 | Wormeater Brog
+place | Grodd Residential Zone | 2 | Wormeater Brog
+place | Garagorm's Arch | 2 | Wormeater Brog
+place | Titan Battleship | 2 | Build Poppi
+place | Starboard Balcony | 2 | Build Poppi
+place | Solitary Block | 2 | Build Poppi
+place | Garfont Village | 3 | Vandham, Yew and Zuo
+place | Fonsa Myma | 3 | Zeke, round one
+place | Commercial District | 3 | Zeke, round one
+place | Gwendle Repair Dock | 3 | Zeke, round one
+place | Olethro | 3 | Fonsa Myma
+place | Brigands' Hideout | 4 | Monsters at Umon's Shipyard
+place | Old Factory | 4 | Zeke, round two
+place | Decaying Titan | 8 | Regroup
+place | Elysium | 10 | Ride to Elysium
+place | Aion Hangar | 10 | Tora and Zeke
+place | Storage Area Entrance | 10 | Tora and Zeke
+# party: in the chapter they join, or come back in
+party | Tora | 2 | Build Poppi
+party | Nia | 2 | Infiltrate the Titan Battleship
+party | Dromarch | 2 | Infiltrate the Titan Battleship
+party | Roc | 4 | Monsters at Umon's Shipyard
+party | Mòrag | 4 | Patroka and Mikhail
+party | Brighid | 4 | Patroka and Mikhail
+party | Zeke | 5 | Sail to Temperantia
+party | Pandoria | 5 | Sail to Temperantia
+party | Nia | 8 | Regroup
+party | Tora | 8 | Regroup
+party | Mòrag | 8 | Regroup
+party | Zeke | 8 | Regroup
+party | Brighid | 8 | Regroup
+# giver: where the giver of a Merc Mission is, when the mission is filed under another region
+giver | Indol | 5 | Zeke, round three
+# entry: a single quest or talk that starts later than all of the above
+entry | Big Job Preparations | 1 | Meet Chairman Bana
+entry | The Race to Find Nia | 2 | Brighid
+entry | The Case of the Crane | 2 | Hide at Tora's House
+entry | Artificial Blade Parts 1 | 2 | Hide at Tora's House
+entry | Artificial Blade Parts 2 | 2 | Hide at Tora's House
+entry | Concerned Carpenter | 2 | Hide at Tora's House
+entry | Paying It Forward | 2 | Hide at Tora's House
+entry | Buoy Can't Swim | 2 | Hide at Tora's House
+entry | Tora's Secret Stash | 2 | Build Poppi
+entry | Nopon of Good Tastes | 2 | Build Poppi
+entry | Lone Wolf | 2 | Build Poppi
+entry | Pouch Expansion Kit 1 | 2 | Infiltrate the Titan Battleship
+entry | Would-Be Mercs | 3 | Garfont Village
+entry | Blushy-Crushy | 3 | Akhos
+entry | The Supply Situation | 4 | Vandham's Last Wish
+entry | A Test of Strength | 4 | Vandham's Last Wish
+entry | Leadership Qualities | 4 | Vandham's Last Wish
+entry | Marvelous Mercenaries | 4 | Vandham's Last Wish
+entry | Fame and Family | 4 | Vandham's Last Wish
+entry | Stop, Thief! | 4 | Regroup in Argentum
+entry | Lila's Location | 4 | Mòrag, rematch
+entry | We Meet Again | 4 | Lila's Location
+entry | Hard to Stomach | 4 | Lila's Location
+entry | Dromarch's Wisdom | 4 | Lila's Location
+entry | Sheba's Dream | 4 | Patroka and Mikhail
+entry | The Purest Beauty? | 4 | Patroka and Mikhail
+entry | Shiny New Power | 5 | Travel with Fan la Norne
+entry | Whereabouts Unknown | 5 | Travel with Fan la Norne
+entry | Stolen Keepsake | 5 | Visit Fonsett
+entry | Indol's Teachings | 5 | Audience with Amalthus
+entry | Bana the Schemer | 6 | State funeral
+entry | Pouch Expansion Kit 4 | 6 | Bana the Schemer
+entry | The Lost Turtle | 6 | Rescue Pyra
+entry | Eternal Rest | 7 | Phantasms
+entry | Souvenirs from Morytha | 7 | Sail to the cliffs
+entry | World Tree Disaster | 9 | Keep climbing
+entry | A Helping Hand | 9 | Keep climbing
+entry | Artificial Intelligence | 9 | Keep climbing

@@ -15,6 +15,7 @@ Normal2041.1|Question people in Indol about the suspected plot
 Normal2042.1|Rest at Elnatauro Inn, Indol, to piece the clues together
 Normal2058.1|Gather food around Argentum for Panpan
 Normal2059.1|Meet Panpan again in Gormott
+Normal2062.1|Find Panpan on Treetop Path, Torigoth
 Normal2067.1|Cook Serenade at Rumbletum Canteen, Argentum
 Normal2074.1|Pin a leaflet to the Central Exchange board, Argentum
 Normal2074.2|Pin a leaflet to the board in Torigoth
@@ -54,9 +55,9 @@ Normal2195.1|Go back to Mercenary HQ, Uraya
 Normal2221.1|Go after Guztin on the way to Garfont
 Normal2224.1|Travel to the Dragon's Stomach, Uraya
 Normal2245.1|Take the ingredients to Smaia in Admar Storage Zone, Mor Ardain
-Normal2278.1|View the Shrine of Offering mural, Uraya, at several times of day
-Normal2278.2|View the Shrine of Light mural, Uraya, at several times of day
-Normal2278.3|View the Shrine of Journeys mural, Uraya, at several times of day
+Normal2278.1|View the Shrine of Offering mural, Uraya, once by day (7:00-19:00) and once at night (19:00-7:00)
+Normal2278.2|View the Shrine of Light mural, Uraya, once by day (7:00-19:00) and once at night (19:00-7:00)
+Normal2278.3|View the Shrine of Journeys mural, Uraya, once by day (7:00-19:00) and once at night (19:00-7:00)
 Normal2280.1|Inspect the roots of Yurna the Elderwood, Uraya
 Normal2290.1|Hand Jac's gifts to the siblings in Galad Residential Zone, Gormott
 Normal2291.1|Return to Jac in Ayvill Shopping District, Mor Ardain
@@ -84,7 +85,7 @@ Normal2374.1|Go to the Messet Point salvage point, Leftheria
 Normal2375.1|Salvage at Messet Point
 Normal2377.1|Return to Willas by Verde Carpentry Workshop
 Normal2398.1|Gather the items Snififi lists from Temperantia
-Normal2463.1|Offer the Hammershead: salvaged in Temperantia with a good cylinder in the right weather
+Normal2463.1|Offer the Hammershead: salvaged at Battlescar Cove, Temperantia, with a Premium Cylinder in lightning weather
 Normal2463.2|Offer the Golden Sunstone: salvaged at the Cliffs of Morytha
 Normal2463.3|Offer the Calamity Puzzle: traded from Nopon in Argentum
 Normal2463.4|Offer an Orbital Skyreader: salvaged in Spirit Crucible Elpys
@@ -110,7 +111,7 @@ Normal2611.1|Find the Nopon somewhere high in the Old Factory
 Normal2611.2|Find the Nopon somewhere hot in the Old Factory
 Normal2611.3|Find the Nopon somewhere smelly in the Old Factory
 Normal2611.4|Find the Nopon in a damp attic in the Old Factory
-Normal2613.1|Visit Bellyful Canteen, Mor Ardain, late at night
+Normal2613.1|Visit Bellyful Canteen, Mor Ardain
 Normal2614.1|Invent a fish dish with the Fire Dragons at Bellyful Canteen
 Normal2622.1|Play Tiger! Tiger! at Tora's House
 Normal2625.1|Go to Bipopo's house in Argentum
@@ -187,7 +188,7 @@ Blade5028.1|Search for the Gogol at Three-Vein Crossroads
 Blade5029.1|Catch up with the Gogol near Sacred Ice Caverns
 Blade5035.1|Collect rumors around Alba Cavanich
 Blade5036.1|Visit Ellenora in the alleys off Nharil Central Plaza
-Blade5037.1|Go to the Old City of Teddim late at night
+Blade5037.1|Go to the Old City of Teddim
 Blade5042.1|Go to Jakolo's Inn, Mor Ardain
 Blade5043.1|Return to Ellenora's house
 Blade5051.1|Travel to the Isle of Terminomni, Leftheria
@@ -196,7 +197,7 @@ Blade5056.1|Go to the shop in Fonsa Myma's Commercial District
 Blade5057.1|Bake cookies at the shop
 Blade5058.1|Make flan at the shop
 Blade5059.1|Bake cake at the shop
-Blade5063.1|Go to the hill by the Ardainian Garrison, Temperantia, in the early morning
+Blade5063.1|Go to the hill by the Ardainian Garrison, Temperantia
 Blade5065.1|Go to Boreas's stash in Goldmouth Warehouse, Argentum
 Blade5068.1|Go to Rumbletum Canteen, Argentum
 Blade5071.1|Get the Bloomshroom at Bastion of Varrac, Temperantia
@@ -223,7 +224,7 @@ Blade5129.1|Find Vaio and Veero in the Commercial District
 Blade5131.1|Question people on Argentum's first floor
 Blade5134.1|Talk to Perun at Fonsa Myma Port
 Blade5138.1|Search around Lake Varna, Uraya, for the children
-Blade5142.1|Go to Genbu Port, Tantal, at dawn
+Blade5142.1|Go to Genbu Port, Tantal
 Blade5145.1|Go to the Old Factory, Mor Ardain
 Blade5146.1|Free the children in the Old Factory
 Blade5147.1|Meet Perun in the Artificial Blade adjustment room
@@ -310,7 +311,7 @@ Blade5286.1|Go toward Xataris Spring, Temperantia
 Blade5288.1|Run the Merc Mission "Herald Search"
 Blade5289.1|Go to the Bone Road, Spirit Crucible Elpys
 Blade5291.1|Ask about the doomsday cult in Alba Cavanich
-Blade5293.1|Get onto the Admar Storage Zone roofs in the middle of the night
+Blade5293.1|Get onto the Admar Storage Zone roofs
 Blade5296.1|Check the ritual in the Wrecc Marshland, Gormott
 Blade5298.1|Check the ritual in the Vault of Heroes, Spirit Crucible Elpys
 Blade5302.1|Collect new minerals in each region for Misimisi to appraise

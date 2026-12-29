@@ -29,6 +29,9 @@ data class SpoilerTerm(
     }
 }
 
+/** The fact that says which chapter an entry opens in. */
+private const val AVAILABLE_FROM = "Available from"
+
 /** What stands in for a hidden name. Drawn in the text's own color, so it shows on every theme. */
 const val SPOILER_BAR = "\u2588\u2588\u2588\u2588\u2588\u2588"
 
@@ -58,6 +61,15 @@ class SpoilerGuard(private val data: SpoilerData, private val reached: Int) {
         fun waitsFor(id: String, chapter: Int?): Int? =
             (entries[id] ?: chapter.takeIf { byChapter })?.takeIf { it > reached }
 
+        /** "Chapter 7, after Phantasms" is cut down to its chapter, since a later step's title says something too. */
+        fun withoutLaterStep(item: ReferenceItem): ReferenceItem {
+            if (item.after == null || (item.chapter ?: return item) <= reached) return item
+            return item.copy(
+                facts = item.facts.map { fact -> if (fact.first() == AVAILABLE_FROM) fact.map { it.substringBefore(", after ") } else fact },
+                links = item.links.filter { it.itemId != item.after }
+            )
+        }
+
         /** A link needs its name in the text, so one whose name is blanked goes with it. */
         fun links(links: List<EntryLink>): List<EntryLink> = links.filter { text(it.name) == it.name }
 
@@ -69,17 +81,17 @@ class SpoilerGuard(private val data: SpoilerData, private val reached: Int) {
         return items.map { item ->
             val chapter = bars.waitsFor(item.id, item.chapter)
             if (chapter != null) return@map item.hidden(chapter, item.section?.let(bars::text))
-            val barred = item.copy(
-                title = bars.text(item.title),
-                location = bars.text(item.location),
-                detail = bars.text(item.detail),
-                section = item.section?.let(bars::text),
-                tag = item.tag?.let(bars::text),
-                facts = item.facts.map(bars::texts),
-                steps = bars.texts(item.steps),
-                links = bars.links(item.links),
-                maps = bars.spots(item.maps)
-            )
+            val barred = bars.withoutLaterStep(item).run { copy(
+                title = bars.text(title),
+                location = bars.text(location),
+                detail = bars.text(detail),
+                section = section?.let(bars::text),
+                tag = tag?.let(bars::text),
+                facts = facts.map(bars::texts),
+                steps = bars.texts(steps),
+                links = bars.links(links),
+                maps = bars.spots(maps)
+            ) }
             if (barred == item) item else barred.copy(unbarred = item)
         }
     }
