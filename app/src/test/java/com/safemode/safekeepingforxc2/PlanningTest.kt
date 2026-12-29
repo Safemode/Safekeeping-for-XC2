@@ -106,7 +106,7 @@ class PlanningTest {
         assertTrue(spots.size > 100 && spots.all { it.focus != null })
         val unknown = (chests + spots).flatMap { it.needs.keys }.toSet() - skills
         assertEquals(emptySet<String>(), unknown)
-        assertEquals(276, missionSpots(reference.items("merc_missions"), "merc_missions").size)
+        assertEquals(271, missionSpots(reference.items("merc_missions"), "merc_missions").size)
     }
 
     @Test

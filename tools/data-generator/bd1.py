@@ -136,8 +136,12 @@ for r in sheet('A_h2h')[2:]:
     # The inn scene comes first only where its flag has to be set already. Elsewhere it is an extra.
     inn=any(I('FLD_ConditionFlag')[f]['FlagMin']=='1' for f in conds(g['ConditionID'],'Flag'))
     assert inn==('Sleep' in needs) or g['ID']=='42',(g['Title'],inn,needs)
+    # A Blade from a Core Crystal who has to be there as well, and isn't in the conditions yet.
+    also=[f'{p} in the party' for p in party if p not in CAST and p not in ' '.join(level(g)+[needs])]
+    # The region alone would show some talks before everyone in them has joined.
+    joined=max([JOINS.get(p,0) for p in party]+[0]); c=c or (joined if joined>REGION_CHAPTER[r[2]] else 0)
     place=r[3].replace('Colbalt','Cobalt').replace(':',': ')
-    h.append(item('h2h_'+g['ID'],clean(g['Title']),location=place,section=r[2],detail='Needs '+', '.join(party) if party else 'Nobody in particular has to be there',facts=[('Before it appears',', '.join(level(g)+[needs]*bool(needs))),('Field skills on the way',skills),('Available from',CH.get(c,''))]+answers(g),chapter=c,ng='New Game Plus' in r[5]))
+    h.append(item('h2h_'+g['ID'],clean(g['Title']),location=place,section=r[2],detail='Needs '+', '.join(party) if party else 'Nobody in particular has to be there',facts=[('Before it appears',', '.join(level(g)+[needs]*bool(needs)+also)),('Field skills on the way',skills),('Available from',CH.get(c,''))]+answers(g),chapter=c,ng='New Game Plus' in r[5]))
 assert not NEEDS,NEEDS
 assert not ANSWERS,ANSWERS
 print('h2h left over in tables',[clean(r['Title']) for r in kt.values()])

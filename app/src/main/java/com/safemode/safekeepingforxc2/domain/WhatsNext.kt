@@ -53,11 +53,15 @@ private val CHECKABLE = with(Categories) {
     setOf(sideQuests, bladeQuests, expansionQuests, heartToHearts, mercMissions, rareBlades).map { it.id }.toSet()
 }
 
+private const val BETWEEN_CLAUSES = "; "
 private val BETWEEN_CONDITIONS = Regex("[,;] ")
 private val CHAPTER_ONLY = Regex("Chapter \\d+|Main story completed")
 
-/** A step of a longer quest is played while that quest is under way, so it doesn't wait for its end. */
-private fun String.isPartOfAnother() = startsWith("Part of") || startsWith("Prerequisite to")
+/**
+ * What is done while another entry is under way: a step of a longer quest, or a quest that a Merc Mission leads into. It
+ * doesn't wait for the end of the other one, only for what that one waits for.
+ */
+private fun String.isDuringAnother() = startsWith("Part of") || startsWith("With ")
 
 /** The first chapter an entry can be done in. A barred place would say nothing, so it goes by the real one. */
 fun ReferenceItem.opensIn(categoryId: String): Int {
@@ -72,13 +76,18 @@ fun ReferenceItem.opensIn(categoryId: String): Int {
  * is among them, with a bar for a name.
  */
 fun ReferenceItem.prerequisites(): List<EntryLink> =
-    unbarred?.prerequisites()?.map { if (it in links) it else it.copy(name = SPOILER_BAR) } ?: ownPrerequisites()
+    unbarred?.prerequisites()?.map { if (it in links) it else it.copy(name = SPOILER_BAR) }
+        ?: linksWhere { !it.isDuringAnother() }
 
-private fun ReferenceItem.ownPrerequisites(): List<EntryLink> = facts
+/** The entries this one is done during. */
+fun ReferenceItem.doneDuring(): List<EntryLink> =
+    unbarred?.doneDuring() ?: linksWhere { it.isDuringAnother() }.filter { it.categoryId != Categories.rareBlades.id }
+
+private fun ReferenceItem.linksWhere(clause: (String) -> Boolean): List<EntryLink> = facts
     .filter { it.first() in CONDITIONS || it.first() == BLADE }
-    .map { it.drop(1).joinToString(" ") }
-    .filterNot { it.isPartOfAnother() }
-    .flatMap { value -> value.linkSpans(links).map { it.link } }
+    .flatMap { it.drop(1).joinToString(" ").split(BETWEEN_CLAUSES) }
+    .filter(clause)
+    .flatMap { text -> text.linkSpans(links).map { it.link } }
     .filter { it.categoryId in CHECKABLE }
     .distinct()
 
@@ -89,11 +98,14 @@ private fun ReferenceItem.ownPrerequisites(): List<EntryLink> = facts
 private fun ReferenceItem.otherConditions(settled: Set<Pair<String, String>>): List<String> = facts
     .zip((unbarred ?: this).facts)
     .filter { (shown, _) -> shown.first() in CONDITIONS }
-    .map { (shown, real) -> shown.drop(1).joinToString(" ") to real.drop(1).joinToString(" ") }
+    .flatMap { (shown, real) ->
+        fun List<String>.clauses() = drop(1).joinToString(" ").split(BETWEEN_CLAUSES)
+        shown.clauses().zip(real.clauses())
+    }
     .flatMap { (shown, real) ->
         val names = (unbarred ?: this).links.filter { (it.categoryId to it.itemId) in settled }.map { it.name }
         fun String.parts() = names.fold(this) { text, name -> text.replace(name, DONE) }.split(BETWEEN_CONDITIONS)
-        if (shown.isPartOfAnother()) listOf(shown) else shown.parts().zip(real.parts()).filterNot { (_, said) -> DONE in said }.map { it.first }
+        if (shown.isDuringAnother()) listOf(shown) else shown.parts().zip(real.parts()).filterNot { (_, said) -> DONE in said }.map { it.first }
     }
     .filterNot { it.isBlank() || CHAPTER_ONLY.matches(it) }
 
@@ -107,11 +119,28 @@ fun whatsNext(
     lists: List<Pair<ChecklistCategory, List<ReferenceItem>>>,
     chapter: StoryChapter,
     isDone: (categoryId: String, itemId: String) -> Boolean
-): List<NextList> = lists.map { (category, items) ->
+): List<NextList> {
+    val byId = lists.flatMap { (category, items) -> items.map { (category.id to it.id) to it } }.toMap()
+
+    /** What [this] waits for, along with what the unfinished entries it is done during still wait for. */
+    fun ReferenceItem.allPrerequisites(seen: Set<EntryLink> = emptySet()): List<EntryLink> = prerequisites() +
+        doneDuring().filterNot { it in seen || isDone(it.categoryId, it.itemId) }
+            .flatMap { byId[it.categoryId to it.itemId]?.allPrerequisites(seen + it).orEmpty() }
+
+    return lists.map { (category, items) -> nextList(category, items, chapter, isDone) { it.allPrerequisites() } }
+}
+
+private fun nextList(
+    category: ChecklistCategory,
+    items: List<ReferenceItem>,
+    chapter: StoryChapter,
+    isDone: (categoryId: String, itemId: String) -> Boolean,
+    prerequisites: (ReferenceItem) -> List<EntryLink>
+): NextList {
     val open = items.filter { it.hiddenUntil == null && !isDone(category.id, it.id) && it.opensIn(category.id) <= chapter.number }
-    if (category.id == Categories.story.id) return@map NextList(category, open.take(1).map { ChecklistItem(it) }, emptyList())
+    if (category.id == Categories.story.id) return NextList(category, open.take(1).map { ChecklistItem(it) }, emptyList())
     val (waiting, ready) = open.map { item ->
-        val (done, missing) = item.prerequisites().partition { isDone(it.categoryId, it.itemId) }
+        val (done, missing) = prerequisites(item).partition { isDone(it.categoryId, it.itemId) }
         val note = if (missing.isNotEmpty()) {
             "Waiting for: " + missing.map { it.name }.distinct().joinToString(", ")
         } else {
@@ -119,5 +148,5 @@ fun whatsNext(
         }
         missing.isNotEmpty() to ChecklistItem(item, matchReason = note)
     }.partition { it.first }
-    NextList(category, ready.map { it.second }, waiting.map { it.second })
+    return NextList(category, ready.map { it.second }, waiting.map { it.second })
 }

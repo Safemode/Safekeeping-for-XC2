@@ -1,0 +1,277 @@
+# How each Merc Mission is unlocked, from the game tables (FLD_MercenariesMission) and, where they leave it out, the
+# Xeno Series Wiki. "Part of" is a mission that only comes up during that quest. All but the first also need
+# "Vandham's Last Wish", which bd_extra.py adds. Id | name | conditions | chapter, where the story decides it
+1 | Unloading of Goods | Argentum development level 1; Talk to Khulkhan on Goldmouth Flight Deck
+2 | Crane Repairs | Argentum development level 1
+3 | Salvaging Security | Argentum development level 1; Talk to Tiwitiwi on the Salvage Deck
+4 | Nopon Veggie Stir-Fry | Argentum development level 1
+5 | Canteen Job | Argentum development level 1; Talk to Etoto in Rumbletum Canteen
+6 | Port Pest Problem | Argentum development level 2; Talk to Kynon in the Argentum Bazaar
+7 | Grounded Ship Rescue | Argentum development level 2; Talk to Kokoi behind the Central Exchange
+8 | Ship Snooping | Argentum development level 2; Talk to Helehele in front of the Chairman's Room
+9 | Avoiding Heavy Losses | Argentum development level 2; Merc level 2
+10 | Money, Money, Money | Argentum development level 3; Merc level 3
+11 | Flying Monsters | Argentum development level 3
+12 | Big Catch Opportunity | Argentum development level 3
+13 | Crane Protection | Argentum development level 3; Talk to Lomlom on the pipes near Goldmouth Wheelhouse
+14 | Nopon News | Argentum development level 4
+15 | Deck Duty | Merc level 4; Talk to Hamlish at Mercenary HQ
+16 | Sunken Ship Survey | Argentum development level 4; Talk to Smismi in Goldmouth Wheelhouse
+17 | Big Ship Escort | Argentum development level 5
+18 | Cooking Up a Feast | Argentum development level 5
+19 | Creature of the Depths | Argentum development level 5; Talk to Karozze on top of the Central Exchange
+20 | Lifesaving | Argentum development level 5; Merc level 5
+121 | Long-Awaited Work | Argentum development level 1
+122 | Cooking Display | Argentum development level 2
+123 | New Sounds | Argentum development level 3; Reach Alba Cavanich
+124 | First Class Freshness! | Argentum development level 4; Reach Fonsett Village
+125 | Old Routes | Argentum development level 5; Reach Theosoir
+154 | On the Son's Trail! | Part of "Fame and Family"
+160 | Three Parts | Part of "Bana's Secret Treasure"
+175 | Child Disappearances | Part of "Eternal Spirit"
+178 | Vocal Lesson 1 | Part of "Bearing Her Soul"
+179 | Vocal Lesson 2 | Part of "Bearing Her Soul", once Ursula reaches vocal level 2
+180 | Vocal Lesson 3 | Part of "Bearing Her Soul", once Ursula reaches vocal level 4
+181 | Vocal Lesson 4 | Part of "Bearing Her Soul", once Ursula reaches vocal level 6
+182 | Vocal Lesson 5 | Part of "Bearing Her Soul", once Ursula reaches vocal level 8
+183 | Looks Lesson 1 | Part of "Bearing Her Soul"
+184 | Looks Lesson 2 | Part of "Bearing Her Soul", once Ursula reaches looks level 2
+185 | Looks Lesson 3 | Part of "Bearing Her Soul", once Ursula reaches looks level 4
+186 | Looks Lesson 4 | Part of "Bearing Her Soul", once Ursula reaches looks level 6
+187 | Looks Lesson 5 | Part of "Bearing Her Soul", once Ursula reaches looks level 8
+188 | Soul Lesson 1 | Part of "Bearing Her Soul"
+189 | Soul Lesson 2 | Part of "Bearing Her Soul", once Ursula reaches soul level 2
+190 | Soul Lesson 3 | Part of "Bearing Her Soul", once Ursula reaches soul level 4
+191 | Soul Lesson 4 | Part of "Bearing Her Soul", once Ursula reaches soul level 6
+192 | Soul Lesson 5 | Part of "Bearing Her Soul", once Ursula reaches soul level 8
+193 | Sparkly Costumes | Part of "Bearing Her Soul", once Ursula reaches vocal, looks and soul level 3
+194 | Song Selection | Part of "Bearing Her Soul", once Ursula reaches vocal, looks and soul level 5
+195 | Luxury Stage | Part of "Bearing Her Soul", once Ursula reaches vocal, looks and soul level 7
+196 | Rehearsal | Part of "Bearing Her Soul", once Ursula reaches vocal, looks and soul level 9
+203 | Nopon Pop Stars | Part of "Bearing Her Soul", once Ursula has 500 fans
+210 | Special Concert | Part of "Bearing Her Soul", once Ursula has 4,000 fans
+211 | Black Nopon Search | Part of "Fool's Gold"
+217 | Adenine's Password | Part of "Adenine's Password"
+218 | Zenobia's Enemy 1 | Have Zenobia
+222 | We Need To Talk! | Finish "Zenobia's Enemy 4"
+229 | Tome of Morytha Vol. 2 | Buy Tome of Morytha #2 at Reedirait Bookstore in Argentum
+230 | Tome of Morytha Vol. 4 | Finish "Tome of Morytha Vol. 2"; Win Tome of Morytha #4 in Pilopilo's auction behind the Central Exchange
+231 | Tome of Morytha Vol. 3 | Finish "Tome of Morytha Vol. 4"; Talk to Tevissa on Goldmouth Flight Deck; Salvage Tome of Morytha #3 at Umon's Shipyard
+232 | Tome of Morytha Vol. 1 | Finish "Tome of Morytha Vol. 3"; Trade with Krezzi in Theosoir for Tome of Morytha #1 | 6
+277 | Titan Battleship Fixes | Finish "Lifeline to Temperantia"
+21 | Woodworking | Gormott development level 1
+22 | Modeling Work | Gormott development level 1
+23 | Landslide Prevention | Gormott development level 1
+24 | Harvest Help | Gormott development level 1; Talk to Tataka on a rooftop at Torigoth Market
+25 | Field Devastation | Gormott development level 1
+26 | Mannam Juice Delivery | Gormott development level 2; Talk to Motty at Torigoth Market
+27 | Wood Gathering | Gormott development level 2; Merc level 2
+28 | Armu Retrieval | Gormott development level 2
+29 | Test of Courage | Gormott development level 2
+30 | Forest Fire Prevention | Gormott development level 3; Merc level 3
+31 | Stranded Merchant | Gormott development level 3; Merc level 3
+32 | Gormott Secret Area | Gormott development level 3
+33 | Protect the Holy Place | Gormott development level 3; Talk to Wold near the port in Grodd Residential Zone
+34 | Phonex Escort | Gormott development level 4; Finish "A Phonex Tale"; Lv. 2 Phonex Linguistics; Talk to Yux at Treetop Path
+35 | Mock Maneuvers | Gormott development level 4; Merc level 4
+36 | Arrest Warrant | Gormott development level 4
+37 | Rebel Purge | Gormott development level 5; Talk to Monich in Torigoth Relay Base; Late in Chapter 4
+38 | Wine Delivery | Gormott development level 5; Merc level 5
+39 | Phantom Fruit | Gormott development level 5
+40 | Weird Water | Gormott development level 5
+126 | Turf War Protection | Gormott development level 1
+127 | Raddon Family | Gormott development level 2
+128 | Renowned Goods | Gormott development level 3; Reach Fonsett Village
+129 | The Water City | Gormott development level 4
+130 | Farming Tech | Gormott development level 5; Reach Theosoir
+162 | Shipbuilding Wood | Part of "Umon Bounces Back"
+163 | Craftsman's Skills | Finish "Shipbuilding Wood"; Part of "Umon Bounces Back"
+164 | Titan Shipbuilding | Finish "Craftsman's Skills"; Part of "Umon Bounces Back"
+166 | Energy for Remodeling | Part of "Powered-Up Poppi"
+199 | Meet and Greet | Part of "Bearing Her Soul", once Ursula reaches soul level 9
+204 | Local Pop Star? | Part of "Bearing Her Soul", once Ursula has 1,000 fans
+219 | Zenobia's Enemy 2 | Finish "Zenobia's Enemy 1"
+223 | Tirkin Kountess 1 | Part of "Birds of a Feather"
+228 | Manufacture Help | Finish "Grow, Little Vegetables!"; Talk to Nomon at Kloom Farm | 6
+234 | Allies of Justice 2 | Finish "Allies of Justice 1"
+241 | Chase Is On | Finish "Obstinate Pursuit"
+242 | Got 'Em | Finish "Chase Is On"
+245 | Unreturnable Money | Finish "Beautiful Flower"
+41 | Flotsam Inspection | Uraya development level 1; Talk to Cabott near Garfont Rear Gate
+42 | Lost and Found | Uraya development level 1; Talk to Gronya near the Old Valantia
+43 | Containing the Chaos | Uraya development level 5; Merc level 5; Talk to Kikina at the Plaza of Reprieve
+44 | Beautiful Pearl | Merc level 1; Talk to Hamlish at Mercenary HQ
+45 | Igna Investigation | Merc level 2; Talk to Hamlish at Mercenary HQ
+46 | Rogue Miners | Uraya development level 2; Talk to Smaghi at the Plaza of Reprieve
+47 | Warehouse Work | Merc level 2; Talk to Hamlish at Mercenary HQ
+48 | King of the Spring | Uraya development level 4; Talk to Remmiq behind Harghalgh Inn's tent near Waypoint Market
+49 | Daily Training | Uraya development level 4; Talk to Urbel at the Training Ground
+50 | Giant Crab Attack | Merc level 5; Talk to Hamlish at Mercenary HQ
+51 | Goods Transport | Uraya development level 1
+52 | Art Supplies | Uraya development level 1; Talk to Doghant in the Commercial District
+53 | Water Quality Check | Uraya development level 2
+54 | Wonderful Stage | Uraya development level 2
+55 | Road Repairs | Uraya development level 3
+56 | Rainbow Shell | Uraya development level 4; Merc level 4; Talk to Vasq in the Commercial District
+57 | Rare Goods Repairs | Uraya development level 4
+58 | Dream of Rice | Uraya development level 4; Talk to Tilde in Gwenith Paddies
+59 | Fort Rescue | Uraya development level 4; Talk to Popono on a balcony overlooking the Commercial District in Torika Alley
+60 | Source Security | Uraya development level 5
+131 | Fad Foods | Uraya development level 1
+132 | Bumper Crop | Uraya development level 2
+133 | Shipping Lanes Closed | Uraya development level 3; Reach Fonsett Village
+134 | Secret Route | Uraya development level 4; Reach Theosoir
+135 | Beneath the Cloud Sea | Uraya development level 5; Reach Alba Cavanich
+151 | Latest Craze | Uraya development level 1
+157 | Gormotti Fugitive | Part of "Marvelous Mercenaries"
+158 | Skillful Doctor | Part of "A Secret Cure"
+176 | Surveillance | Have Azami; Azami Affinity Lv. 2
+198 | Fashion Show | Part of "Bearing Her Soul", once Ursula reaches looks level 9
+205 | Stage Star | Part of "Bearing Her Soul", once Ursula has 1,500 fans
+208 | Invitation from Queen | Part of "Bearing Her Soul", once Ursula has 3,000 fans
+220 | Zenobia's Enemy 3 | Finish "Zenobia's Enemy 2"
+225 | Tirkin Kountess 3 | Part of "Birds of a Feather"
+227 | Herald Search | Part of "The Calm and the Storm"
+233 | Allies of Justice 1 | Have Godfrey
+235 | Allies of Justice 3 | Finish "Allies of Justice 2"
+244 | Beautiful Flower | Finish "Fake Vase"
+247 | First Mission | Part of "Vandham's Last Wish"
+249 | Whose Pendant? | Finish "Nature Boy"
+250 | The Pendant's Owner | Finish "Whose Pendant?"
+251 | Document of Worth | Finish "The Pendant's Owner"
+252 | Bait Battle | Finish "Document of Worth"
+253 | Everyone Loves Floren | Finish "Bait Battle"
+260 | Trial Run 1 | Part of "The Trendy Patissier"
+261 | Trial Run 2 | Part of "The Trendy Patissier"
+262 | Desserts Delivered 1 | Finish "The Trendy Patissier"
+263 | Desserts Delivered 2 | Finish "The Trendy Patissier"
+264 | Desserts Delivered 3 | Finish "The Trendy Patissier"
+265 | Desserts Delivered 4 | Finish "The Trendy Patissier"
+266 | Desserts Delivered 5 | Finish "The Trendy Patissier"
+279 | Urayan Crash Course | Finish "A Mercenary's Honor"
+280 | Green-Thumbed Mercs | Finish "Urayan Crash Course"
+281 | Aristocratic Security | Finish "Green-Thumbed Mercs"
+282 | Wedding Invitation | Finish "Aristocratic Security"
+61 | Cooking Spices | Mor Ardain development level 1
+62 | Lunch of Love | Mor Ardain development level 1
+63 | Titan Weaponry | Mor Ardain development level 1
+64 | VIP Escort | Mor Ardain development level 1
+65 | Pest Extermination | Mor Ardain development level 1
+66 | Gondola Inspection | Mor Ardain development level 2; Talk to Tarcah in the Admar Storage Zone
+67 | Nopon Letter | Mor Ardain development level 2; Merc level 2 | 5
+68 | Antique Judgment | Mor Ardain development level 2; Talk to Tully in the Admar Storage Zone
+69 | Burned Wanted Posters | Mor Ardain development level 2
+70 | Mining Machine | Mor Ardain development level 3
+71 | Titan Research | Mor Ardain development level 3; Merc level 3 | 5
+72 | Longing for Mòrag | Mor Ardain development level 3; Talk to Fadhail in Port Anangham
+73 | Illegal Dumper | Mor Ardain development level 4; Merc level 5 | 5
+74 | Acquiring Rare Parts | Mor Ardain development level 4
+75 | Street Patrols | Mor Ardain development level 4
+76 | Scientific Development | Mor Ardain development level 4; Talk to Millod in Hardhaigh Dock Lv. 2
+77 | Hot Nopon | Mor Ardain development level 5
+78 | Smuggler Arrest | Mor Ardain development level 5; Merc level 5 | 5
+79 | Volff Tricks | Mor Ardain development level 5; Talk to Ilmina in the Cargo Transportation Zone
+80 | Spooky Spirits | Mor Ardain development level 5; Talk to Josie on the roofs of the Admar Storage Zone
+136 | Secret Spice | Mor Ardain development level 1
+137 | Shipyard Security | Mor Ardain development level 2
+138 | Shipping Lane Safety | Mor Ardain development level 3; Reach Fonsett Village
+139 | White and Cold | Mor Ardain development level 4; Reach Theosoir
+140 | Cold Storage | Mor Ardain development level 5
+152 | Find Akatsuki | Part of "Insurgent Investigations"
+155 | Smuggle the Scholar | Part of "The Nopon Murals"
+156 | Stolen Data | Part of "Hard to Stomach"
+159 | Medicine Knowledge | Part of "A Secret Cure"
+167 | Brought to Justice 1 | Part of "Failure and Success"
+168 | Brought to Justice 2 | Part of "Failure and Success"; Finish "Brought to Justice 1"
+169 | Brought to Justice 3 | Part of "Failure and Success"; Finish "Brought to Justice 2"
+170 | Brought to Justice 4 | Part of "Failure and Success"; Finish "Brought to Justice 3"
+171 | Unjust Organization | Part of "Failure and Success"
+173 | False Rumor | Part of "Crystal Clear"
+174 | Ambush | Part of "Crystal Clear"
+177 | Leg it! | Finish "All's Fair"
+206 | Summer Concert | Part of "Bearing Her Soul", once Ursula has 2,000 fans
+209 | Invitation from Emperor | Part of "Bearing Her Soul", once Ursula has 3,500 fans
+212 | Sheba's Tea Party 1 | Finish "Fool's Gold"
+213 | Sheba's Tea Party 2 | Finish "Fool's Gold"
+214 | Sheba's Tea Party 3 | Finish "Fool's Gold"
+215 | Sheba's Tea Party 4 | Finish "Fool's Gold"
+216 | Sheba's Tea Party 5 | Finish "Fool's Gold"
+221 | Zenobia's Enemy 4 | Finish "Zenobia's Enemy 3"
+224 | Tirkin Kountess 2 | Part of "Birds of a Feather"
+237 | Allies of Justice 5 | Finish "Allies of Justice 4"
+246 | Round Up | Finish "Unreturnable Money"
+248 | Materials Stakeout | Part of "Lila's Location"
+276 | Lifeline to Temperantia | Finish "The Lone Watchman"
+285 | Showdown at Chilsain | Finish "Arach-no-More"
+101 | Ether Furnace Checks | Tantal development level 1; Talk to Seekhelos at Capital Approach | 7
+102 | Children's Snowsuit | Tantal development level 1; Talk to Naphthea at the hot spring under Soprac Old Market
+103 | Snow Removal | Tantal development level 1
+104 | Exiting Tantal | Tantal development level 1 | 7
+105 | Warming Stralu | Tantal development level 1; Talk to Lucanos at Anastatia's
+106 | Snow Flower | Tantal development level 2
+107 | Carnivorous Beast | Tantal development level 2; Merc level 2
+108 | New Book | Tantal development level 2; Talk to Sophonea at Library Philosofia
+109 | Blizzard Zone | Tantal development level 2; Talk to Thephilly at Theospiti Temple Ruins at night
+110 | Cold-Proof Crops | Tantal development level 3; Talk to Picnates at Theosoir Main Gate
+111 | Military Training | Tantal development level 3; Talk to Yevesthenes at Capital Approach
+112 | The Black Market | Tantal development level 3; Merc level 3 | 7
+113 | Dandes Salt Cave | Tantal development level 4
+114 | Snow Survey | Tantal development level 4
+115 | Shaking Icicles | Tantal development level 4; Talk to Ioannis in the Residential Area at night
+116 | Confidential Documents | Tantal development level 4; Talk to Seesee in the Residential Area
+117 | Book Writing | Tantal development level 5; Merc level 5 | 7
+118 | World in a Book | Tantal development level 5
+119 | Ice Hunter | Tantal development level 5; Talk to Stidias at Theoscaldia Palace
+120 | Mysterious Lifeform | Tantal development level 5
+146 | Frozen Door | Tantal development level 1
+147 | Weathered Ship | Tantal development level 2
+148 | Cuisine Researcher | Tantal development level 3
+149 | Beat the Heat | Tantal development level 4
+150 | Crafty Developments | Tantal development level 5
+226 | Tirkin Kountess 4 | Part of "Birds of a Feather"
+238 | Allies of Justice 6 | Finish "Allies of Justice 5"
+243 | Fake Vase | Finish "Failure and Success"
+278 | Crossing Bridges | Finish "Titan Battleship Fixes"
+283 | Finch's Big News | Part of "Most Awful News?!"
+284 | Arach-no-More | Finish "Merclibay's Mightiest"
+81 | Graveside Flowers | Leftheria development level 1; Talk to Trito at the Oratory Knoll Cemetery
+82 | Heavy Angling | Indol development level 1; Talk to Quisantro in the Refugee Campground in Indol - late in Chapter 8 it comes by itself | 5
+83 | Lost Property | Leftheria development level 1
+84 | Field Pests | Leftheria development level 1; Talk to Lynnaeon south of Corinne's House
+85 | Taminbi Theft | Indol development level 1; Talk to Eliviel in Seoris Plaza West Gate in Indol - late in Chapter 8 it comes by itself | 5
+86 | Insect Professor | Indol development level 2; Talk to Doridd in the Refugee Campground in Indol - late in Chapter 8 it comes by itself | 5
+87 | Parisax Extermination | Leftheria development level 2
+88 | Pending Payout | Leftheria development level 2; Talk to Hazel at Messet Point
+89 | Shellfish Savior | Leftheria development level 2
+90 | Vessel Scrapping | Indol development level 3; Talk to Nattua in Goetuis Port in Indol - late in Chapter 8 it comes by itself | 5
+91 | Memory Bracelet | Leftheria development level 3
+92 | Rex's Condition | Leftheria development level 3; Merc level 3 | 6
+93 | Research Results | Indol development level 4; Talk to Halaric at Milama Viewpoint in Indol - late in Chapter 8 it comes by itself | 5
+94 | Suspicious Ship | Leftheria development level 4
+95 | Dringworm Hunting | Leftheria development level 4; Talk to Vargon in Fonsett Residential Area
+96 | Yashima Festival | Leftheria development level 4; Merc level 4 | 6
+97 | Energy Investigation | Leftheria development level 5
+98 | Night Visitors | Leftheria development level 5; Talk to Stippon in Fonsett Residential Area
+99 | Elpys Investigation | Leftheria development level 5; Merc level 5 | 7
+100 | Cloud Sea Noises | Leftheria development level 5; Talk to Occadia south of Corinne's House
+141 | Nopon Cooking | Leftheria development level 1
+142 | Merchant Ship | Leftheria development level 2
+143 | Ship Lane Lighting | Leftheria development level 3
+144 | Wagon Guard | Leftheria development level 4
+145 | Sinking Storehouse? | Leftheria development level 5; Reach Theosoir
+165 | Direct Line Escort | Finish "Time is Money"
+172 | The Beast of Regideria | Part of "Lost Kingdom"; Finish "Dagas's Past: Folktales"
+197 | Holy Choir | Part of "Bearing Her Soul", once Ursula reaches vocal level 9
+207 | Benefit Concert | Part of "Bearing Her Soul", once Ursula has 2,500 fans
+236 | Allies of Justice 4 | Finish "Allies of Justice 3"
+239 | Can't Escape | Finish "Leg it!"
+240 | Obstinate Pursuit | Finish "Can't Escape"
+267 | Catch a Crook | Part of "Cleared of All Charges"
+268 | Guard the Field | Part of "Cleared of All Charges"
+269 | Extract a Confession | Part of "Cleared of All Charges"
+271 | Reclamation | Finish "Cleared of All Charges"
+272 | Seeding | Finish "Reclamation"
+273 | Growing | Finish "Seeding"
+274 | Electra's Strategy | Part of "Merclibay's Mightiest"
+275 | Zenobia's Strategy | Part of "Merclibay's Mightiest"
+286 | Round 2 at Merclibay | Finish "Showdown at Chilsain"
