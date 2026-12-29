@@ -1,6 +1,6 @@
 # Data generator
 
-Builds the JSON files in `app/src/main/assets/data`. Needs Python 3 with Pillow, and curl.
+Builds the JSON files in `app/src/main/assets/data`. Needs Python 3 with Pillow and numpy, and curl.
 
 ```
 python tools/data-generator/build.py
@@ -32,6 +32,7 @@ Downloads go to `raw/` and `sheets/`, and intermediate files to `out/`. All thre
 | `bd_sw2.py` | Nintendo Switch 2 Edition content, which the tables don't have |
 | `bd_extra.py` | Outfits, Events Theater, bard and Land of Challenge shops, chapters for undated quests |
 | `bd6.py` | Lists built from the others, cross-references, final cleanup, writes the assets |
+| `pull_odds.py` | Odds of the random rare Blades, and what tells the save groups apart, from simulated save files |
 | `links.py` | Links from the items, quests, enemies and Blades an entry needs to their own entries |
 | `maps.py` | Maps: points, pictures (WebP in `assets/maps`), and the maps each entry is on |
 | `torna.py` | Everything for Torna ~ The Golden Country, maps included. Its files all start with `torna_`. |

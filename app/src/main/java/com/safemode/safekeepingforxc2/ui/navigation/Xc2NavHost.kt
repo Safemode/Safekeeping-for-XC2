@@ -26,6 +26,7 @@ import com.safemode.safekeepingforxc2.ui.screens.favorites.FavoritesScreen
 import com.safemode.safekeepingforxc2.ui.screens.home.HomeScreen
 import com.safemode.safekeepingforxc2.ui.screens.maps.MapsScreen
 import com.safemode.safekeepingforxc2.ui.screens.next.WhatsNextScreen
+import com.safemode.safekeepingforxc2.ui.screens.odds.PullOddsScreen
 import com.safemode.safekeepingforxc2.ui.screens.planner.SkillPlannerScreen
 import com.safemode.safekeepingforxc2.ui.screens.salvage.SalvageScreen
 import com.safemode.safekeepingforxc2.ui.screens.settings.SettingsScreen
@@ -168,6 +169,13 @@ fun Xc2NavHost(
                 onOpenLink = { sheet.open(it) },
                 onOpenMap = openMap,
                 onHelpChange = helpFor(Xc2Destination.SkillPlanner)
+            )
+        }
+
+        composable(Xc2Destination.PullOdds.route) {
+            PullOddsScreen(
+                onOpenLink = { sheet.open(it) },
+                onHelpChange = helpFor(Xc2Destination.PullOdds)
             )
         }
 

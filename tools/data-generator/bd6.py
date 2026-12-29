@@ -135,15 +135,17 @@ blades=L('blades'); charts={c['id']:c for c in L('charts')}
 ROLE={'ATK':'Attack','TNK':'Tank','HLR':'Healer','Any':'Any'}
 HOW={'T-elos':'Any Core Crystal (random), once the story has been finished','Corvin':'Divine Core Crystal, from Sorinosori at Goldmouth Return Port','Crossette':'Ebullient Core Crystal, from Hurryscurry at the Bower Lounge in Argentum'}
 # The odds before Core Crystal, Idea and Luck bonuses, in each of the five groups a save file can be in.
+# A bug gives groups 2 to 5 the pity Blades meant for the group before, so nobody gets group 5's.
+MEANT=[1,1,2,3,4]
 odds={}; pity=collections.defaultdict(list)
 for r in T('BLD_RareList'):
     p=[r[f'Prob{i}'] for i in range(1,6)]
     if len(set(p))==1:
         t=f'{p[0]}%'+(' (0.5% on Switch 2)' if r['Blade']=='KOS-MOS' else '')
-    else: t=', '.join(f"{x}%"+(' (pity)' if r.get(f'Assure{i+1}')=='1' else '') for i,x in enumerate(p))
+    else: t=', '.join(f"{x}%"+(' (pity)' if r.get(f'Assure{MEANT[i]}')=='1' else '') for i,x in enumerate(p))
     odds[r['Blade']]=['Odds per crystal' if len(set(p))==1 else 'Odds by save group 1-5',t]
     for i in range(1,6):
-        if r.get(f'Assure{i}')=='1': pity[i].append(r['Blade'])
+        if r.get(f'Assure{MEANT[i-1]}')=='1': pity[i].append(r['Blade'])
 RANDOM=('Any Core Crystal','Random')
 rb=[]
 for b in blades:

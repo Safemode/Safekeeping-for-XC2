@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.AccountTree
 import androidx.compose.material.icons.filled.Anchor
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Diamond
@@ -120,6 +121,9 @@ sealed class Xc2Destination(val route: String, val label: String, val icon: Imag
     /** What the field skills of a player's Blades open. */
     data object SkillPlanner : Xc2Destination("skill_planner", "Field Skill Planner", Icons.Filled.Handshake)
 
+    /** Which random rare Blades are likely to come next, and the hidden save group that decides it. */
+    data object PullOdds : Xc2Destination("pull_odds", "Rare Blade Odds", Icons.Filled.Casino)
+
     /** The items that quests, recipes and charts ask for, added up. */
     data object ShoppingList : Xc2Destination("shopping_list", "Shopping List", Icons.Filled.ShoppingCart)
 
@@ -177,6 +181,7 @@ val drawerLayout: List<DrawerEntry> = listOf(
         icon = Icons.Filled.Diversity3,
         destinations = listOf(
             Xc2Destination.Checklist(Categories.rareBlades, Icons.Filled.Shield),
+            Xc2Destination.PullOdds,
             Xc2Destination.AffinityCharts,
             Xc2Destination.DriverCharts,
             Xc2Destination.Checklist(Categories.driverArts, Icons.Filled.SportsMartialArts),
