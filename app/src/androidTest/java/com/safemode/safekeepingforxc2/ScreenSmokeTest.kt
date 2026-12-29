@@ -37,6 +37,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.waitUntilNodeCount
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -404,7 +405,18 @@ class ScreenSmokeTest {
         }
         pick("Chapter 1")
         compose.waitUntilAtLeastOneExists(hasText("Next in the story"))
-        // Its giver only has it once the first quest is done.
+        // The first quest comes up a few steps into the chapter, and the next one once that is done.
+        compose.onNodeWithText("Big Job Preparations").assertDoesNotExist()
+        val steps = listOf("Prologue salvage", "King Crustip", "Sell your haul", "Meet Chairman Bana")
+        steps.forEach { step ->
+            compose.waitUntilAtLeastOneExists(hasContentDescription("Done: $step"), 5_000)
+            compose.onNodeWithContentDescription("Done: $step").performClick()
+        }
+        // The story has a step of the same name, which is listed first.
+        val quest = hasContentDescription("Done: Big Job Preparations")
+        compose.waitUntilNodeCount(quest, 2, 5_000)
+        compose.onAllNodes(quest).onFirst().performClick()
+        compose.waitUntilNodeCount(quest, 1, 5_000)
         compose.onNodeWithText("Cargo Escort").assertDoesNotExist()
         compose.onNodeWithText("Big Job Preparations").assertIsDisplayed()
         picture("whats_next")
@@ -423,6 +435,17 @@ class ScreenSmokeTest {
         compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText("Waiting for: ", substring = true))
         picture("whats_next_waiting")
         pick("Chapter 1")
+
+        // Leaves the story as it was: the first tap ticks the rest of the chapter, the second offers to untick it.
+        open("story")
+        val box = hasContentDescription("All of Chapter 1", substring = true)
+        compose.waitUntilAtLeastOneExists(box, 10_000)
+        compose.onNode(box).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("10 / 85 done"), 5_000)
+        compose.onNode(box).performClick()
+        compose.waitUntilAtLeastOneExists(hasText("Untick all"), 5_000)
+        compose.onNodeWithText("Untick all").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("0 / 85 done"), 5_000)
     }
 
     @Test

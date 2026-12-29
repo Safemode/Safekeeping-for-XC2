@@ -117,6 +117,9 @@ class PinnedHeaderTest {
         listOf("quests_side", "salvage", "maps", "driver_charts", "whats_next", "chapter_timeline", "skill_planner").forEach { route ->
             open(route)
             compose.waitUntilAtLeastOneExists(anyHeader, 10_000)
+            // With nothing ticked, only the first step of the story is open.
+            if (route == "whats_next") compose.onNodeWithText("Waiting for something else").performClick()
+            compose.waitForIdle()
             list.performScrollToIndex(7)
             assertNotNull(route, pinned())
             picture(route)

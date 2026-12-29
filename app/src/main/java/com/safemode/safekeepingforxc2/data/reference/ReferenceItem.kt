@@ -29,6 +29,8 @@ data class ReferenceItem(
     val steps: List<String> = emptyList(),
     /** A [StoryChapter] number. */
     val chapter: Int? = null,
+    /** The id of the story step that has to be done first, when it opens partway through its chapter. */
+    val after: String? = null,
     val level: Int? = null,
     /** Needs the Expansion Pass. */
     val dlc: Boolean = false,

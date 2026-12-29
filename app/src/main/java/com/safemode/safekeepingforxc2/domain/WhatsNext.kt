@@ -113,7 +113,8 @@ private const val DONE = "\u0000"
 
 /**
  * What a player in [chapter] can do. [isDone] says whether an entry is ticked. The story offers only its next step,
- * since the ones after it can't be done yet.
+ * since the ones after it can't be done yet. An entry that opens partway through [chapter] waits for the step it comes
+ * after. That step is behind the player in a later chapter, or once a step further on is ticked.
  */
 fun whatsNext(
     lists: List<Pair<ChecklistCategory, List<ReferenceItem>>>,
@@ -122,8 +123,19 @@ fun whatsNext(
 ): List<NextList> {
     val byId = lists.flatMap { (category, items) -> items.map { (category.id to it.id) to it } }.toMap()
 
+    val story = lists.firstOrNull { (category, _) -> category.id == Categories.story.id }?.second.orEmpty()
+    val order = story.withIndex().associate { (index, step) -> step.id to index }
+    val lastDone = story.indexOfLast { isDone(Categories.story.id, it.id) }
+
+    fun ReferenceItem.storyStep(): List<EntryLink> {
+        val index = after?.let(order::get) ?: return emptyList()
+        val step = story[index]
+        if (index <= lastDone || (step.chapter ?: 0) < chapter.number) return emptyList()
+        return listOf(EntryLink(step.title, Categories.story.id, step.id))
+    }
+
     /** What [this] waits for, along with what the unfinished entries it is done during still wait for. */
-    fun ReferenceItem.allPrerequisites(seen: Set<EntryLink> = emptySet()): List<EntryLink> = prerequisites() +
+    fun ReferenceItem.allPrerequisites(seen: Set<EntryLink> = emptySet()): List<EntryLink> = storyStep() + prerequisites() +
         doneDuring().filterNot { it in seen || isDone(it.categoryId, it.itemId) }
             .flatMap { byId[it.categoryId to it.itemId]?.allPrerequisites(seen + it).orEmpty() }
 

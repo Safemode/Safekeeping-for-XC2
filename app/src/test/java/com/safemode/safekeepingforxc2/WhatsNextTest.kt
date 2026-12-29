@@ -42,7 +42,8 @@ class WhatsNextTest {
                 assertTrue((next.ready + next.waiting).all { it.reference.opensIn(list) <= chapter.number })
             }
         }
-        val first = at(StoryChapter.ONE)
+        assertEquals(listOf("Prologue salvage"), at(StoryChapter.ONE).values.flatMap { it.ready }.map { it.title })
+        val first = at(StoryChapter.ONE, storyUpTo("story_01_04"))
         assertEquals(listOf("Big Job Preparations", "Better Late Than Never"), first.getValue("quests_side").ready.map { it.title })
         assertEquals(listOf("Cargo Escort", "Hide and Seek"), first.getValue("quests_side").waiting.map { it.title })
         assertTrue(first.getValue("merc_missions").let { it.ready.isEmpty() && it.waiting.isEmpty() })
@@ -137,6 +138,44 @@ class WhatsNextTest {
         } while (ready.isNotEmpty())
     }
 
+    private fun storyUpTo(id: String) = lists.first().second.let { story -> story.take(story.indexOfFirst { it.id == id } + 1) }.map { "story/${it.id}" }.toSet()
+
+    /** The thief only turns up once everyone has met in Argentum, which is well into the chapter. */
+    @Test
+    fun `an entry that opens partway through a chapter waits for the story`() {
+        val quest = "Stop, Thief!"
+        assertEquals("Waiting for: Regroup in Argentum", at(StoryChapter.FOUR).waiting("quests_side", quest))
+        assertEquals("Waiting for: Regroup in Argentum", at(StoryChapter.FOUR, storyUpTo("story_04_01")).waiting("quests_side", quest))
+        assertNull(at(StoryChapter.FOUR, storyUpTo("story_04_02")).ready("quests_side", quest))
+        // A step further on, or a later chapter, puts it behind the player whether it was ticked or not.
+        assertNull(at(StoryChapter.FOUR, setOf("story/story_04_05")).ready("quests_side", quest))
+        assertNull(at(StoryChapter.FIVE).ready("quests_side", quest))
+        // The same goes for a region, and for what is part of a quest that waits.
+        assertEquals("Waiting for: Brigands' Hideout", at(StoryChapter.FOUR).waiting("uniques", "Tattooed Hugo"))
+        assertNull(at(StoryChapter.FOUR, storyUpTo("story_04_05")).ready("uniques", "Tattooed Hugo"))
+        assertTrue("Mòrag, rematch" in at(StoryChapter.FOUR, storyUpTo("story_04_05")).waiting("merc_missions", "Materials Stakeout").orEmpty())
+    }
+
+    @Test
+    fun `the step an entry comes after is in the chapter it opens in`() {
+        val story = lists.first().second.associateBy { it.id }
+        lists.forEach { (list, items) ->
+            items.forEach { item -> item.after?.let { assertEquals(item.title, item.opensIn(list.id), story.getValue(it).chapter) } }
+        }
+    }
+
+    /** The title of a step says what happens in it. */
+    @Test
+    fun `a later story step isn't named while spoilers are hidden`() = runBlocking {
+        val title = "Eternal Rest"
+        fun fact(item: ReferenceItem) = item.facts.first { it[0] == "Available from" }[1]
+        val before = bundledReference(6).observeItems(listOf("heart_to_hearts")).first().single().first { it.title == title }
+        assertEquals("Chapter 7", fact(before))
+        assertTrue(before.links.none { it.categoryId == "story" })
+        val after = bundledReference(7).observeItems(listOf("heart_to_hearts")).first().single().first { it.title == title }
+        assertEquals("Chapter 7, after Phantasms", fact(after))
+    }
+
     @Test
     fun `nothing opens before what it needs`() {
         val all = lists.flatMap { (list, items) -> items.map { (list.id to it.id) to it } }.toMap()
@@ -178,7 +217,10 @@ class WhatsNextTest {
                 val shown = whatsNext(barred, chapter) { list, item -> "$list/$item" in done }
                 assertEquals(chapter.label, at(chapter, done).values.map { it.ids() }, shown.map { it.ids() })
                 if (chapter < StoryChapter.TEN) {
-                    val notes = shown.flatMap { it.ready + it.waiting }.mapNotNull { it.matchReason }
+                    // They are bosses in the story before they are Blades, so the step an entry comes after can name them.
+                    val steps = barred.first().second.associate { it.id to it.title }
+                    val notes = shown.flatMap { it.ready + it.waiting }
+                        .mapNotNull { it.matchReason?.replace(steps[it.reference.after].orEmpty().ifEmpty { "Waiting for: " }, "") }
                     listOf("Akhos", "Mikhail", "Patroka").forEach { name -> assertTrue(name, notes.none { name in it }) }
                 }
             }
