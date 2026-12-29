@@ -46,6 +46,10 @@ def scen(cid,seen=None):
     return max(vals) if c.get('Premise')!='OR' else min(vals)
 CH={**{i:f'Chapter {i}' for i in range(1,11)},11:'After the story'}
 MAPNAMES=[ZONE['ma'+m] for m in MAPS]
+# The chapter the story first reaches each region in, as REGIONS in WhatsNext.kt has it, and the one each party member who joins after Chapter 2 is there from.
+REGION_CHAPTER={'Argentum Trade Guild':1,'Gormott Province':2,'Kingdom of Uraya':3,'Empire of Mor Ardain':4,'Leftherian Archipelago':5,'Indoline Praetorium':5,'Temperantia':5,'Kingdom of Tantal':6,'Spirit Crucible Elpys':7,'Cliffs of Morytha':7,'Land of Morytha':8,'World Tree':8,'First Low Orbit Station':10}
+JOINS={'Mythra':4,'Roc':4,'Poppi QT':4,'Mòrag':4,'Brighid':4,'Zeke':5,'Pandoria':5,'Aegaeon':7,'Poppi QTπ':8}
+CAST={'Rex','Nia','Tora','Pyra','Dromarch','Poppi α'}|set(JOINS)
 @functools.lru_cache(None)
 def landmarks():
     out={}

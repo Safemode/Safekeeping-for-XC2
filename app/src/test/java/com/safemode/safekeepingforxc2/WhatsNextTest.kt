@@ -6,6 +6,7 @@ import com.safemode.safekeepingforxc2.data.reference.StoryChapter
 import com.safemode.safekeepingforxc2.data.repository.ContentFilter
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.NextList
+import com.safemode.safekeepingforxc2.domain.doneDuring
 import com.safemode.safekeepingforxc2.domain.opensIn
 import com.safemode.safekeepingforxc2.domain.prerequisites
 import com.safemode.safekeepingforxc2.domain.whatsNext
@@ -28,6 +29,12 @@ class WhatsNextTest {
     private fun id(list: String, title: String) =
         list + "/" + lists.first { it.first.id == list }.second.first { it.title == title }.id
 
+    private fun blade(name: String) = runBlocking { reference.items("rare_blades") }.first { it.title == name }.let { "rare_blades/${it.id}" }
+
+    private fun Map<String, NextList>.ready(list: String, title: String) = getValue(list).ready.first { it.title == title }.matchReason
+
+    private fun Map<String, NextList>.waiting(list: String, title: String) = getValue(list).waiting.first { it.title == title }.matchReason
+
     @Test
     fun `nothing from a later chapter is offered`() {
         StoryChapter.entries.forEach { chapter ->
@@ -36,7 +43,8 @@ class WhatsNextTest {
             }
         }
         val first = at(StoryChapter.ONE)
-        assertEquals(listOf("Big Job Preparations", "Better Late Than Never", "Cargo Escort", "Hide and Seek"), first.getValue("quests_side").ready.map { it.title })
+        assertEquals(listOf("Big Job Preparations", "Better Late Than Never"), first.getValue("quests_side").ready.map { it.title })
+        assertEquals(listOf("Cargo Escort", "Hide and Seek"), first.getValue("quests_side").waiting.map { it.title })
         assertTrue(first.getValue("merc_missions").let { it.ready.isEmpty() && it.waiting.isEmpty() })
         assertTrue(first.getValue("uniques").ready.isEmpty())
     }
@@ -51,16 +59,13 @@ class WhatsNextTest {
     @Test
     fun `an entry waits until what it needs is ticked`() {
         val chapter = StoryChapter.TEN
-        val mission = "We Need To Talk!"
         val waiting = at(chapter).getValue("merc_missions").waiting
         assertTrue(waiting.isNotEmpty() && waiting.all { it.matchReason.orEmpty().startsWith("Waiting for: ") })
 
-        val quest = lists.first { it.first.id == "quests_blade" }.second.first { quest -> quest.facts.any { mission in it[1] && it[0] == "Requires" } }
-        assertTrue(quest.title in at(chapter).getValue("quests_blade").waiting.map { it.title })
-        val done = quest.links.filter { it.categoryId in listOf("rare_blades", "merc_missions", "heart_to_hearts") }
-            .map { "${it.categoryId}/${it.itemId}" }.toSet() + id("merc_missions", mission)
-        val ready = at(chapter, done).getValue("quests_blade").ready.first { it.title == quest.title }
-        assertEquals("Check first: Lv. 5 Affinity", ready.matchReason)
+        val quest = "The Calm and the Storm"
+        assertEquals("Waiting for: Herald, Atonement", at(chapter).waiting("quests_blade", quest))
+        val done = setOf(blade("Herald"), id("heart_to_hearts", "Atonement"))
+        assertEquals("Check first: Lv. 5 Affinity", at(chapter, done).ready("quests_blade", quest))
     }
 
     /** Praxis, Theory and Vess join at the end of a quest of their own, so it can't wait for them. */
@@ -79,11 +84,78 @@ class WhatsNextTest {
         assertEquals(setOf("Crystal Clear", "Praxis"), theory.reference.prerequisites().map { it.name }.toSet())
     }
 
-    /** They are played on the way through the longer quest, so they can't wait for its end. */
+    /** They are played on the way through the longer quest, so they can't wait for its end, only for what it needs to start. */
     @Test
-    fun `parts of a longer quest don't wait for it`() {
-        val parts = at(StoryChapter.TEN).getValue("quests_side").ready.filter { it.matchReason.orEmpty().startsWith("Check first: Part of") }
-        assertTrue(parts.size > 10)
+    fun `parts of a longer quest wait for what it needs`() {
+        val chapter = StoryChapter.TEN
+        assertEquals("Check first: Part of \"School is in Session\"", at(chapter).ready("quests_side", "Science Teacher"))
+        assertEquals("Waiting for: We Meet Again", at(chapter).waiting("quests_side", "Defeat Wiggins"))
+        val met = setOf(id("quests_side", "We Meet Again"))
+        assertEquals("Check first: Part of \"Insurgent Investigations\"", at(chapter, met).ready("quests_side", "Defeat Wiggins"))
+
+        val lesson = "Vocal Lesson 2"
+        val vandham = id("quests_side", "Vandham's Last Wish")
+        assertEquals("Waiting for: Ursula, Not Quite Comfortable Yet", at(chapter, setOf(vandham)).waiting("merc_missions", lesson))
+        val ursula = setOf(vandham, blade("Ursula"), id("heart_to_hearts", "Not Quite Comfortable Yet"))
+        val note = "Check first: Part of \"Bearing Her Soul\", once Ursula reaches vocal level 2"
+        assertEquals(note, at(chapter, ursula).ready("merc_missions", lesson))
+    }
+
+    /** The mission only ends when the quest starts, so the quest needs what leads to the mission and not its tick. */
+    @Test
+    fun `a quest doesn't wait for the end of the mission it starts in`() {
+        val chapter = StoryChapter.SIX
+        val quest = "A Real Challenge"
+        val start = setOf(blade("Zenobia"), id("quests_side", "Vandham's Last Wish"))
+        assertEquals("Waiting for: Zenobia's Enemy 4", at(chapter, start).waiting("quests_blade", quest))
+        assertEquals(
+            "Check first: With \"We Need To Talk!\" (Merc Mission) under way, Lv. 5 Affinity",
+            at(chapter, start + id("merc_missions", "Zenobia's Enemy 4")).ready("quests_blade", quest)
+        )
+    }
+
+    @Test
+    fun `every mission says how it is unlocked`() {
+        val missions = lists.first { it.first.id == "merc_missions" }.second
+        assertEquals(emptyList<String>(), missions.filter { mission -> mission.facts.none { it[0] == "Unlocked by" } }.map { it.title })
+        val done = setOf(id("quests_side", "Vandham's Last Wish"))
+        val note = "Check first: Argentum development level 2, Merc level 2"
+        assertEquals(note, at(StoryChapter.FOUR, done).ready("merc_missions", "Avoiding Heavy Losses"))
+    }
+
+    /** Ticking all that is ready, over and over, has to get through every list. Two entries waiting for each other wouldn't. */
+    @Test
+    fun `nothing waits for good`() {
+        val done = runBlocking { reference.items("rare_blades") }.map { "rare_blades/${it.id}" }.toMutableSet()
+        do {
+            val left = at(StoryChapter.entries.last(), done).values
+            val ready = left.flatMap { next -> next.ready.map { "${next.category.id}/${it.id}" } }
+            if (ready.isEmpty()) {
+                assertEquals(emptyList<String>(), left.flatMap { next -> next.waiting.map { "${it.title}: ${it.matchReason}" } })
+            }
+            done += ready
+        } while (ready.isNotEmpty())
+    }
+
+    @Test
+    fun `nothing opens before what it needs`() {
+        val all = lists.flatMap { (list, items) -> items.map { (list.id to it.id) to it } }.toMap()
+        val early = all.flatMap { (key, item) ->
+            (item.prerequisites() + item.doneDuring()).filter { need ->
+                all[need.categoryId to need.itemId]?.let { it.opensIn(need.categoryId) > item.opensIn(key.first) } == true
+            }.map { "${item.title} before ${it.name}" }
+        }
+        assertEquals(emptyList<String>(), early)
+    }
+
+    /** Some of them join later than the region opens, and a second Blade can be needed as much as the first. */
+    @Test
+    fun `a heart-to-heart waits for everyone in it`() {
+        val talks = lists.first { it.first.id == "heart_to_hearts" }.second.associateBy { it.title }
+        val chapters = mapOf("Pandoria's Troubles" to 5, "Girl Power" to 5, "Life Goes On" to 4, "At the Seat of Power" to 7)
+        assertEquals(chapters, chapters.keys.associateWith { talks.getValue(it).opensIn("heart_to_hearts") })
+        assertEquals(listOf("Herald"), talks.getValue("Atonement").prerequisites().map { it.name })
+        assertEquals(setOf("Akhos", "Patroka"), talks.getValue("The Literary Life").prerequisites().map { it.name }.toSet())
     }
 
     /** Every place has to be known, or its entries would be offered from the start. */
@@ -130,7 +202,7 @@ class WhatsNextTest {
                 .filter { item -> item.prerequisites().any { need -> !isOn(flags.getValue(need.categoryId to need.itemId)) } }
             assertEquals("$filter", emptyList<String>(), stuck.map { it.title })
         }
-        assertEquals(27, flags.count { (key, item) -> key.first == "merc_missions" && item.dlc })
+        assertEquals(26, flags.count { (key, item) -> key.first == "merc_missions" && item.dlc })
     }
 
     @Test

@@ -11,7 +11,7 @@ Sources:
 - [Completion Checklist sheet](https://docs.google.com/spreadsheets/d/1_xhs1GqFVFXvw6nMIeCUPspbmXMJX3b_HPBUcYREQfs) and
   [info sheet](https://docs.google.com/spreadsheets/d/1ONR0D5pas___Zuirz9MlATBstNc1tbkT1_f3kwEtOxc) (chapters, cross-checks)
 - [Xeno Series Wiki](https://www.xenoserieswiki.org/) for what the tables leave out, such as the Traveling Bards, what the
-  choices in quests lead to, and the Trust each heart-to-heart answer gives (checked against [Underbuffed](https://underbuffed.com/xenoblade-chronicles-2/heart-to-hearts/)).
+  choices in quests lead to, how Merc Missions are unlocked, and the Trust each heart-to-heart answer gives (checked against [Underbuffed](https://underbuffed.com/xenoblade-chronicles-2/heart-to-hearts/)).
   These facts are written into the scripts and `hand/`, not downloaded.
 - [FrontierNav](https://frontiernav.net/wiki/xenoblade-chronicles-2) for where things are on the maps, which the tables
   don't have. Only positions are used, not its texts.

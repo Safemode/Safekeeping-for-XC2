@@ -10,7 +10,7 @@ from effects import eref
 
 L = lambda n: json.load(open(f'{OUT}/{n}.json', encoding='utf-8'))
 D = {n: L(n) for n in ('shops', 'quests_side', 'quests_blade', 'quests_dlc', 'challenge_battles',
-                       'accessories', 'aux_cores', 'core_chips', 'poppi_parts', 'misc_items', 'pouch_items')}
+                       'accessories', 'aux_cores', 'core_chips', 'poppi_parts', 'misc_items', 'pouch_items', 'merc_missions')}
 
 
 def one(name, title, **match):
@@ -182,11 +182,10 @@ CHAPTER = {
     3: "Umon's Ship|Mysterious Note|Go for it, Electra!",
     4: "Stop, Thief!|Vandham's Last Wish|Marvelous Mercenaries|Lila's Location|Unspoken Suspicion|Nature Boy|All's Fair",
     5: "Lost Kingdom|Dagas's Past: Leftheria|Dagas's Past: Gormott|Limits of Awareness|Adenine's Password|Birds of a Feather|"
-       "Flames of Justice|Follow Your Passion|Our Daily Bread|Newt Recruits|A Phonex Tale|Eternal Spirit|Fool's Gold",
+       "Flames of Justice|Our Daily Bread|Newt Recruits|A Phonex Tale|Eternal Spirit|Fool's Gold",
     6: "Bana the Schemer|Dagas's Past: Tantal|Dagas's Past: Folktales|Defeat Wiggins|Defeat Bhianc|Defeat Arrodh|"
-       "Hero of the Nopon|Fly in the Ointment|Girl Power-Off|Tender-Hearted Beast",
+       "Hero of the Nopon|Fly in the Ointment|Girl Power-Off|Tender-Hearted Beast|Follow Your Passion|A Real Challenge",
     7: "Pest Control 1|Pest Control 2|Pest Control 3|Tirkin Suppression|Boys and Bullies|Family vs. Fiends|Jeline and Shaun",
-    8: "A Real Challenge",
     9: "Farewell, Good Friend",
     10: "Language Teacher|Science Teacher|History Teacher|Search for Tekuteku|Search for Alec|Search for Sarrac",
 }
@@ -222,8 +221,39 @@ for name, (extra, party) in NEEDS.items():
         text = f'{now}, {extra}' if now else extra
         fact(q, 'Requires', text[0].upper() + text[1:], after=('Given by', 'Blade'))
     fact(q, 'In the party', f"{party}, {dict(q['facts'])['Blade']}", after=('Given by', 'Blade', 'Requires'))
-for name, points in (('The Supply Situation', 500), ('A Test of Strength', 3000), ('Leadership Qualities', 8000), ('Marvelous Mercenaries', 20000)):
-    fact(title[name][0], 'Requires', f'{points:,} Merc points in total')
+# What the game tables ask for and the checklist sheet leaves out or has wrong. "With ... under way" is a mission that only
+# ends once the quest starts.
+REQUIRES = {
+    'Cargo Escort': '"Big Job Preparations" completed', 'Hide and Seek': '"Big Job Preparations" completed',
+    'Difficult Decisions': '"Would-Be Mercs" completed',
+    'The Supply Situation': '500 Merc points in total',
+    'A Test of Strength': '"The Supply Situation" completed, 3,000 Merc points in total',
+    'Leadership Qualities': '"A Test of Strength" completed, 8,000 Merc points in total',
+    'Marvelous Mercenaries': '"Leadership Qualities" completed, 20,000 Merc points in total',
+    'Nopon Doubloons Ahoy': 'At least 1 Nopon Doubloon',
+    'The Riddle on the Wall': '"Mysterious Note" completed, wall painting at Tretl Windmill Plaza checked with Lv. 2 Keen Eye and Lv. 2 Ancient Wisdom',
+    'School is in Session': 'Daytime only', "Buoy Can't Swim": 'Daytime only', 'Mellica the Chorister': 'Daytime only',
+    'A Ripe New Frontier': '', "Indol's Teachings": '',
+    'Unspoken Suspicion': 'Floren Affinity Lv. 5, Lv. 4 Beguiling Charms, Silver Pendant from Gheena',
+    "All's Fair": 'With "Surveillance" (Merc Mission) under way; Lv. 2 Affinity',
+    'A Real Challenge': 'With "We Need To Talk!" (Merc Mission) under way; Lv. 5 Affinity',
+    'Artificial Intelligence': 'Lv. 4 Affinity, late in Chapter 9',
+    'Precious Yearnings': 'Lv. 2 Affinity',
+    'The Calm and the Storm': 'Atonement (Heart-to-Heart), Lv. 5 Affinity',
+    'Bearing Her Soul': '"Vandham\'s Last Wish" completed, Not Quite Comfortable Yet (Heart-to-Heart), nighttime only',
+    "Corvin's Approach": 'Lv. 5 Affinity, Lv. 4 Light Mastery', 'Bright Spark': 'Lv. 5 Affinity, Lv. 4 Ardent Cooking',
+}
+for name, text in REQUIRES.items():
+    q, = title[name]
+    if text:
+        fact(q, 'Requires', text, after=('Given by', 'Blade'))
+    else:
+        q['facts'] = [f for f in q['facts'] if f[0] != 'Requires']
+for name, party in {'Unspoken Suspicion': 'Nia, Tora, Mòrag, Mythra, Floren', 'Precious Yearnings': ALL + ', Pyra, Agate'}.items():
+    fact(title[name][0], 'In the party', party, after=('Given by', 'Blade', 'Requires'))
+# The table has it open before Zeke is there.
+title['Precious Yearnings'][0]['chapter'] = 5
+fact(title['Precious Yearnings'][0], 'Available from', CH[5])
 fact(title['Insurgent Investigations'][0], 'Requires', '"We Meet Again" completed')
 
 # A Blade a quest gives isn't needed to start it, so it goes under another label.
@@ -232,6 +262,36 @@ for b in L('blades'):
     if b.get('how') in given:
         label = next(f for f in given[b['how']]['facts'] if f == ['Blade', b['name']])
         label[0] = 'Blade earned'
+
+# ---------- Merc Missions: how each one is unlocked, and no chapter before the quest or mission it follows
+UNUSED = {'mm_200', 'mm_201', 'mm_202', 'mm_254', 'mm_270'}  # In the tables, but nothing in the game gives them.
+MISSIONS = D['merc_missions'] = [m for m in D['merc_missions'] if m['id'] not in UNUSED]
+UNLOCKS = {}
+for line in open('hand/merc_unlocks.txt', encoding='utf-8'):
+    if line[0] != '#':
+        key, name, how, *chapter = [x.strip() for x in line.split(' | ')]
+        UNLOCKS['mm_' + key] = (name, how, int(chapter[0]) if chapter else 0)
+assert {m['id']: m['title'] for m in MISSIONS} == {k: v[0] for k, v in UNLOCKS.items()}
+BY_NAME = {x['title']: x for x in MISSIONS + QUESTS}  # Quests last, as one shares its name with its own mission.
+
+
+def opens_in(entry):
+    """The first chapter an entry can be done in, going by what it follows as well."""
+    if entry['id'] not in UNLOCKS:
+        return entry['chapter']
+    _, how, chapter = UNLOCKS[entry['id']]
+    before = [opens_in(BY_NAME[t]) for t in re.findall(r'"([^"]+)"', how)]
+    return max([4, REGION_CHAPTER[entry['section']], chapter or entry.get('chapter', 0)] + before)
+
+
+for m, chapter in [(m, opens_in(m)) for m in MISSIONS]:
+    _, how, _ = UNLOCKS[m['id']]
+    first = '' if "Vandham's Last Wish" in how else '; Finish "Vandham\'s Last Wish"'
+    fact(m, 'Unlocked by', how + first, after=('Blades needed', 'Time'))
+    # Left out where the region says as much.
+    if m.get('chapter') or chapter > max(4, REGION_CHAPTER[m['section']]):
+        m['chapter'] = chapter
+        fact(m, 'Available from', CH[chapter], after=('Unlocked by',))
 
 # ---------- Challenge Battles: say when every one of them opens
 for c in D['challenge_battles']:

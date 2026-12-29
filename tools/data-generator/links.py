@@ -62,7 +62,8 @@ def step(text, items=True):
 def requires(text):
     """The conditions of a quest, which name quests with and without quotes."""
     talks = re.sub(r'([^,]+) \(Heart-to-Heart\)', '', text); missions = re.sub(r'([^,]+) \(Merc Mission\)', '', talks)
-    return ([x for t in re.findall(r'([^,]+) \(Heart-to-Heart\)', text) for x in parts(t, 'talk')]
+    return ([x for t in re.findall(r'"([^"]+)" \(Merc Mission\)', text) for x in parts(t, 'mission')]
+        + [x for t in re.findall(r'([^,]+) \(Heart-to-Heart\)', text) for x in parts(t, 'talk')]
         + [x for t in re.findall(r'([^,]+) \(Merc Mission\)', text) for x in parts(t, 'mission')]
         + [x for t in re.findall(r'([^,]+) \(information\)', text) for x in bought('Have ' + t.strip())]
         + scan(missions, 'quest', 'blade', 'skill'))
@@ -137,7 +138,7 @@ RULES = {
     'story': lambda x: [l for s in x.get('steps', []) for l in step(s)] + quoted(x.get('detail', '')),
     'quests_side': quest, 'quests_blade': quest, 'quests_dlc': quest,
     'heart_to_hearts': lambda x: scan(x.get('detail', ''), 'blade') + [l for v in facts(x, 'Before it appears', 'Field skills on the way') for l in quoted(v) + scan(v, 'blade', 'skill')],
-    'merc_missions': lambda x: [l for v in facts(x, 'Unlocked by') for l in quoted(v)] + [l for v in facts(x, 'Blades needed') for l in scan(v.replace(' + ', ', '), 'blade', 'skill')],
+    'merc_missions': lambda x: [l for v in facts(x, 'Unlocked by') for l in quoted(v) + scan(v, 'blade', 'skill')] + [l for v in facts(x, 'Blades needed') for l in scan(v.replace(' + ', ', '), 'blade', 'skill')],
     'challenge_battles': lambda x: [l for v in facts(x, 'Available', 'Opens in') for l in quoted(v, 'battle') + scan(v, 'enemy')],
     'deeds': lambda x: [l for v in facts(x, 'Unlocks its full stock') for l in scan(re.sub(r'([^,]+) \(Quest\)', '', v), 'mission') + parts(re.sub(r' \(Quest\)', '', v), 'quest')],
     'uniques': lambda x: scan(x.get('detail', ''), 'skill') + quoted(x.get('detail', '')) + [l for v in facts(x, 'Appears') for l in scan(v, 'enemy')],
