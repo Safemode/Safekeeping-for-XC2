@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -38,6 +39,8 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.domain.CoreCrystal
 import com.safemode.safekeepingforxc2.domain.ENOUGH_BLADES
+import com.safemode.safekeepingforxc2.domain.Idea
+import com.safemode.safekeepingforxc2.ui.components.CountStepper
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
@@ -62,8 +65,13 @@ private val TIPS = listOf(
     ),
     HelpTip(
         Icons.Outlined.Info,
-        "The order is what is likely, not what is certain. A Driver's Luck and Ideas raise the odds a little and aren't " +
-            "counted. The highest Idea only helps the Blades of its elements."
+        "Each level of a Driver's Idea adds 5% to the odds of the Blades of its two elements. Only one Idea counts for a " +
+            "crystal: the highest, or the one you use boosters for. It goes up to ${Idea.MAX_LEVEL}, and up to 5 boosters " +
+            "add a level each for that crystal. They don't make pity come sooner."
+    ),
+    HelpTip(
+        Icons.Outlined.Info,
+        "The order is what is likely, not what is certain. A Driver's Luck helps every Blade alike and isn't counted."
     )
 )
 
@@ -71,6 +79,7 @@ private val TIPS = listOf(
 @Composable
 fun PullOddsScreen(
     onOpenLink: (EntryLink) -> Unit,
+    onOpenBlades: () -> Unit,
     modifier: Modifier = Modifier,
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     viewModel: PullOddsViewModel = viewModel(factory = PullOddsViewModel.Factory)
@@ -86,12 +95,17 @@ fun PullOddsScreen(
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item(key = "group") {
             Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                Text(text = state.verdict(), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = state.basis(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = state.verdict(), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = state.basis(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = onOpenBlades) { Text("Rare Blades") }
+                }
                 FlowRow(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(
                         selected = state.pickedGroup == null,
@@ -117,6 +131,47 @@ fun PullOddsScreen(
                             selected = crystal == state.crystal,
                             onClick = { viewModel.setCrystal(crystal) },
                             label = { Text(crystal.label) }
+                        )
+                    }
+                }
+            }
+        }
+        item(key = "idea") {
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(
+                    text = "Idea or booster",
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = state.idea == null,
+                        onClick = { viewModel.setIdea(null) },
+                        label = { Text("Not counted") }
+                    )
+                    Idea.entries.forEach { idea ->
+                        FilterChip(
+                            selected = idea == state.idea,
+                            onClick = { viewModel.setIdea(idea) },
+                            label = { Text(idea.label) }
+                        )
+                    }
+                }
+                state.idea?.let { idea ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("${idea.label} level", style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = "Helps ${idea.elements.joinToString(" and ")}. Add 1 for each booster",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        CountStepper(
+                            count = state.ideaLevel,
+                            target = Idea.MAX_BOOSTED,
+                            onCountChange = viewModel::setIdeaLevel,
+                            label = "${idea.label} level"
                         )
                     }
                 }
@@ -183,6 +238,7 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BladeRow(place: Int, blade: LikelyBlade, crystal: CoreCrystal, onClick: () -> Unit) {
     Row(
@@ -210,23 +266,28 @@ private fun BladeRow(place: Int, blade: LikelyBlade, crystal: CoreCrystal, onCli
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Wraps when the text is large, so nothing is cut off.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 blade.element?.let {
-                    ElementDot(it, size = 10.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ElementDot(it, size = 10.dp)
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                    }
+                }
+                blade.idea?.let {
                     Text(
-                        text = it,
+                        text = "${it.label} Booster",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 6.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (blade.isPity) {
-                    Text(
-                        text = "Pity Blade",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
+                    Text("Pity Blade", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
             Text(

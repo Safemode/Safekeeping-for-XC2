@@ -129,6 +129,8 @@ fun ChecklistScreen(
     onOpenLink: (EntryLink) -> Unit = {},
     /** Shows an entry's place on a map. */
     onOpenMap: (MapFocus) -> Unit = {},
+    /** Opens Rare Blade Odds. Null for the lists it has nothing to do with. */
+    onOpenOdds: (() -> Unit)? = null,
     viewModel: ChecklistViewModel = viewModel(
         // Keyed by category, otherwise navigating between two checklists would reuse the first
         // one's ViewModel and show the wrong list.
@@ -325,12 +327,17 @@ fun ChecklistScreen(
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
             // Leading items - kept in sync with [leadingItemCount] above.
             item(key = "search") {
-                SearchField(
-                    query = query,
-                    onQueryChange = viewModel::setQuery,
-                    placeholder = "Search ${category.label}",
-                    modifier = Modifier.padding(top = 12.dp)
-                )
+                Column {
+                    SearchField(
+                        query = query,
+                        onQueryChange = viewModel::setQuery,
+                        placeholder = "Search ${category.label}",
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                    onOpenOdds?.let {
+                        TextButton(onClick = it, modifier = Modifier.padding(horizontal = 4.dp)) { Text("Rare Blade Odds") }
+                    }
+                }
             }
             item(key = "leading_divider") { HorizontalDivider() }
 

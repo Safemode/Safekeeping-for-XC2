@@ -170,7 +170,7 @@ write('collection_points',cp); print('collection points',sum(len(p) for p in SPO
 # ----- key items & boosters etc
 mi=[]
 for r in T('ITM_BoosterList'):
-    if ok(clean(r['Name'])): mi.append(item('boost_'+r['ID'],r['Name'],section='Idea boosters',detail=f"Raises a Blade's {r['Category']}",facts=src(clean(r['Name']),5)))
+    if ok(clean(r['Name'])): mi.append(item('boost_'+r['ID'],r['Name'],section='Idea boosters',detail=f"Raises a Driver's {r['Category']} for one Core Crystal, which helps rare Blades of its elements. Each one adds a level, and up to 5 can be used at once",facts=[('Helps rare Blades of',', '.join(IDEAS[r['Category']]))]+src(clean(r['Name']),5)))
 CC={'Common Core Crystal':'Standard chance of a rare Blade','Rare Core Crystal':'Better chance of a rare Blade','Legendary Core Crystal':'Best chance of a rare Blade','Unnamed Core Crystal':'Awakens a common Wind Blade with Knuckle Claws'}
 for r in T('ITM_CrystalList'):
     nm=clean(r['Name'])

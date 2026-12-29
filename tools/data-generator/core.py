@@ -3,6 +3,8 @@ import collections
 from effects import *
 OUT='out'; os.makedirs(OUT,exist_ok=True)
 WARN=[]
+# The two elements each Idea, and so each booster, helps.
+IDEAS={'Bravery':('Fire','Water'),'Truth':('Wind','Ice'),'Compassion':('Electric','Earth'),'Justice':('Light','Dark')}
 def warn(*a): WARN.append(' '.join(map(str,a)))
 def sheet(n): return list(csv.reader(open(f'sheets/{n}.csv',encoding='utf-8')))
 def norm(s): 
