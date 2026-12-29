@@ -38,7 +38,7 @@ def main():
             subprocess.run(["curl", "-sfL", "-m", "60", "--retry", "2", "-o", str(target), url], check=True)
     env = dict(os.environ, RAW=str(HERE / "raw"), PYTHONUTF8="1")
     # Each step reads what the ones before it wrote to out/, so the order matters.
-    steps = [["bd1.py"], ["bd2.py"], ["bd3.py"], ["bd4.py"], ["bd5.py"], ["bd_sw2.py"], ["bd_extra.py"], ["bd6.py", str(out)], ["links.py", str(out)], ["story_points.py", str(out)], ["maps.py", str(out)], ["torna.py", str(out)], ["icons.py", str(out)], ["spoilers.py", str(out)], ["check_steps.py", str(out)]]
+    steps = [["bd1.py"], ["bd2.py"], ["bd3.py"], ["bd4.py"], ["bd5.py"], ["bd_sw2.py"], ["bd_extra.py"], ["bd6.py", str(out)], ["links.py", str(out)], ["story_points.py", str(out)], ["step_times.py", str(out)], ["maps.py", str(out)], ["torna.py", str(out)], ["icons.py", str(out)], ["spoilers.py", str(out)], ["check_steps.py", str(out)]]
     for step in steps:
         print("==", step[0], flush=True)
         subprocess.run([sys.executable, *step], cwd=HERE, env=env, check=True)

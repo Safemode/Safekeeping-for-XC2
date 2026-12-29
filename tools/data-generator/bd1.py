@@ -3,6 +3,7 @@ from core import *
 HAND={}
 for l in open('hand/steps.txt',encoding='utf-8'):
     if '|' in l: k,v=l.rstrip('\n').split('|',1); HAND[k]=v
+TIMED={l.split(' | ')[0] for l in open('hand/step_times.txt',encoding='utf-8') if l[0]!='#'}
 # ---------- story
 STEPS={}
 for l in open('hand/story_steps.txt',encoding='utf-8'):
@@ -50,7 +51,7 @@ for q in qs:
     k=norm(q['title']); 
     if k in seen: continue
     seen.add(k)
-    steps=[]
+    steps=[]; keys=[]  # The keys are for step_times.py.
     for key,auto,log in q['steps']:
         s=HAND.get(key) or auto
         if s is None:
@@ -64,7 +65,7 @@ for q in qs:
         s=re.sub(r'^Talk to Dig up','Dig',s); s=s.replace("Check Ellenora's corpse",'Check on Ellenora')
         for a,b in (('Check the watch Post','Check the watch post'),('Check the stone Statue','Check the stone statue'),('Check Saffronia tree','Check the Saffronia tree'),('Check Dalnes','Check the Dalnes'),('Check Dead Volff','Check the dead Volff'),('Check Dead Imperial soldier','Check the dead imperial soldier'),("Check Agate's Mining","Mine with Agate")): s=s.replace(a,b)
         if steps and steps[-1]==s: continue
-        steps.append(s)
+        steps.append(s); keys.append([key,len(steps)-1,s])
     cat,row=SEC.get(k,(None,None))
     g=giver.get(q['id'])
     rs=[]
@@ -84,6 +85,7 @@ for q in qs:
     if re.search(r'Main story completed',pre): chapter=11
     facts=[('Given by' if cat!='blade' else 'Blade',who),('Requires','' if re.fullmatch(r'Chapter \d+',pre) else pre),('Available from',CH.get(chapter,'')),('Rewards',', '.join(rs))]
     it=item('q_'+q['id'],q['title'],location=loc or area,section=area if cat!='blade' else '',facts=facts,steps=steps,chapter=chapter,dlc=cat=='dlc' or 'DLC Blade' in pre,tag={'story':'Story-linked'}.get(cat,''))
+    if any(k_[0] in TIMED for k_ in keys): it['keys']=keys
     if cat=='blade': it['section']=who; it['location']=f'{loc}, {area}'; 
     REWARDS[it['id']]=(rs,[a for x in q['rows'] for a in reward(x.get('RewardSetB@','#').split('#')[1])])
     BY[k]=it; out['side' if cat=='story' else cat].append(it)

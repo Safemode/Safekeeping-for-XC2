@@ -165,7 +165,7 @@ for (m,a,fs),pts in sorted(SPOTS.items(),key=lambda x:(MAPS.index(x[0][0]),x[0][
         lines.append(f"{x}: "+(f'{ps[0]}%' if min(ps)==max(ps) else f'{min(ps)}-{max(ps)}%')+('' if len(ps)==len(pts) else f' at {len(ps)} of {len(pts)} points'))
     lo=min(int(r['randitmPopMin']) for r,_ in pts); hi=max(int(r['randitmPopMax']) for r,_ in pts)
     night=sum(1 for r,_ in pts if r['POP_TIME']=='Nighttime'); from_=min(scen(r['Condition']) for r,_ in pts)
-    cp.append(item(f'cp_{m}_{fs.lower()}',f'{fs} points',section=a,location=f'{len(pts)} in {a}',steps=lines,facts=[('Field skill',fs),('Items per point',f'{lo}-{hi}'),('At night only',f'{night} of {len(pts)} points' if night else ''),('Available from',CH[from_] if from_ else '')]))
+    cp.append(item(f'cp_{m}_{fs.lower()}',f'{fs} points',section=a,location=f'{len(pts)} in {a}',steps=lines,facts=[('Field skill',fs),('Items per point',f'{lo}-{hi}'),('At night only (19:00-7:00)',f'{night} of {len(pts)} points' if night else ''),('Available from',CH[from_] if from_ else '')]))
 write('collection_points',cp); print('collection points',sum(len(p) for p in SPOTS.values()))
 # ----- key items & boosters etc
 mi=[]

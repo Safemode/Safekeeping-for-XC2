@@ -1,25 +1,25 @@
 # How each Merc Mission is unlocked, from the game tables (FLD_MercenariesMission) and, where they leave it out, the
 # Xeno Series Wiki. "Part of" is a mission that only comes up during that quest. All but the first also need
 # "Vandham's Last Wish", which bd_extra.py adds. Id | name | conditions | chapter, where the story decides it
-1 | Unloading of Goods | Argentum development level 1; Talk to Khulkhan on Goldmouth Flight Deck
+1 | Unloading of Goods | Argentum development level 1; Talk to Khulkhan on Goldmouth Flight Deck by day (7:00-19:00)
 2 | Crane Repairs | Argentum development level 1
-3 | Salvaging Security | Argentum development level 1; Talk to Tiwitiwi on the Salvage Deck
+3 | Salvaging Security | Argentum development level 1; Talk to Tiwitiwi on the Salvage Deck by day (7:00-19:00)
 4 | Nopon Veggie Stir-Fry | Argentum development level 1
 5 | Canteen Job | Argentum development level 1; Talk to Etoto in Rumbletum Canteen
-6 | Port Pest Problem | Argentum development level 2; Talk to Kynon in the Argentum Bazaar
-7 | Grounded Ship Rescue | Argentum development level 2; Talk to Kokoi behind the Central Exchange
+6 | Port Pest Problem | Argentum development level 2; Talk to Kynon in the Argentum Bazaar by day (7:00-19:00)
+7 | Grounded Ship Rescue | Argentum development level 2; Talk to Kokoi behind the Central Exchange by day (7:00-19:00)
 8 | Ship Snooping | Argentum development level 2; Talk to Helehele in front of the Chairman's Room
 9 | Avoiding Heavy Losses | Argentum development level 2; Merc level 2
 10 | Money, Money, Money | Argentum development level 3; Merc level 3
 11 | Flying Monsters | Argentum development level 3
 12 | Big Catch Opportunity | Argentum development level 3
-13 | Crane Protection | Argentum development level 3; Talk to Lomlom on the pipes near Goldmouth Wheelhouse
+13 | Crane Protection | Argentum development level 3; Talk to Lomlom on the pipes near Goldmouth Wheelhouse by day (7:00-19:00)
 14 | Nopon News | Argentum development level 4
 15 | Deck Duty | Merc level 4; Talk to Hamlish at Mercenary HQ
 16 | Sunken Ship Survey | Argentum development level 4; Talk to Smismi in Goldmouth Wheelhouse
 17 | Big Ship Escort | Argentum development level 5
 18 | Cooking Up a Feast | Argentum development level 5
-19 | Creature of the Depths | Argentum development level 5; Talk to Karozze on top of the Central Exchange
+19 | Creature of the Depths | Argentum development level 5; Talk to Karozze on top of the Central Exchange at night (19:00-7:00)
 20 | Lifesaving | Argentum development level 5; Merc level 5
 121 | Long-Awaited Work | Argentum development level 1
 122 | Cooking Display | Argentum development level 2
@@ -62,7 +62,7 @@
 21 | Woodworking | Gormott development level 1
 22 | Modeling Work | Gormott development level 1
 23 | Landslide Prevention | Gormott development level 1
-24 | Harvest Help | Gormott development level 1; Talk to Tataka on a rooftop at Torigoth Market
+24 | Harvest Help | Gormott development level 1; Talk to Tataka on a rooftop at Torigoth Market between 7:00 and 0:00
 25 | Field Devastation | Gormott development level 1
 26 | Mannam Juice Delivery | Gormott development level 2; Talk to Motty at Torigoth Market
 27 | Wood Gathering | Gormott development level 2; Merc level 2
@@ -99,7 +99,7 @@
 245 | Unreturnable Money | Finish "Beautiful Flower"
 41 | Flotsam Inspection | Uraya development level 1; Talk to Cabott near Garfont Rear Gate
 42 | Lost and Found | Uraya development level 1; Talk to Gronya near the Old Valantia
-43 | Containing the Chaos | Uraya development level 5; Merc level 5; Talk to Kikina at the Plaza of Reprieve
+43 | Containing the Chaos | Uraya development level 5; Merc level 5; Talk to Kikina at the Plaza of Reprieve at night (19:00-7:00)
 44 | Beautiful Pearl | Merc level 1; Talk to Hamlish at Mercenary HQ
 45 | Igna Investigation | Merc level 2; Talk to Hamlish at Mercenary HQ
 46 | Rogue Miners | Uraya development level 2; Talk to Smaghi at the Plaza of Reprieve
@@ -108,7 +108,7 @@
 49 | Daily Training | Uraya development level 4; Talk to Urbel at the Training Ground
 50 | Giant Crab Attack | Merc level 5; Talk to Hamlish at Mercenary HQ
 51 | Goods Transport | Uraya development level 1
-52 | Art Supplies | Uraya development level 1; Talk to Doghant in the Commercial District
+52 | Art Supplies | Uraya development level 1; Talk to Doghant in the Commercial District by day (7:00-19:00)
 53 | Water Quality Check | Uraya development level 2
 54 | Wonderful Stage | Uraya development level 2
 55 | Road Repairs | Uraya development level 3
@@ -157,7 +157,7 @@
 63 | Titan Weaponry | Mor Ardain development level 1
 64 | VIP Escort | Mor Ardain development level 1
 65 | Pest Extermination | Mor Ardain development level 1
-66 | Gondola Inspection | Mor Ardain development level 2; Talk to Tarcah in the Admar Storage Zone
+66 | Gondola Inspection | Mor Ardain development level 2; Talk to Tarcah in the Admar Storage Zone by day (7:00-19:00)
 67 | Nopon Letter | Mor Ardain development level 2; Merc level 2 | 5
 68 | Antique Judgment | Mor Ardain development level 2; Talk to Tully in the Admar Storage Zone
 69 | Burned Wanted Posters | Mor Ardain development level 2
@@ -170,8 +170,8 @@
 76 | Scientific Development | Mor Ardain development level 4; Talk to Millod in Hardhaigh Dock Lv. 2
 77 | Hot Nopon | Mor Ardain development level 5
 78 | Smuggler Arrest | Mor Ardain development level 5; Merc level 5 | 5
-79 | Volff Tricks | Mor Ardain development level 5; Talk to Ilmina in the Cargo Transportation Zone
-80 | Spooky Spirits | Mor Ardain development level 5; Talk to Josie on the roofs of the Admar Storage Zone
+79 | Volff Tricks | Mor Ardain development level 5; Talk to Ilmina in the Cargo Transportation Zone between 7:00 and 0:00
+80 | Spooky Spirits | Mor Ardain development level 5; Talk to Josie on the roofs of the Admar Storage Zone between 7:00 and 0:00
 136 | Secret Spice | Mor Ardain development level 1
 137 | Shipyard Security | Mor Ardain development level 2
 138 | Shipping Lane Safety | Mor Ardain development level 3; Reach Fonsett Village
@@ -204,21 +204,21 @@
 276 | Lifeline to Temperantia | Finish "The Lone Watchman"
 285 | Showdown at Chilsain | Finish "Arach-no-More"
 101 | Ether Furnace Checks | Tantal development level 1; Talk to Seekhelos at Capital Approach | 7
-102 | Children's Snowsuit | Tantal development level 1; Talk to Naphthea at the hot spring under Soprac Old Market
+102 | Children's Snowsuit | Tantal development level 1; Talk to Naphthea at the hot spring under Soprac Old Market by day (7:00-19:00)
 103 | Snow Removal | Tantal development level 1
 104 | Exiting Tantal | Tantal development level 1 | 7
-105 | Warming Stralu | Tantal development level 1; Talk to Lucanos at Anastatia's
+105 | Warming Stralu | Tantal development level 1; Talk to Lucanos at Anastatia's at night (19:00-7:00)
 106 | Snow Flower | Tantal development level 2
 107 | Carnivorous Beast | Tantal development level 2; Merc level 2
-108 | New Book | Tantal development level 2; Talk to Sophonea at Library Philosofia
-109 | Blizzard Zone | Tantal development level 2; Talk to Thephilly at Theospiti Temple Ruins at night
+108 | New Book | Tantal development level 2; Talk to Sophonea at Library Philosofia by day (7:00-19:00)
+109 | Blizzard Zone | Tantal development level 2; Talk to Thephilly at Theospiti Temple Ruins in the evening (19:00-0:00)
 110 | Cold-Proof Crops | Tantal development level 3; Talk to Picnates at Theosoir Main Gate
 111 | Military Training | Tantal development level 3; Talk to Yevesthenes at Capital Approach
 112 | The Black Market | Tantal development level 3; Merc level 3 | 7
 113 | Dandes Salt Cave | Tantal development level 4
 114 | Snow Survey | Tantal development level 4
-115 | Shaking Icicles | Tantal development level 4; Talk to Ioannis in the Residential Area at night
-116 | Confidential Documents | Tantal development level 4; Talk to Seesee in the Residential Area
+115 | Shaking Icicles | Tantal development level 4; Talk to Ioannis in the Residential Area at night (19:00-7:00)
+116 | Confidential Documents | Tantal development level 4; Talk to Seesee in the Residential Area by day (7:00-19:00)
 117 | Book Writing | Tantal development level 5; Merc level 5 | 7
 118 | World in a Book | Tantal development level 5
 119 | Ice Hunter | Tantal development level 5; Talk to Stidias at Theoscaldia Palace
@@ -234,24 +234,24 @@
 278 | Crossing Bridges | Finish "Titan Battleship Fixes"
 283 | Finch's Big News | Part of "Most Awful News?!"
 284 | Arach-no-More | Finish "Merclibay's Mightiest"
-81 | Graveside Flowers | Leftheria development level 1; Talk to Trito at the Oratory Knoll Cemetery
-82 | Heavy Angling | Indol development level 1; Talk to Quisantro in the Refugee Campground in Indol - late in Chapter 8 it comes by itself | 5
+81 | Graveside Flowers | Leftheria development level 1; Talk to Trito at the Oratory Knoll Cemetery by day (7:00-19:00)
+82 | Heavy Angling | Indol development level 1; Talk to Quisantro in the Refugee Campground in Indol at night (19:00-7:00) - late in Chapter 8 it comes by itself | 5
 83 | Lost Property | Leftheria development level 1
 84 | Field Pests | Leftheria development level 1; Talk to Lynnaeon south of Corinne's House
-85 | Taminbi Theft | Indol development level 1; Talk to Eliviel in Seoris Plaza West Gate in Indol - late in Chapter 8 it comes by itself | 5
-86 | Insect Professor | Indol development level 2; Talk to Doridd in the Refugee Campground in Indol - late in Chapter 8 it comes by itself | 5
+85 | Taminbi Theft | Indol development level 1; Talk to Eliviel in Seoris Plaza West Gate in Indol by day (7:00-19:00) - late in Chapter 8 it comes by itself | 5
+86 | Insect Professor | Indol development level 2; Talk to Doridd in the Refugee Campground in Indol by day (7:00-19:00) - late in Chapter 8 it comes by itself | 5
 87 | Parisax Extermination | Leftheria development level 2
-88 | Pending Payout | Leftheria development level 2; Talk to Hazel at Messet Point
+88 | Pending Payout | Leftheria development level 2; Talk to Hazel at Messet Point by day (7:00-19:00)
 89 | Shellfish Savior | Leftheria development level 2
 90 | Vessel Scrapping | Indol development level 3; Talk to Nattua in Goetuis Port in Indol - late in Chapter 8 it comes by itself | 5
 91 | Memory Bracelet | Leftheria development level 3
 92 | Rex's Condition | Leftheria development level 3; Merc level 3 | 6
-93 | Research Results | Indol development level 4; Talk to Halaric at Milama Viewpoint in Indol - late in Chapter 8 it comes by itself | 5
+93 | Research Results | Indol development level 4; Talk to Halaric at Milama Viewpoint in Indol by day (7:00-19:00) - late in Chapter 8 it comes by itself | 5
 94 | Suspicious Ship | Leftheria development level 4
-95 | Dringworm Hunting | Leftheria development level 4; Talk to Vargon in Fonsett Residential Area
+95 | Dringworm Hunting | Leftheria development level 4; Talk to Vargon in Fonsett Residential Area at night (19:00-7:00)
 96 | Yashima Festival | Leftheria development level 4; Merc level 4 | 6
 97 | Energy Investigation | Leftheria development level 5
-98 | Night Visitors | Leftheria development level 5; Talk to Stippon in Fonsett Residential Area
+98 | Night Visitors | Leftheria development level 5; Talk to Stippon in Fonsett Residential Area at night (19:00-7:00)
 99 | Elpys Investigation | Leftheria development level 5; Merc level 5 | 7
 100 | Cloud Sea Noises | Leftheria development level 5; Talk to Occadia south of Corinne's House
 141 | Nopon Cooking | Leftheria development level 1

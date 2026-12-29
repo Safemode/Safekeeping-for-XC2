@@ -17,7 +17,7 @@ Myrmidon Eugene|Its counter can knock you off the ledge. Watch for Lv. 80 flyers
 Confiscator Jimmy|Has its own Blade and applies a long healing block.
 Jadeite Polly|Aurora weather only.
 Slasher Buffon|Take the gondola and jump off to the right at the Turbine Tower, then look southeast of the Mine No. 2 entrance. Not during sandstorms.
-Deep-Green Oscar|Night only. Turn around after warping to the landmark.
+Deep-Green Oscar|Night only (19:00-7:00). Turn around after warping to the landmark.
 Azure Reginald|Southeast corner of the map. Heals quickly and sits out of normal lure range.
 Blue-Eyed Korbin|Straight ahead, on the pillar to your right. Has a Blade.
 Enlightened Morris|South of the landmark at the frozen lake. Needs Fire Mastery 4, Wind Mastery 4, Water Mastery 5 and Fortitude 3.
@@ -28,7 +28,7 @@ Incandescent Marcus|On the way to the Airborne Throne. Go to Gates of Ulcaria an
 Venal Montgomery|North of the landmark.
 Climactic Honnold|On the isle between the harbor and Fonsett Village, near its southwest salvage point.
 Excavator Darius|In an alcove upriver, past a small bridge.
-Autumn-Shower Melvin|Night only. Beat Spring-Shower Elliott, pick up the "Letter to Melvin" below that spot, then return to the tombstone.
+Autumn-Shower Melvin|Night only (19:00-7:00). Beat Spring-Shower Elliott, pick up the "Letter to Melvin" below that spot, then return to the tombstone.
 Spellbinder Billy|Northeast of the warp point. Flies, and rests on a rock by the frozen lake.
 Perplexed Stoyan|Defeat the three monsters on the isle first.
 Vile Howard|Stands in damaging terrain, so fight it from a bridge.
@@ -57,7 +57,7 @@ Praetorian Argus|In the sky by the first salvage point. It usually comes to you.
 Haywire Phoebus|Go back south toward the 7th Perimeter Defense Post. It comes out of a wall.
 Praetorian Medea|Straight ahead from the travel point.
 Insectivore Malcom|Southeast, down into the big lake, then swim northwest.
-Soothsayer Gerald|Falling leaves weather only (midnight to 7 AM), on a ledge reached by the ice bridge.
+Soothsayer Gerald|Falling leaves weather only, which comes between 19:00 and 7:00, on a ledge reached by the ice bridge.
 Territorial Rotbart|Patrols near the Waytree and comes at you from the north. Easy to run into at Lv. 10, so keep your distance.
 Armored Brennan|Near the western edge, a little north of the marker.
 Immovable Gonzalez|Up the steep path northwest of the timber site, on the right.

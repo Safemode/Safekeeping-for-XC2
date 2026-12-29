@@ -80,7 +80,7 @@ class WhatsNextTest {
         given.forEach { (quest, blade) -> assertTrue(quest.title, quest.prerequisites().none { it.itemId == blade.id }) }
 
         val ready = at(StoryChapter.FOUR).getValue("quests_blade").ready.first { it.title == "Tranquility" }
-        assertEquals("Check first: Daytime only", ready.matchReason)
+        assertEquals("Check first: Daytime only (7:00-19:00)", ready.matchReason)
         val theory = at(StoryChapter.SEVEN).getValue("quests_blade").waiting.first { it.title == "Blade-Sharp Memory" }
         assertEquals(setOf("Crystal Clear", "Praxis"), theory.reference.prerequisites().map { it.name }.toSet())
     }
