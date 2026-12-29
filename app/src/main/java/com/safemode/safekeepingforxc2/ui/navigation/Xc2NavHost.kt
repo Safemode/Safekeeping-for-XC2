@@ -14,6 +14,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.safemode.safekeepingforxc2.data.reference.Campaign
+import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.MapFocus
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.screens.charts.AffinityChartsScreen
@@ -76,6 +77,14 @@ fun NavHostController.navigateToDestination(route: String, focusId: String? = nu
  */
 fun NavHostController.navigateToEntry(route: String, focusId: String?) {
     navigate(routeFor(route, focusId)) { launchSingleTop = true }
+}
+
+/**
+ * Goes to a screen that links back to this one. When it is the screen the player just came from, this goes back to it, so
+ * going to and fro keeps both where they were and doesn't pile up on the stack.
+ */
+fun NavHostController.navigateToPartner(route: String) {
+    if (previousBackStackEntry?.destination?.route?.substringBefore('?') == route) popBackStack() else navigateToEntry(route, null)
 }
 
 @Composable
@@ -175,6 +184,7 @@ fun Xc2NavHost(
         composable(Xc2Destination.PullOdds.route) {
             PullOddsScreen(
                 onOpenLink = { sheet.open(it) },
+                onOpenBlades = { navController.navigateToPartner(Categories.rareBlades.id) },
                 onHelpChange = helpFor(Xc2Destination.PullOdds)
             )
         }
@@ -252,7 +262,9 @@ fun Xc2NavHost(
                     onHelpChange = helpFor(destination),
                     onOpenChart = openChart,
                     onOpenLink = { sheet.open(it) },
-                    onOpenMap = openMap
+                    onOpenMap = openMap,
+                    onOpenOdds = { navController.navigateToPartner(Xc2Destination.PullOdds.route) }
+                        .takeIf { destination.category == Categories.rareBlades }
                 )
             }
         }

@@ -65,7 +65,7 @@ places, chests, items and enemies.
   Crystals & Boosters and Expansion Pass Gifts
 - Shopping List - what your quests, starred recipes and affinity charts ask for, added up, with where to get each item
 - Rare Blade Odds - works out which of the five hidden save groups you are likely in from the Blades you have, and lists
-  the ones still to come in their likely order
+  the ones still to come in their likely order, with what an Idea and boosters add
 - Field Skill Planner - which chests, field skill spots and Merc Missions your Blades can open between them, which of
   them it takes and what is missing. In the Switch 2 Edition they don't have to be equipped
 - Blade Combo Finder - pick the elements on your team to see the combos you can finish

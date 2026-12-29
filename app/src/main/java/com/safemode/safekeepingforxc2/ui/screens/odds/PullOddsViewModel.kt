@@ -12,6 +12,7 @@ import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.ReferenceRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.CoreCrystal
+import com.safemode.safekeepingforxc2.domain.Idea
 import com.safemode.safekeepingforxc2.domain.countTelling
 import com.safemode.safekeepingforxc2.domain.groupChances
 import com.safemode.safekeepingforxc2.domain.pullOrder
@@ -31,7 +32,9 @@ data class LikelyBlade(
     val next: Double,
     val perCrystal: Double,
     val isPity: Boolean,
-    val isFound: Boolean
+    val isFound: Boolean,
+    /** The Idea whose boosters help it. */
+    val idea: Idea? = null
 )
 
 data class PullOddsUiState(
@@ -43,6 +46,9 @@ data class PullOddsUiState(
     val telling: Int = 0,
     val tellingTotal: Int = 0,
     val crystal: CoreCrystal = CoreCrystal.COMMON,
+    /** The Idea that counts for the crystal, or null to leave Ideas out. */
+    val idea: Idea? = null,
+    val ideaLevel: Int = Idea.MAX_LEVEL,
     /** Whether the order is for a new save file, with the Blades already found in it too. */
     val fromStart: Boolean = false,
     val newGamePlus: Boolean = false,
@@ -61,7 +67,12 @@ class PullOddsViewModel(
     private val settings: SettingsRepository
 ) : ViewModel() {
 
-    private data class View(val crystal: CoreCrystal = CoreCrystal.COMMON, val fromStart: Boolean = false)
+    private data class View(
+        val crystal: CoreCrystal = CoreCrystal.COMMON,
+        val idea: Idea? = null,
+        val ideaLevel: Int = Idea.MAX_LEVEL,
+        val fromStart: Boolean = false
+    )
 
     private val view = MutableStateFlow(View())
 
@@ -82,7 +93,9 @@ class PullOddsViewModel(
             groups = groups,
             crystal = view.crystal,
             later = plan.newGamePlus && filter.newGamePlus,
-            switch2 = filter.switch2
+            switch2 = filter.switch2,
+            helped = view.idea?.let { idea -> entries.filter { Idea.of(it.section) == idea }.map { it.id }.toSet() }.orEmpty(),
+            ideaLevel = view.ideaLevel
         )
         PullOddsUiState(
             pickedGroup = plan.group,
@@ -90,6 +103,8 @@ class PullOddsViewModel(
             telling = odds.countTelling(owned),
             tellingTotal = odds.blades.count { !it.later },
             crystal = view.crystal,
+            idea = view.idea,
+            ideaLevel = view.ideaLevel,
             fromStart = view.fromStart,
             newGamePlus = plan.newGamePlus,
             offersNewGamePlus = filter.newGamePlus,
@@ -102,7 +117,8 @@ class PullOddsViewModel(
                     next = chance.next,
                     perCrystal = chance.perCrystal,
                     isPity = chance.pity >= 0.5,
-                    isFound = chance.id in owned
+                    isFound = chance.id in owned,
+                    idea = Idea.of(entry.section)
                 )
             },
             isLoading = false
@@ -121,6 +137,15 @@ class PullOddsViewModel(
 
     fun setCrystal(crystal: CoreCrystal) {
         view.value = view.value.copy(crystal = crystal)
+    }
+
+    /** Null leaves Ideas out of the odds. */
+    fun setIdea(idea: Idea?) {
+        view.value = view.value.copy(idea = idea)
+    }
+
+    fun setIdeaLevel(level: Int) {
+        view.value = view.value.copy(ideaLevel = level.coerceIn(0, Idea.MAX_BOOSTED))
     }
 
     fun setFromStart(on: Boolean) {

@@ -1,6 +1,7 @@
 """Last step: derives the lists built from other lists and writes everything into the app's assets."""
 import json, os, sys, re, collections
 from quests import T, I, clean, get, INVITES
+from core import IDEAS
 S=os.path.dirname(os.path.abspath(__file__))
 OUT=os.path.join(S,'out'); DEST=sys.argv[1]
 L=lambda n: json.load(open(os.path.join(OUT,n+'.json'),encoding='utf-8'))
@@ -156,7 +157,7 @@ for b in blades:
     f+=[['Special Lv. 4',b.get('lv4')]]
     f+=[['Battle Skill',f'{s[0]}: {s[1]}'] for s in b.get('skills',[])]
     f+=[['Field Skills',', '.join(b.get('field',[]))],['Favorite types',', '.join(b.get('favTypes',[]))],['Favorite items',', '.join(b.get('favItems',[]))],['Quests',', '.join(quest_of.get(b['name'],[]))],['Heart-to-hearts',', '.join(talk_of.get(b['name'],[]))],['Merc Group name',b.get('merc')]]
-    if b['how'].startswith(RANDOM) and b['name'] in odds: f.insert(0,odds[b['name']])
+    if b['how'].startswith(RANDOM) and b['name'] in odds: f[:0]=[odds[b['name']],['Booster',next(f'{i} Booster' for i,e in IDEAS.items() if b['element'] in e)]]
     rb.append(dict(id=b['id'],title=b['name'],section=b['element'] if b['element']!='Any' else 'Any element',location=b['how'],detail=f"{b['weapon']}, {ROLE[b['role']]}",tag=None,facts=[x for x in f if x[1]],ng=b.get('ng'),dlc=b.get('dlc'),sw2=b.get('sw2'),chart=b['id'] in charts))
 order=['Light','Dark','Fire','Water','Wind','Ice','Electric','Earth','Any element']
 rb.sort(key=lambda x:order.index(x['section']))

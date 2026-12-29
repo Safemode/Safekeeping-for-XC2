@@ -3,7 +3,10 @@ package com.safemode.safekeepingforxc2
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOn
@@ -453,14 +456,46 @@ class ScreenSmokeTest {
         open("pull_odds", "blades_drivers")
         compose.waitUntilAtLeastOneExists(hasText("Too early to tell your group"), 10_000)
         picture("odds")
-        compose.onNodeWithText("Group 5: 20%").performClick()
+        fun pick(from: String, choice: String) {
+            compose.onNodeWithContentDescription(from, useUnmergedTree = true).performClick()
+            compose.waitUntilAtLeastOneExists(hasText(choice), 5_000)
+            compose.onNodeWithText(choice).performClick()
+        }
+        pick("Change the save group", "Group 5")
         compose.waitUntilAtLeastOneExists(hasText("Picked here"), 5_000)
-        compose.onNodeWithText("Legendary").performClick()
+        pick("Change the Core Crystal", "Legendary Core Crystal")
         compose.waitUntilAtLeastOneExists(hasText("Legendary crystals", substring = true), 5_000)
         compose.waitUntilAtLeastOneExists(hasText("Pity Blade"), 5_000)
         picture("odds_group")
-        compose.onNodeWithText("Work it out").performClick()
+        pick("Change the Idea or booster", "Justice")
+        compose.waitUntilAtLeastOneExists(hasText("10 / 15"), 5_000)
+        compose.onNodeWithContentDescription("One more: Justice level").performClick()
+        compose.waitUntilAtLeastOneExists(hasText("11 / 15"), 5_000)
+        picture("odds_idea")
+        pick("Change the Idea or booster", "Not counted")
+        pick("Change the save group", "Work it out")
         compose.waitUntilAtLeastOneExists(hasText("Too early to tell your group"), 5_000)
+    }
+
+    @Test
+    fun rareBladesAndTheirOddsLeadToEachOther() {
+        open("pull_odds", "blades_drivers")
+        val odds = hasText("Too early to tell your group")
+        val list = hasText("Search Rare Blades")
+        // The closed drawer has rows with the same names.
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        compose.waitUntilAtLeastOneExists(odds, 10_000)
+        repeat(2) {
+            compose.onNode(hasText("Rare Blades") and isButton).performClick()
+            compose.waitUntilAtLeastOneExists(list, 10_000)
+            if (it == 0) picture("rare_blades_link")
+            compose.onNode(hasText("Rare Blade Odds") and isButton).performClick()
+            compose.waitUntilAtLeastOneExists(odds, 10_000)
+        }
+        // Going to and fro leaves one of each behind, so one more back is Home.
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntilDoesNotExist(odds, 5_000)
+        compose.waitUntilAtLeastOneExists(hasText("What can I do now?"), 5_000)
     }
 
     @Test

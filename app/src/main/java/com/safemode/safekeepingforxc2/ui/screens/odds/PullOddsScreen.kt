@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,19 +16,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -38,6 +45,9 @@ import com.safemode.safekeepingforxc2.data.reference.Categories
 import com.safemode.safekeepingforxc2.data.reference.EntryLink
 import com.safemode.safekeepingforxc2.domain.CoreCrystal
 import com.safemode.safekeepingforxc2.domain.ENOUGH_BLADES
+import com.safemode.safekeepingforxc2.domain.Idea
+import com.safemode.safekeepingforxc2.ui.components.COMPACT_PILL_HEIGHT
+import com.safemode.safekeepingforxc2.ui.components.CountStepper
 import com.safemode.safekeepingforxc2.ui.components.ElementDot
 import com.safemode.safekeepingforxc2.ui.components.HelpTip
 import com.safemode.safekeepingforxc2.ui.components.ScreenHelpEffect
@@ -62,8 +72,13 @@ private val TIPS = listOf(
     ),
     HelpTip(
         Icons.Outlined.Info,
-        "The order is what is likely, not what is certain. A Driver's Luck and Ideas raise the odds a little and aren't " +
-            "counted. The highest Idea only helps the Blades of its elements."
+        "Each level of a Driver's Idea adds 5% to the odds of the Blades of its two elements. Only one Idea counts for a " +
+            "crystal: the highest, or the one you use boosters for. It goes up to ${Idea.MAX_LEVEL}, and up to 5 boosters " +
+            "add a level each for that crystal. They don't make pity come sooner."
+    ),
+    HelpTip(
+        Icons.Outlined.Info,
+        "The order is what is likely, not what is certain. A Driver's Luck helps every Blade alike and isn't counted."
     )
 )
 
@@ -71,6 +86,7 @@ private val TIPS = listOf(
 @Composable
 fun PullOddsScreen(
     onOpenLink: (EntryLink) -> Unit,
+    onOpenBlades: () -> Unit,
     modifier: Modifier = Modifier,
     onHelpChange: (List<HelpTip>?) -> Unit = {},
     viewModel: PullOddsViewModel = viewModel(factory = PullOddsViewModel.Factory)
@@ -85,47 +101,74 @@ fun PullOddsScreen(
 
     LazyColumn(modifier = modifier.fillMaxSize()) {
         item(key = "group") {
-            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                Text(text = state.verdict(), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = state.basis(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FlowRow(modifier = Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = state.pickedGroup == null,
-                        onClick = { viewModel.setGroup(null) },
-                        label = { Text("Work it out") }
+            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = state.verdict(), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = state.basis(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    TextButton(onClick = onOpenBlades) { Text("Rare Blades") }
+                }
+                // One wrapping row for every choice, so the list starts as high up as it can.
+                FlowRow(
+                    modifier = Modifier.padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
+                ) {
+                    ChoicePill(
+                        label = state.pickedGroup?.let { "Group $it" } ?: "Group: auto",
+                        description = "Change the save group",
+                        choices = listOf(Choice("Work it out", "From the Blades you have") { viewModel.setGroup(null) }) +
+                            state.groupChances.mapIndexed { index, chance ->
+                                Choice("Group ${index + 1}", "${chance.asChance()} likely") { viewModel.setGroup(index + 1) }
+                            }
                     )
-                    state.groupChances.forEachIndexed { index, chance ->
+                    ChoicePill(
+                        label = state.crystal.label,
+                        description = "Change the Core Crystal",
+                        choices = CoreCrystal.entries.map { crystal ->
+                            Choice("${crystal.label} Core Crystal") { viewModel.setCrystal(crystal) }
+                        }
+                    )
+                    ChoicePill(
+                        label = state.idea?.label ?: "Boosters",
+                        description = "Change the Idea or booster",
+                        choices = listOf(Choice("Not counted") { viewModel.setIdea(null) }) + Idea.entries.map { idea ->
+                            Choice(idea.label, "Helps ${idea.elements.joinToString(" and ")}") { viewModel.setIdea(idea) }
+                        }
+                    )
+                    FilterChip(
+                        selected = state.fromStart,
+                        onClick = { viewModel.setFromStart(!state.fromStart) },
+                        label = { Text("From a new file") }
+                    )
+                    if (state.offersNewGamePlus) {
                         FilterChip(
-                            selected = state.pickedGroup == index + 1,
-                            onClick = { viewModel.setGroup(index + 1) },
-                            label = { Text("Group ${index + 1}: ${chance.asChance()}") }
+                            selected = state.newGamePlus,
+                            onClick = { viewModel.setNewGamePlus(!state.newGamePlus) },
+                            label = { Text("New Game Plus") }
                         )
                     }
                 }
-                Text(
-                    text = "Core Crystal",
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    CoreCrystal.entries.forEach { crystal ->
-                        FilterChip(
-                            selected = crystal == state.crystal,
-                            onClick = { viewModel.setCrystal(crystal) },
-                            label = { Text(crystal.label) }
+                state.idea?.let { idea ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "${idea.label} level, with boosters",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f).padding(end = 12.dp)
+                        )
+                        CountStepper(
+                            count = state.ideaLevel,
+                            target = Idea.MAX_BOOSTED,
+                            onCountChange = viewModel::setIdeaLevel,
+                            label = "${idea.label} level"
                         )
                     }
                 }
-            }
-        }
-        item(key = "options") {
-            Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                SwitchRow("Show the order from a new file", state.fromStart, viewModel::setFromStart)
-                if (state.offersNewGamePlus) SwitchRow("I'm in New Game Plus", state.newGamePlus, viewModel::setNewGamePlus)
             }
         }
         stickyHeader(key = "order") { SectionHeader(title = "Likely order", trailing = "Chance to be next") }
@@ -162,27 +205,53 @@ private fun PullOddsUiState.verdict(): String = when {
 private fun PullOddsUiState.basis(): String = when {
     pickedGroup != null -> "Picked here"
     telling == tellingTotal -> "You have all $tellingTotal random Blades, as every group does in the end"
-    telling < ENOUGH_BLADES -> "Tick the ones you have in Rare Blades. It takes at least $ENOUGH_BLADES from random Core Crystals, and you have $telling"
+    telling < ENOUGH_BLADES -> "Needs $ENOUGH_BLADES random Blades ticked. You have $telling"
     else -> "From the $telling random Blades ticked in Rare Blades"
 }
 
 private const val SURE = 0.8
 
+private class Choice(val label: String, val description: String? = null, val onPick: () -> Unit)
+
+/** What is chosen, as a pill that opens the other choices. It takes the room of one, however many there are. */
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
-            .heightIn(min = 48.dp)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).padding(end = 12.dp))
-        Switch(checked = checked, onCheckedChange = null)
+private fun ChoicePill(label: String, description: String, choices: List<Choice>) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(
+            onClick = { menu = true },
+            contentPadding = PaddingValues(start = 12.dp, end = 4.dp),
+            modifier = Modifier.heightIn(max = COMPACT_PILL_HEIGHT)
+        ) {
+            Text(label, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = description)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            choices.forEach { choice ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(choice.label)
+                            choice.description?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    },
+                    onClick = {
+                        choice.onPick()
+                        menu = false
+                    }
+                )
+            }
+        }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BladeRow(place: Int, blade: LikelyBlade, crystal: CoreCrystal, onClick: () -> Unit) {
     Row(
@@ -210,23 +279,28 @@ private fun BladeRow(place: Int, blade: LikelyBlade, crystal: CoreCrystal, onCli
                     )
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Wraps when the text is large, so nothing is cut off.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 blade.element?.let {
-                    ElementDot(it, size = 10.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ElementDot(it, size = 10.dp)
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 6.dp)
+                        )
+                    }
+                }
+                blade.idea?.let {
                     Text(
-                        text = it,
+                        text = "${it.label} Booster",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 6.dp)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (blade.isPity) {
-                    Text(
-                        text = "Pity Blade",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 12.dp)
-                    )
+                    Text("Pity Blade", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
             Text(

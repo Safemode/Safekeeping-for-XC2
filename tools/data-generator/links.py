@@ -148,7 +148,7 @@ RULES = {
     'aux_cores': lambda x: [l for v in facts(x, 'To refine') for p in v.split('; ') for l in parts(re.sub(r'^[IV]+: ', '', p), 'item')],
     'shops': shop, 'pouch_items': recipe, 'accessories': recipe, 'misc_items': recipe,
     'favorite_items': lambda x: scan(x.get('detail', ''), 'item'),
-    'rare_blades': lambda x: [l for v in facts(x, 'Favorite items') for l in scan(v, 'item')] + [l for v in facts(x, 'Quests') for l in scan(v, 'quest')]
+    'rare_blades': lambda x: [l for v in facts(x, 'Booster', 'Favorite items') for l in scan(v, 'item')] + [l for v in facts(x, 'Quests') for l in scan(v, 'quest')]
         + [l for v in facts(x, 'Heart-to-hearts') for l in parts(v, 'talk')] + quoted(x.get('location', '')) + scan(x.get('location', ''), 'item'),
     'dlc_gifts': lambda x: quoted(x.get('detail', '')),
     'combat_guide': lambda x: quoted(x.get('detail', '')) + [l for k, v in x.get('facts', []) for l in quoted(v) + (scan(v, 'item', 'core') if k == 'Resisted with' else [])],

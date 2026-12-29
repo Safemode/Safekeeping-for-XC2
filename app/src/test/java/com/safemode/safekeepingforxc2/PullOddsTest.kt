@@ -6,6 +6,7 @@ import com.safemode.safekeepingforxc2.data.reference.SAVE_GROUPS
 import com.safemode.safekeepingforxc2.data.repository.ChecklistRepository
 import com.safemode.safekeepingforxc2.data.repository.SettingsRepository
 import com.safemode.safekeepingforxc2.domain.CoreCrystal
+import com.safemode.safekeepingforxc2.domain.Idea
 import com.safemode.safekeepingforxc2.domain.PullChance
 import com.safemode.safekeepingforxc2.domain.countTelling
 import com.safemode.safekeepingforxc2.domain.groupChances
@@ -112,6 +113,45 @@ class PullOddsTest {
     }
 
     @Test
+    fun `an Idea helps the Blades of its elements`() {
+        val entries = runBlocking { reference.items(Categories.rareBlades.id) }
+        fun boosted(idea: Idea, level: Int) = odds.pullOrder(
+            emptySet(), only(3), CoreCrystal.LEGENDARY, later = false, switch2 = false,
+            helped = entries.filter { Idea.of(it.section) == idea }.map { it.id }.toSet(), ideaLevel = level
+        ).associateBy { names.getValue(it.id) }
+        val plain = order(groups = only(3), crystal = CoreCrystal.LEGENDARY).associateBy { names.getValue(it.id) }
+
+        // Level 0 only settles who wins when several Blades come up at once.
+        val none = boosted(Idea.TRUTH, 0)
+        assertEquals(plain.getValue("Boreas").perCrystal, none.getValue("Boreas").perCrystal, 0.01)
+        val full = boosted(Idea.TRUTH, Idea.MAX_BOOSTED)
+        assertEquals(1.0, full.values.sumOf { it.next }, 1e-9)
+        assertTrue(full.getValue("Boreas").perCrystal > none.getValue("Boreas").perCrystal * 1.6)
+        assertTrue(full.getValue("Boreas").next > plain.getValue("Boreas").next)
+        assertTrue("others lose ties", full.getValue("Kora").perCrystal < plain.getValue("Kora").perCrystal)
+        assertEquals("a pity Blade that is helped too", "Adenine", full.values.maxBy { it.next }.id.let(names::get))
+    }
+
+    @Test
+    fun `every random Blade names its booster and leads to it`() = runBlocking {
+        val boosters = reference.items(Categories.miscItems.id).filter { it.section == "Idea boosters" }
+        assertEquals(Idea.entries.map { "${it.label} Booster" }.toSet(), boosters.map { it.title }.toSet())
+        boosters.forEach { booster ->
+            val idea = Idea.entries.single { booster.title.startsWith(it.label) }
+            assertTrue(booster.detail, booster.detail.startsWith("Raises a Driver's ${idea.label} "))
+            assertEquals(idea.elements.toList(), booster.facts.single { it.first() == "Helps rare Blades of" }.last().split(", "))
+        }
+        val blades = reference.items(Categories.rareBlades.id).associateBy { it.id }
+        odds.blades.map { blades.getValue(it.id) }.forEach { blade ->
+            val said = blade.facts.single { it.first() == "Booster" }.last()
+            assertEquals(blade.title, "${Idea.of(blade.section)?.label} Booster", said)
+            assertEquals(blade.title, boosters.single { it.title == said }.id, blade.links.single { it.name == said }.itemId)
+        }
+        // A Blade that joins or has its own crystal needs no luck.
+        assertTrue(blades.values.filter { it.title in listOf("Pyra", "Roc") }.none { blade -> blade.facts.any { it.first() == "Booster" } })
+    }
+
+    @Test
     fun `a picked group is kept, and the ticked Blades are followed`() = runBlocking {
         Dispatchers.setMain(Dispatchers.Unconfined)
         try {
@@ -132,6 +172,11 @@ class PullOddsTest {
             screen.setGroup(2)
             assertEquals("Godfrey", state { it.pickedGroup == 2 }.blades.first { it.isPity && it.name == "Godfrey" }.name)
             assertEquals(2, settings.pullPlan.first().group)
+            screen.setIdea(Idea.JUSTICE)
+            screen.setIdeaLevel(99)
+            val justice = state { it.idea == Idea.JUSTICE && it.ideaLevel > Idea.MAX_LEVEL }
+            assertEquals(Idea.MAX_BOOSTED, justice.ideaLevel)
+            assertEquals(Idea.TRUTH, justice.blades.single { it.name == "Godfrey" }.idea)
             screen.setGroup(null)
             assertEquals(5, state { it.pickedGroup == null }.likelyGroup)
         } finally {
