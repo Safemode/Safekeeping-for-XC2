@@ -226,6 +226,13 @@ for name, points in (('The Supply Situation', 500), ('A Test of Strength', 3000)
     fact(title[name][0], 'Requires', f'{points:,} Merc points in total')
 fact(title['Insurgent Investigations'][0], 'Requires', '"We Meet Again" completed')
 
+# A Blade a quest gives isn't needed to start it, so it goes under another label.
+given = {f'Quest "{q["title"]}"': q for q in D['quests_blade']}
+for b in L('blades'):
+    if b.get('how') in given:
+        label = next(f for f in given[b['how']]['facts'] if f == ['Blade', b['name']])
+        label[0] = 'Blade earned'
+
 # ---------- Challenge Battles: say when every one of them opens
 for c in D['challenge_battles']:
     known = dict(c['facts'])
