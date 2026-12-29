@@ -63,6 +63,22 @@ class WhatsNextTest {
         assertEquals("Check first: Lv. 5 Affinity", ready.matchReason)
     }
 
+    /** Praxis, Theory and Vess join at the end of a quest of their own, so it can't wait for them. */
+    @Test
+    fun `a quest doesn't wait for the Blade it gives`() {
+        val quests = lists.first { it.first.id == "quests_blade" }.second
+        val given = runBlocking { reference.items("rare_blades") }.mapNotNull { blade ->
+            quests.firstOrNull { blade.location == "Quest \"${it.title}\"" }?.let { it to blade }
+        }
+        assertEquals(setOf("Praxis", "Theory", "Vess"), given.map { it.second.title }.toSet())
+        given.forEach { (quest, blade) -> assertTrue(quest.title, quest.prerequisites().none { it.itemId == blade.id }) }
+
+        val ready = at(StoryChapter.FOUR).getValue("quests_blade").ready.first { it.title == "Tranquility" }
+        assertEquals("Check first: Daytime only", ready.matchReason)
+        val theory = at(StoryChapter.SEVEN).getValue("quests_blade").waiting.first { it.title == "Blade-Sharp Memory" }
+        assertEquals(setOf("Crystal Clear", "Praxis"), theory.reference.prerequisites().map { it.name }.toSet())
+    }
+
     /** They are played on the way through the longer quest, so they can't wait for its end. */
     @Test
     fun `parts of a longer quest don't wait for it`() {
