@@ -1,6 +1,7 @@
 # The story step that has to be done before something opens partway through a chapter.
 # Taken from the story flags in the game tables, matched to the steps in story.txt. A step that leads somewhere
-# counts as being there, so a region opens with the step that takes you to it.
+# counts as being there, so a region opens with the step that takes you to it. What opens while a step is still going on
+# comes after the step before it.
 #
 # kind | what | chapter | step
 #
@@ -62,7 +63,7 @@ entry | Tora's Secret Stash | 2 | Build Poppi
 entry | Nopon of Good Tastes | 2 | Build Poppi
 entry | Lone Wolf | 2 | Build Poppi
 entry | Pouch Expansion Kit 1 | 2 | Infiltrate the Titan Battleship
-entry | Would-Be Mercs | 3 | Garfont Village
+entry | Would-Be Mercs | 3 | Vandham, Yew and Zuo
 entry | Blushy-Crushy | 3 | Akhos
 entry | The Supply Situation | 4 | Vandham's Last Wish
 entry | A Test of Strength | 4 | Vandham's Last Wish
@@ -71,9 +72,9 @@ entry | Marvelous Mercenaries | 4 | Vandham's Last Wish
 entry | Fame and Family | 4 | Vandham's Last Wish
 entry | Stop, Thief! | 4 | Regroup in Argentum
 entry | Lila's Location | 4 | Mòrag, rematch
-entry | We Meet Again | 4 | Lila's Location
+entry | We Meet Again | 4 | Mòrag, rematch
 entry | Hard to Stomach | 4 | Lila's Location
-entry | Dromarch's Wisdom | 4 | Lila's Location
+entry | Dromarch's Wisdom | 4 | Mòrag, rematch
 entry | Sheba's Dream | 4 | Patroka and Mikhail
 entry | The Purest Beauty? | 4 | Patroka and Mikhail
 entry | Shiny New Power | 5 | Travel with Fan la Norne
@@ -85,6 +86,6 @@ entry | Pouch Expansion Kit 4 | 6 | Bana the Schemer
 entry | The Lost Turtle | 6 | Rescue Pyra
 entry | Eternal Rest | 7 | Phantasms
 entry | Souvenirs from Morytha | 7 | Sail to the cliffs
-entry | World Tree Disaster | 9 | Keep climbing
-entry | A Helping Hand | 9 | Keep climbing
-entry | Artificial Intelligence | 9 | Keep climbing
+entry | World Tree Disaster | 9 | 7th Perimeter Skyport
+entry | A Helping Hand | 9 | 7th Perimeter Skyport
+entry | Artificial Intelligence | 9 | 7th Perimeter Skyport

@@ -156,6 +156,19 @@ class WhatsNextTest {
         assertTrue("Mòrag, rematch" in at(StoryChapter.FOUR, storyUpTo("story_04_05")).waiting("merc_missions", "Materials Stakeout").orEmpty())
     }
 
+    /** Naming the step still going on would keep it back until that step is over. */
+    @Test
+    fun `what opens while a step is going on doesn't wait for it to finish`() {
+        val lila = at(StoryChapter.FOUR, storyUpTo("story_04_08"))
+        assertNull(lila.ready("quests_side", "We Meet Again"))
+        assertEquals("Waiting for: Lila's Location", lila.waiting("quests_side", "Hard to Stomach"))
+        assertEquals("Waiting for: Mòrag, rematch", at(StoryChapter.FOUR, storyUpTo("story_04_07")).waiting("quests_side", "We Meet Again"))
+        val after = lists.flatMap { (_, items) -> items }.associate { it.title to it.after }
+        assertEquals("story_04_08", after["Dromarch's Wisdom"])
+        assertEquals("story_03_02", after["Would-Be Mercs"])
+        listOf("World Tree Disaster", "A Helping Hand", "Artificial Intelligence").forEach { assertEquals(it, "story_09_01", after[it]) }
+    }
+
     @Test
     fun `the step an entry comes after is in the chapter it opens in`() {
         val story = lists.first().second.associateBy { it.id }
